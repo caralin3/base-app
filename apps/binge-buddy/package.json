@@ -1,7 +1,7 @@
 {
   "name": "binge-buddy",
   "main": "expo-router/entry",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "scripts": {
     "start": "node ./scripts/start.js",
     "prebuild": "cross-env EXPO_NO_DOTENV=1 pnpm expo prebuild",

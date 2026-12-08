@@ -73,7 +73,7 @@ export const TvEpisodeDetails = z.object({
   id: z.number(),
   name: z.string(),
   overview: z.string(),
-  production_code: z.string(),
+  production_code: z.string().nullable(),
   runtime: z.number().nullable(),
   season_number: z.number(),
   show_id: z.number(),

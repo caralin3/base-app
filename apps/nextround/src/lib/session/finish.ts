@@ -3,6 +3,7 @@ import { isMcqCorrect, scoreAssessment } from '@/lib/progress/scoring';
 import { scoreMcq } from '@/lib/progress/signals';
 import { useProgress } from '@/lib/progress/use-progress';
 
+import { summarizeDeck } from './flashcards';
 import { type ActiveSession, useSession } from './session-store';
 
 /**
@@ -54,4 +55,24 @@ export const finishActiveSession = (
     durationMs,
     timedOut,
   });
+};
+
+/**
+ * Saves a finished flashcard deck to the history. The deck stays active so
+ * its summary can be shown; each rating was saved as it was given.
+ */
+export const recordFlashcardDeck = (
+  active: ActiveSession,
+  now = Date.now()
+) => {
+  const summary = summarizeDeck(active.ratings ?? {});
+  useProgress.getState().addSession({
+    mode: active.mode,
+    title: active.title,
+    score: summary.firstTry,
+    total: summary.cards,
+    durationMs: now - active.startedAt,
+    at: now,
+  });
+  return summary;
 };

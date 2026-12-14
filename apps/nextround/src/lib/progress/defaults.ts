@@ -13,6 +13,7 @@ export const createInitialProgress = (): ProgressData => ({
     dailyGoal: DEFAULT_DAILY_GOAL,
     approachFirstDefault: false,
     confidenceInAssessments: true,
+    cardsIncludeQuestions: true,
     reminder: { enabled: false, time: '19:00' },
     interviewDate: undefined,
     focusPins: [],

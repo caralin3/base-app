@@ -15,11 +15,19 @@ import {
   type PracticeFilterValue,
 } from '@/components/practice-filter';
 import { bundledContentRepository } from '@/lib/content/repository';
-import { buildPracticeSet, filterItems } from '@/lib/progress/session-builder';
+import {
+  buildFlashcardDeck,
+  buildPracticeSet,
+  filterItems,
+} from '@/lib/progress/session-builder';
 import { useProgress } from '@/lib/progress/use-progress';
-import { currentBuilderInput } from '@/lib/session/builder-input';
+import {
+  builderInputFrom,
+  currentBuilderInput,
+} from '@/lib/session/builder-input';
 import { QUIZ_LENGTH } from '@/lib/session/mcq';
 import { useSession } from '@/lib/session/session-store';
+import { useNow } from '@/lib/session/use-now';
 import { LEVEL_LABELS } from '@/lib/types/content';
 import { useNextRoundColors } from '@/theme/use-nextround-colors';
 
@@ -57,6 +65,10 @@ export default function PracticeScreen() {
   const router = useRouter();
   const colors = useNextRoundColors();
   const prefs = useProgress((s) => s.prefs);
+  const attempts = useProgress((s) => s.attempts);
+  const srs = useProgress((s) => s.srs);
+  // Refreshes the due count as cards come due.
+  const now = useNow(60_000);
   const startSession = useSession((s) => s.start);
   const [filter, setFilter] = useState<PracticeFilterValue>({
     topics: prefs.topics,
@@ -76,6 +88,28 @@ export default function PracticeScreen() {
       }).length,
     [filter]
   );
+
+  const deckFilter = {
+    topics: filter.topics,
+    levels: filter.level ? [filter.level] : undefined,
+    includeQuestions: prefs.cardsIncludeQuestions,
+  };
+  // For the counts; the deck itself is rebuilt when the session starts.
+  const deck = buildFlashcardDeck(
+    builderInputFrom({ attempts, srs, prefs }, now),
+    deckFilter
+  );
+
+  const startFlashcards = () => {
+    const { items } = buildFlashcardDeck(currentBuilderInput(), deckFilter);
+    if (!items.length) return;
+    startSession({
+      mode: 'flashcards',
+      title: 'Flashcards',
+      itemIds: items.map((i) => i.id),
+    });
+    router.push('/session/flashcards');
+  };
 
   const startQuiz = () => {
     const items = buildPracticeSet(currentBuilderInput(), {
@@ -127,6 +161,17 @@ export default function PracticeScreen() {
           description={`${QUIZ_LENGTH} questions with instant feedback and one hint each`}
           disabled={available === 0}
           onPress={startQuiz}
+        />
+        <QuickStart
+          icon="rectangle.on.rectangle.angled"
+          title="Flashcards"
+          description={
+            deck.items.length
+              ? `${deck.dueCount} due · ${deck.newCount} new`
+              : 'All caught up. New cards unlock tomorrow.'
+          }
+          disabled={deck.items.length === 0}
+          onPress={startFlashcards}
         />
         <QuickStart
           icon="timer"

@@ -75,6 +75,7 @@ const MAPPING = {
   'play.circle': 'play-circle-outline',
   plus: 'add',
   'questionmark.circle': 'help-outline',
+  'rectangle.on.rectangle.angled': 'style',
   sparkles: 'auto-awesome',
   'square.and.arrow.up': 'exit-to-app',
   'square.grid.2x2': 'grid-view',

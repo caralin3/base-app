@@ -1,6 +1,6 @@
 import { PRACTICE_ITEMS } from '@/content';
 import { getTag } from '@/content/tags';
-import { mcqSchema } from '@/lib/types/content';
+import { flashcardSchema, mcqSchema } from '@/lib/types/content';
 
 // Basic checks on the bundled bank. The full validation suite comes with
 // the seed content.
@@ -14,6 +14,12 @@ describe('bundled content', () => {
 
   it.each(mcqs.map((q) => [q.id, q]))('%s matches the schema', (_, q) => {
     expect(() => mcqSchema.parse(q)).not.toThrow();
+  });
+
+  it.each(
+    PRACTICE_ITEMS.filter((i) => i.kind === 'flashcard').map((c) => [c.id, c])
+  )('%s matches the flashcard schema', (_, c) => {
+    expect(() => flashcardSchema.parse(c)).not.toThrow();
   });
 
   it('uses only registered tags', () => {

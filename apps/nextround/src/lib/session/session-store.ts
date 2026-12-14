@@ -2,7 +2,9 @@ import { createSelectors } from '@base-app/core';
 import { create } from 'zustand';
 
 import type { AssessmentResult, McqAnswer } from '@/lib/progress/scoring';
-import type { SessionMode } from '@/lib/progress/types';
+import type { CardRating, SessionMode } from '@/lib/progress/types';
+
+import { type DeckRatings, shouldRelearn } from './flashcards';
 
 export type ActiveSession = {
   mode: SessionMode;
@@ -13,6 +15,8 @@ export type ActiveSession = {
   startedAt: number;
   /** Set for timed assessments. */
   timeLimitMs?: number;
+  /** Flashcard ratings given in this session. */
+  ratings?: DeckRatings;
 };
 
 export type FinishedSession = {
@@ -33,6 +37,11 @@ type SessionState = {
     now?: number
   ) => void;
   answer: (answer: McqAnswer) => void;
+  /**
+   * Rates the current flashcard and moves on. "Again" puts the card back at
+   * the end of the deck, up to MAX_RELEARNS times.
+   */
+  rate: (itemId: string, rating: CardRating) => void;
   goTo: (index: number) => void;
   finish: (finished: FinishedSession) => void;
   clear: () => void;
@@ -61,6 +70,21 @@ const sessionStore = create<SessionState>()((set) => ({
           }
         : s
     ),
+  rate: (itemId, rating) =>
+    set((s) => {
+      if (!s.active) return s;
+      const previous = s.active.ratings?.[itemId] ?? [];
+      return {
+        active: {
+          ...s.active,
+          ratings: { ...s.active.ratings, [itemId]: [...previous, rating] },
+          itemIds: shouldRelearn(previous, rating)
+            ? [...s.active.itemIds, itemId]
+            : s.active.itemIds,
+          index: s.active.index + 1,
+        },
+      };
+    }),
   goTo: (index) =>
     set((s) => (s.active ? { active: { ...s.active, index } } : s)),
   finish: (finished) => set({ active: undefined, finished }),

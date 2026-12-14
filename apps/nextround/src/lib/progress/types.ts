@@ -94,6 +94,8 @@ export type Prefs = {
   dailyGoal: number;
   approachFirstDefault: boolean;
   confidenceInAssessments: boolean;
+  /** Study quiz questions as flashcards too. */
+  cardsIncludeQuestions: boolean;
   reminder: { enabled: boolean; time: string };
   /** Interview day as `YYYY-MM-DD`. */
   interviewDate?: string;

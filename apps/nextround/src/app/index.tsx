@@ -1,11 +1,12 @@
-import { Text, View } from '@base-app/ui';
+import { Redirect } from 'expo-router';
 
-// Placeholder home. Replaced by the onboarding redirect and tabs in later steps.
+import { useProgress } from '@/lib/progress/use-progress';
+
 export default function Index() {
-  return (
-    <View className="flex-1 items-center justify-center p-4">
-      <Text className="text-2xl font-bold">NextRound</Text>
-      <Text variant="muted">Technical interview prep</Text>
-    </View>
-  );
+  const hydrated = useProgress((s) => s.hydrated);
+
+  // Wait for saved progress so screens start from the user's prefs.
+  if (!hydrated) return null;
+
+  return <Redirect href="/(tabs)" />;
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
+import type { ItemKind } from '@/lib/types/content';
 import { uid } from '@/lib/utils/random';
 
 import type { AreaId } from './areas';
@@ -24,7 +25,16 @@ export const SESSION_LIMIT = 200;
 export type ProgressActions = {
   recordAttempt: (input: AttemptInput) => void;
   /** Rates an SRS card (creating it if new) and records the result. */
-  rateCard: (itemId: string, rating: CardRating, at?: number) => void;
+  /**
+   * Schedules an item for review and records the attempt. `kind` is the
+   * item's kind (flashcards, quiz questions studied as cards, pseudocode).
+   */
+  rateCard: (
+    itemId: string,
+    rating: CardRating,
+    at?: number,
+    kind?: ItemKind
+  ) => void;
   toggleBookmark: (itemId: string) => void;
   setNote: (itemId: string, text: string) => void;
   createPlaylist: (name: string, itemIds?: string[]) => string;
@@ -90,13 +100,13 @@ export const createProgressStore = (repo: ProgressRepository) => {
 
         recordAttempt: (input) => set((s) => recordAttempt(s, input)),
 
-        rateCard: (itemId, rating, at = Date.now()) => {
+        rateCard: (itemId, rating, at = Date.now(), kind = 'flashcard') => {
           const card = rateCard(get().srs[itemId], rating, at);
           set((s) => ({
             srs: { ...s.srs, [itemId]: card },
             ...recordAttempt(s, {
               key: itemId,
-              kind: 'flashcard',
+              kind,
               at,
               ...scoreCardRating(rating),
             }),

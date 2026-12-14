@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import type { AssessmentResult, McqAnswer } from '@/lib/progress/scoring';
 import type { CardRating, SessionMode } from '@/lib/progress/types';
+import type { PseudoMode } from '@/lib/pseudocode/drill';
 
 import { type DeckRatings, shouldRelearn } from './flashcards';
 
@@ -17,6 +18,10 @@ export type ActiveSession = {
   timeLimitMs?: number;
   /** Flashcard ratings given in this session. */
   ratings?: DeckRatings;
+  /** Pseudocode drills: which drill each item gets. */
+  modes?: Record<string, PseudoMode>;
+  /** Pseudocode drills: each item's score, 0 to 1. */
+  scores?: Record<string, number>;
 };
 
 export type FinishedSession = {
@@ -42,6 +47,8 @@ type SessionState = {
    * the end of the deck, up to MAX_RELEARNS times.
    */
   rate: (itemId: string, rating: CardRating) => void;
+  /** Saves a drill item's score; the screen moves on with `goTo`. */
+  score: (itemId: string, score: number) => void;
   goTo: (index: number) => void;
   finish: (finished: FinishedSession) => void;
   clear: () => void;
@@ -85,6 +92,17 @@ const sessionStore = create<SessionState>()((set) => ({
         },
       };
     }),
+  score: (itemId, score) =>
+    set((s) =>
+      s.active
+        ? {
+            active: {
+              ...s.active,
+              scores: { ...s.active.scores, [itemId]: score },
+            },
+          }
+        : s
+    ),
   goTo: (index) =>
     set((s) => (s.active ? { active: { ...s.active, index } } : s)),
   finish: (finished) => set({ active: undefined, finished }),

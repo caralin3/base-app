@@ -131,6 +131,10 @@ export default function PracticeScreen() {
   const problems = bundledContentRepository
     .problems()
     .filter((p) => filter.topics.includes(p.topic));
+  const pseudocode = bundledContentRepository.pseudocode();
+  const pseudoDue = pseudocode.filter(
+    (i) => srs[i.id] && srs[i.id].due <= now
+  ).length;
   const solvedProblems = problems.filter((p) => coding[p.id]?.solved).length;
 
   const startAssessment = () =>
@@ -188,6 +192,17 @@ export default function PracticeScreen() {
               : 'No coding problems for these topics yet'
           }
           onPress={() => router.push('/coding')}
+        />
+        <QuickStart
+          icon="list.bullet"
+          title="Pseudocode"
+          description={
+            pseudoDue
+              ? `${pseudoDue} due · recognize, order, debug or write it out`
+              : `${pseudocode.length} algorithms · recognize, order, debug or write it out`
+          }
+          disabled={pseudocode.length === 0}
+          onPress={() => router.push('/pseudocode')}
         />
         <QuickStart
           icon="timer"

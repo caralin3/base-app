@@ -12,6 +12,8 @@ import { backendMcqs } from './mcq/backend';
 import { dataStructuresMcqs } from './mcq/data-structures';
 import { frontendMcqs } from './mcq/frontend';
 import { fullstackMcqs } from './mcq/fullstack';
+import { algorithmsPseudocode } from './pseudocode/algorithms';
+import { dataStructuresPseudocode } from './pseudocode/data-structures';
 
 /**
  * The bundled, curated content bank. Every item is validated against the
@@ -30,6 +32,8 @@ export const PRACTICE_ITEMS: PracticeItem[] = [
   ...algorithmsFlashcards,
   ...dataStructuresProblems,
   ...algorithmsProblems,
+  ...dataStructuresPseudocode,
+  ...algorithmsPseudocode,
 ];
 
 export const CONCEPT_NOTES: ConceptNote[] = [];

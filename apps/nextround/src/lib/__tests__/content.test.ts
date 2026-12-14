@@ -2,12 +2,16 @@ import { PRACTICE_ITEMS } from '@/content';
 import { getTag } from '@/content/tags';
 import { loadHarness } from '@/lib/coding/harness';
 import { prepareCode } from '@/lib/coding/transpile';
+import { isOrderCorrect, shuffledLines } from '@/lib/pseudocode/parsons';
 import {
   type CodingProblem,
   codingProblemSchema,
   flashcardSchema,
   mcqSchema,
+  type PseudocodeItem,
+  pseudocodeSchema,
 } from '@/lib/types/content';
+import { seededRng } from '@/lib/utils/random';
 
 // Basic checks on the bundled bank. The full validation suite comes with
 // the seed content.
@@ -64,6 +68,42 @@ describe('bundled content', () => {
       expect(p.patternDistractors).not.toContain(p.pattern);
       expect(p.complexityOptions.time).toContain(p.solution.time);
       expect(p.complexityOptions.space).toContain(p.solution.space);
+    });
+  });
+
+  describe.each(
+    PRACTICE_ITEMS.filter((i): i is PseudocodeItem => i.kind === 'pseudocode').map(
+      (p) => [p.id, p] as const
+    )
+  )('%s', (_, p) => {
+    it('matches the pseudocode schema', () => {
+      expect(() => pseudocodeSchema.parse(p)).not.toThrow();
+    });
+
+    it('has bug variants that change a real line', () => {
+      for (const v of p.bugVariants) {
+        expect(p.lines[v.lineIndex]).toBeDefined();
+        expect(v.wrongLine.trim()).not.toBe(p.lines[v.lineIndex].trim());
+      }
+    });
+
+    it('has accepted orders that are permutations of its lines', () => {
+      const all = p.lines.map((_, i) => i);
+      for (const order of p.acceptedOrders ?? []) {
+        expect([...order].sort((a, b) => a - b)).toEqual(all);
+        expect(isOrderCorrect(p, order)).toBe(true);
+      }
+    });
+
+    it('never shuffles into an accepted order', () => {
+      for (let seed = 1; seed <= 20; seed++) {
+        expect(isOrderCorrect(p, shuffledLines(p, seededRng(seed)))).toBe(false);
+      }
+    });
+
+    it('keeps its own name out of the distractors', () => {
+      expect(p.distractorNames).not.toContain(p.name);
+      expect(new Set(p.distractorNames).size).toBe(3);
     });
   });
 

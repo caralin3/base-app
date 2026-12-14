@@ -76,3 +76,32 @@ export const recordFlashcardDeck = (
   });
   return summary;
 };
+
+/** Total score of a drill session; half credit counts as half. */
+export const summarizeDrill = (
+  active: Pick<ActiveSession, 'itemIds' | 'scores'>
+) => {
+  const scores = Object.values(active.scores ?? {});
+  return {
+    total: active.itemIds.length,
+    score: scores.reduce((sum, s) => sum + s, 0),
+    perfect: scores.filter((s) => s >= 1).length,
+  };
+};
+
+/**
+ * Saves a finished pseudocode drill to the history. Like flashcards, the
+ * session stays active so its summary can be shown.
+ */
+export const recordDrillSession = (active: ActiveSession, now = Date.now()) => {
+  const summary = summarizeDrill(active);
+  useProgress.getState().addSession({
+    mode: active.mode,
+    title: active.title,
+    score: summary.perfect,
+    total: summary.total,
+    durationMs: now - active.startedAt,
+    at: now,
+  });
+  return summary;
+};

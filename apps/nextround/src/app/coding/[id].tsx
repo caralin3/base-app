@@ -14,9 +14,12 @@ import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 
 import { LevelBadge, TopicBadge } from '@/components/badges';
 import { Chip } from '@/components/chip';
+import { ApproachForm, PlanReview } from '@/components/coding/approach-form';
 import CodeEditor, {
   type CodeEditorHandle,
 } from '@/components/coding/code-editor';
+import { ComplexityDrill } from '@/components/coding/complexity-drill';
+import { PatternDrill } from '@/components/coding/pattern-drill';
 import { SymbolKeys } from '@/components/coding/symbol-keys';
 import { TestResults } from '@/components/coding/test-results';
 import { useCodeRunner } from '@/components/coding/use-code-runner';
@@ -37,8 +40,8 @@ type LastRun = { result: RunResult; tests: CodingTest[]; submitted: boolean };
 const DRAFT_DELAY_MS = 500;
 
 const LANGUAGES: { value: CodeLanguage; label: string }[] = [
-  { value: 'typescript', label: 'TypeScript' },
-  { value: 'javascript', label: 'JavaScript' },
+  { value: 'typescript', label: 'TS' },
+  { value: 'javascript', label: 'JS' },
 ];
 
 const savedCode = (problem: CodingProblem, language: CodeLanguage) =>
@@ -129,6 +132,7 @@ const Problem = ({ problem }: { problem: CodingProblem }) => {
       </View>
       <View className={pane === 'results' ? 'flex-1' : 'hidden'}>
         <ResultsPane
+          problem={problem}
           lastRun={lastRun}
           running={!!running}
           solved={!!record?.solved}
@@ -210,6 +214,8 @@ const ProblemPane = ({
         </View>
       )}
 
+      <PatternDrill problem={problem} />
+
       <View className="gap-2">
         <Text weight="bold">Hints</Text>
         {problem.hints.slice(0, hintsShown).map((hint, i) => (
@@ -239,6 +245,12 @@ const ProblemPane = ({
       {solutionShown ? (
         <View className="gap-3">
           <Text weight="bold">Solution</Text>
+          {!!record?.plan && <PlanReview plan={record.plan} />}
+          {!!record?.plan && (
+            <Text size="xs" weight="semibold" variant="muted">
+              Reference approach
+            </Text>
+          )}
           <InlineText text={problem.solution.approach} />
           <CodeBlock code={problem.solution.typescript.trimEnd()} />
           <InlineText text={problem.solution.explanation} />
@@ -273,7 +285,14 @@ const CodePane = ({
   const { colorScheme } = useColorScheme();
   const saveDraft = useProgress((s) => s.saveDraft);
   const updatePrefs = useProgress((s) => s.updatePrefs);
+  const updateCoding = useProgress((s) => s.updateCoding);
+  const plan = useProgress((s) => s.coding[problem.id]?.plan);
   const editor = useRef<CodeEditorHandle>(null);
+  // Interview mode locks the editor until there's a plan.
+  const [interview, setInterview] = useState(
+    () => useProgress.getState().prefs.approachFirstDefault
+  );
+  const locked = interview && !plan;
   const [language, setLanguage] = useState(
     () => useProgress.getState().prefs.language
   );
@@ -358,23 +377,77 @@ const CodePane = ({
             onPress={() => switchLanguage(l.value)}
           />
         ))}
-        <View className="flex-1" />
-        <Button
-          variant="link"
-          size="sm"
-          fullWidth={false}
-          label="Reset"
-          onPress={reset}
+        <Chip
+          label="Interview mode"
+          selected={interview}
+          onPress={() => setInterview(!interview)}
         />
+        <View className="flex-1" />
+        {!locked && (
+          <Button
+            variant="link"
+            size="sm"
+            fullWidth={false}
+            label="Reset"
+            onPress={reset}
+          />
+        )}
       </View>
+      {locked ? (
+        <View className="flex-1 border-t border-border dark:border-border-dark">
+          <ApproachForm
+            onStart={(next) => updateCoding(problem.id, { plan: next })}
+          />
+        </View>
+      ) : (
+        <CodeArea
+          editorRef={editor}
+          editorKey={`${language}-${editorKey}`}
+          initialCode={initialCode}
+          language={language}
+          colors={colors}
+          dark={colorScheme === 'dark'}
+          running={running}
+          onChange={onChange}
+          onStart={start}
+        />
+      )}
+    </KeyboardAvoidingView>
+  );
+};
+
+/** The editor, its symbol keys, and Run / Submit. */
+const CodeArea = ({
+  editorRef: editor,
+  editorKey,
+  initialCode,
+  language,
+  colors,
+  dark,
+  running,
+  onChange,
+  onStart: start,
+}: {
+  editorRef: React.RefObject<CodeEditorHandle | null>;
+  editorKey: string;
+  initialCode: string;
+  language: CodeLanguage;
+  colors: ReturnType<typeof useNextRoundColors>;
+  dark: boolean;
+  running?: 'run' | 'submit';
+  onChange: (code: string) => Promise<void>;
+  onStart: (submit: boolean) => void;
+}) => {
+  return (
+    <>
       <View className="flex-1 border-t border-border dark:border-border-dark">
         <CodeEditor
-          key={`${language}-${editorKey}`}
+          key={editorKey}
           ref={editor}
           initialValue={initialCode}
           typescript={language === 'typescript'}
           colors={colors}
-          dark={colorScheme === 'dark'}
+          dark={dark}
           onChange={onChange}
           dom={{ style: { flex: 1, backgroundColor: colors.background } }}
         />
@@ -402,17 +475,19 @@ const CodePane = ({
           />
         </View>
       </View>
-    </KeyboardAvoidingView>
+    </>
   );
 };
 
 const ResultsPane = ({
+  problem,
   lastRun,
   running,
   solved,
   onSeeSolution,
   onEdit,
 }: {
+  problem: CodingProblem;
   lastRun?: LastRun;
   running: boolean;
   solved: boolean;
@@ -449,6 +524,9 @@ const ResultsPane = ({
         tests={lastRun.tests}
         submitted={lastRun.submitted}
       />
+      {lastRun.submitted && lastRun.result.ok && (
+        <ComplexityDrill problem={problem} />
+      )}
       {lastRun.submitted && lastRun.result.ok && solved ? (
         <Button label="See the reference solution" onPress={onSeeSolution} />
       ) : (

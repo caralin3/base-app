@@ -2,6 +2,7 @@ import type {
   CodingProblem,
   Flashcard,
   McqQuestion,
+  PseudocodeItem,
 } from '@/lib/types/content';
 
 /** Fills the fields every curated question shares. */
@@ -28,3 +29,9 @@ export const defineProblems = (problems: ProblemInput[]): CodingProblem[] =>
     kind: 'coding',
     source: 'curated',
   }));
+
+/** Fills the fields every curated pseudocode item shares. */
+export const definePseudocode = (
+  items: Omit<PseudocodeItem, 'kind' | 'source'>[]
+): PseudocodeItem[] =>
+  items.map((i) => ({ ...i, kind: 'pseudocode', source: 'curated' }));

@@ -1,6 +1,13 @@
 import { PRACTICE_ITEMS } from '@/content';
 import { getTag } from '@/content/tags';
-import { flashcardSchema, mcqSchema } from '@/lib/types/content';
+import { loadHarness } from '@/lib/coding/harness';
+import { prepareCode } from '@/lib/coding/transpile';
+import {
+  type CodingProblem,
+  codingProblemSchema,
+  flashcardSchema,
+  mcqSchema,
+} from '@/lib/types/content';
 
 // Basic checks on the bundled bank. The full validation suite comes with
 // the seed content.
@@ -20,6 +27,44 @@ describe('bundled content', () => {
     PRACTICE_ITEMS.filter((i) => i.kind === 'flashcard').map((c) => [c.id, c])
   )('%s matches the flashcard schema', (_, c) => {
     expect(() => flashcardSchema.parse(c)).not.toThrow();
+  });
+
+  describe.each(
+    PRACTICE_ITEMS.filter((i): i is CodingProblem => i.kind === 'coding').map(
+      (p) => [p.id, p] as const
+    )
+  )('%s', (_, p) => {
+    const run = loadHarness();
+    const js = (code: string, language: 'typescript' | 'javascript') => {
+      const prepared = prepareCode(code, language);
+      if ('error' in prepared) throw new Error(prepared.error.message);
+      return prepared.code;
+    };
+
+    it('matches the coding schema', () => {
+      expect(() => codingProblemSchema.parse(p)).not.toThrow();
+    });
+
+    it('has a reference solution that passes every test', () => {
+      const r = run(js(p.solution.typescript, 'typescript'), p.functionName, p.tests, p.compare);
+      expect(r.error).toBeUndefined();
+      expect(r.results.filter((t) => !t.passed)).toEqual([]);
+    });
+
+    it.each(['typescript', 'javascript'] as const)(
+      'has %s starter code that compiles and fails a test',
+      (language) => {
+        const r = run(js(p.starter[language], language), p.functionName, p.tests, p.compare);
+        expect(r.error).toBeUndefined();
+        expect(r.ok).toBe(false);
+      }
+    );
+
+    it('keeps its pattern out of the distractors', () => {
+      expect(p.patternDistractors).not.toContain(p.pattern);
+      expect(p.complexityOptions.time).toContain(p.solution.time);
+      expect(p.complexityOptions.space).toContain(p.solution.space);
+    });
   });
 
   it('uses only registered tags', () => {

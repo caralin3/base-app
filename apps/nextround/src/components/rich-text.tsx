@@ -9,17 +9,23 @@ const MONO = Platform.select({
   default: 'ui-monospace, Menlo, monospace',
 });
 
-/** Text where `backticked` spans render as inline code. */
+/**
+ * Text where `backticked` spans render as inline code. Selectable by
+ * default so it can be copied; pass `selectable={false}` inside anything
+ * tappable, where a long-press should not start a selection.
+ */
 export const InlineText = ({
   text,
   className,
   variant,
+  selectable = true,
 }: {
   text: string;
   className?: string;
   variant?: 'default' | 'muted';
+  selectable?: boolean;
 }) => (
-  <Text className={className} variant={variant}>
+  <Text className={className} variant={variant} selectable={selectable}>
     {text.split(/(`[^`]+`)/g).map((part, i) =>
       part.startsWith('`') && part.endsWith('`') && part.length > 1 ? (
         <Text
@@ -36,13 +42,23 @@ export const InlineText = ({
   </Text>
 );
 
-export const CodeBlock = ({ code }: { code: string }) => (
+export const CodeBlock = ({
+  code,
+  selectable = true,
+}: {
+  code: string;
+  selectable?: boolean;
+}) => (
   <ScrollView
     horizontal
     className="rounded-xl border border-border bg-surface dark:border-border-dark dark:bg-surface-dark"
     contentContainerClassName="p-3"
   >
-    <Text style={{ fontFamily: MONO }} className="text-sm leading-5">
+    <Text
+      selectable={selectable}
+      style={{ fontFamily: MONO }}
+      className="text-sm leading-5"
+    >
       {code}
     </Text>
   </ScrollView>

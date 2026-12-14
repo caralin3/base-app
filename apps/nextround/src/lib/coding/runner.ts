@@ -1,7 +1,7 @@
 import type { CodeLanguage } from '@/lib/progress/types';
 import type { CodingProblem } from '@/lib/types/content';
 
-import type { HarnessError, TestResult } from './harness';
+import type { HarnessError, HarnessResult, TestResult } from './harness';
 
 export type RunRequest = {
   code: string;
@@ -11,11 +11,13 @@ export type RunRequest = {
   includeHidden: boolean;
 };
 
+export type RunErrorKind = 'compile' | 'timeout' | 'runtime';
+
 export type RunResult = {
   ok: boolean;
   results: TestResult[];
   /** Compile error, missing function, or timeout. */
-  error?: HarnessError & { kind: 'compile' | 'timeout' | 'runtime' };
+  error?: HarnessError & { kind: RunErrorKind };
   durationMs: number;
 };
 
@@ -36,3 +38,44 @@ export const testsFor = (request: RunRequest) =>
     : request.problem.tests.filter((t) => !t.hidden);
 
 export const RUN_TIMEOUT_MS = 3000;
+
+/** What the sandbox posts to its worker: everything is plain JSON. */
+export type SandboxJob = {
+  code: string;
+  functionName: string;
+  tests: CodingProblem['tests'];
+  compare: CodingProblem['compare'];
+};
+
+export const errorResult = (
+  kind: RunErrorKind,
+  error: HarnessError,
+  durationMs: number
+): RunResult => ({
+  ok: false,
+  results: [],
+  error: { ...error, kind },
+  durationMs,
+});
+
+export const timeoutResult = (durationMs = RUN_TIMEOUT_MS): RunResult =>
+  errorResult(
+    'timeout',
+    {
+      message: `Stopped after ${durationMs / 1000} s. Look for a loop that never ends.`,
+    },
+    durationMs
+  );
+
+/** Maps the harness's answer to a run result. */
+export const toRunResult = (
+  result: HarnessResult,
+  durationMs: number
+): RunResult =>
+  result.error
+    ? errorResult('compile', result.error, durationMs)
+    : { ok: result.ok, results: result.results, durationMs };
+
+/** "Line 3: x is not defined", or just the message when there's no line. */
+export const formatError = (error: HarnessError) =>
+  error.line ? `Line ${error.line}: ${error.message}` : error.message;

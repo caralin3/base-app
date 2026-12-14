@@ -114,8 +114,13 @@ const CardStep = ({ item }: { item: PracticeItem }) => {
         onFlip={() => setFlipped(true)}
         front={
           <>
-            <InlineText className="text-lg font-semibold" text={faces.front} />
-            {!!faces.code && <CodeBlock code={faces.code} />}
+            {/* The front flips on tap, so it isn't selectable. */}
+            <InlineText
+              className="text-lg font-semibold"
+              selectable={false}
+              text={faces.front}
+            />
+            {!!faces.code && <CodeBlock code={faces.code} selectable={false} />}
           </>
         }
         back={

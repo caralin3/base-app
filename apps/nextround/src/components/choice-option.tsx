@@ -71,7 +71,8 @@ export const ChoiceOption = ({
             />
           )}
         </View>
-        <InlineText className="flex-1" text={text} />
+        {/* Copyable once checked; before that a tap picks the choice. */}
+        <InlineText className="flex-1" selectable={checked} text={text} />
       </View>
       {checked && !!explanation && (
         <InlineText className="ml-9" variant="muted" text={explanation} />

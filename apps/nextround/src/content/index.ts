@@ -1,5 +1,7 @@
 import type { ConceptNote, PracticeItem } from '@/lib/types/content';
 
+import { algorithmsProblems } from './coding/algorithms';
+import { dataStructuresProblems } from './coding/data-structures';
 import { algorithmsFlashcards } from './flashcards/algorithms';
 import { backendFlashcards } from './flashcards/backend';
 import { dataStructuresFlashcards } from './flashcards/data-structures';
@@ -26,6 +28,8 @@ export const PRACTICE_ITEMS: PracticeItem[] = [
   ...fullstackFlashcards,
   ...dataStructuresFlashcards,
   ...algorithmsFlashcards,
+  ...dataStructuresProblems,
+  ...algorithmsProblems,
 ];
 
 export const CONCEPT_NOTES: ConceptNote[] = [];

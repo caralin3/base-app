@@ -1,4 +1,8 @@
-import type { Flashcard, McqQuestion } from '@/lib/types/content';
+import type {
+  CodingProblem,
+  Flashcard,
+  McqQuestion,
+} from '@/lib/types/content';
 
 /** Fills the fields every curated question shares. */
 export const defineMcqs = (
@@ -11,3 +15,16 @@ export const defineFlashcards = (
   cards: Omit<Flashcard, 'kind' | 'source'>[]
 ): Flashcard[] =>
   cards.map((c) => ({ ...c, kind: 'flashcard', source: 'curated' }));
+
+type ProblemInput = Omit<CodingProblem, 'kind' | 'source' | 'compare'> & {
+  compare?: CodingProblem['compare'];
+};
+
+/** Fills the fields every curated coding problem shares. */
+export const defineProblems = (problems: ProblemInput[]): CodingProblem[] =>
+  problems.map((p) => ({
+    ...p,
+    compare: p.compare ?? 'deep',
+    kind: 'coding',
+    source: 'curated',
+  }));

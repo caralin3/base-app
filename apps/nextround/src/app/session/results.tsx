@@ -148,7 +148,11 @@ const ReviewRow = ({
           color={correct ? colors.success : colors.danger}
           size={22}
         />
-        <InlineText className="flex-1" text={`${number}. ${question.prompt}`} />
+        <InlineText
+          className="flex-1"
+          selectable={false}
+          text={`${number}. ${question.prompt}`}
+        />
         <IconSymbol
           name={open ? 'chevron.down' : 'chevron.right'}
           color={colors.muted}

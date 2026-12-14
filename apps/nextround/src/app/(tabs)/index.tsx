@@ -67,6 +67,7 @@ export default function PracticeScreen() {
   const prefs = useProgress((s) => s.prefs);
   const attempts = useProgress((s) => s.attempts);
   const srs = useProgress((s) => s.srs);
+  const coding = useProgress((s) => s.coding);
   // Refreshes the due count as cards come due.
   const now = useNow(60_000);
   const startSession = useSession((s) => s.start);
@@ -127,6 +128,11 @@ export default function PracticeScreen() {
     router.push('/session/quiz');
   };
 
+  const problems = bundledContentRepository
+    .problems()
+    .filter((p) => filter.topics.includes(p.topic));
+  const solvedProblems = problems.filter((p) => coding[p.id]?.solved).length;
+
   const startAssessment = () =>
     router.push({
       pathname: '/session/assessment',
@@ -172,6 +178,16 @@ export default function PracticeScreen() {
           }
           disabled={deck.items.length === 0}
           onPress={startFlashcards}
+        />
+        <QuickStart
+          icon="chevron.left.forwardslash.chevron.right"
+          title="Coding"
+          description={
+            problems.length
+              ? `${solvedProblems} of ${problems.length} problems solved · run in JS or TS`
+              : 'No coding problems for these topics yet'
+          }
+          onPress={() => router.push('/coding')}
         />
         <QuickStart
           icon="timer"

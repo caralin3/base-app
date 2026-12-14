@@ -13,6 +13,7 @@ import { useMemo, useState } from 'react';
 
 import { Card } from '@/components/card';
 import { AreaRow, percent } from '@/components/focus/area-row';
+import { StudyPlanCard } from '@/components/plan/study-plan-card';
 import {
   PracticeFilter,
   type PracticeFilterValue,
@@ -31,6 +32,7 @@ import {
   SESSION_KINDS,
 } from '@/lib/progress/session-builder';
 import { currentStreak, todayCount } from '@/lib/progress/stats';
+import { buildStudyPlan } from '@/lib/progress/study-plan';
 import { useProgress } from '@/lib/progress/use-progress';
 import {
   builderInputFrom,
@@ -141,6 +143,7 @@ export default function PracticeScreen() {
   // Refreshes the due count as cards come due.
   const now = useNow(60_000);
   const activity = useProgress((s) => s.activity);
+  const updatePrefs = useProgress((s) => s.updatePrefs);
   const startSession = useSession((s) => s.start);
   const launch = useLaunchers();
   const [filter, setFilter] = useState<PracticeFilterValue>({
@@ -221,6 +224,12 @@ export default function PracticeScreen() {
     topics: prefs.topics,
   });
 
+  const plan = buildStudyPlan({
+    content,
+    progress: { prefs, attempts, activity },
+    now,
+  });
+
   const drillArea = (id: string) => {
     // Areas with only coding problems open their detail instead.
     if (!launch.focus([id])) launch.area(id);
@@ -252,6 +261,16 @@ export default function PracticeScreen() {
       }}
     >
       <ScrollView contentContainerClassName="gap-4 p-4 pb-10">
+        {plan.status !== 'none' && (
+          <StudyPlanCard
+            plan={plan}
+            onStart={launch.plan}
+            onCoding={() => router.push('/coding')}
+            onAssessment={startAssessment}
+            onChangeDate={() => router.navigate('/settings')}
+            onClearDate={() => updatePrefs({ interviewDate: undefined })}
+          />
+        )}
         <DailyReview
           today={todayCount(activity, now)}
           goal={prefs.dailyGoal}

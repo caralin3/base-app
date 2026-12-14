@@ -115,3 +115,10 @@ export const planProgress = (targets: KindCounts, done: KindCounts) => {
   }
   return want ? got / want : 1;
 };
+
+/** "Interview today", "Interview tomorrow" or "12 days to your interview". */
+export const countdownLabel = (daysLeft: number) => {
+  if (daysLeft === 0) return 'Interview today';
+  if (daysLeft === 1) return 'Interview tomorrow';
+  return `${daysLeft} days to your interview`;
+};

@@ -21,6 +21,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
 import { PlaylistSheetHost } from '@/components/library/playlist-sheet';
+import { useReminderSync } from '@/lib/reminders/use-reminder-sync';
 import appTheme from '@/theme/app-theme';
 
 export default function RootLayout() {
@@ -47,6 +48,7 @@ const asyncPersist = createAsyncStoragePersister({
 
 function Providers({ children }: { children: React.ReactNode }) {
   const theme = useThemeConfig(appTheme);
+  useReminderSync();
 
   useEffect(() => {
     loadSelectedTheme();

@@ -1,18 +1,15 @@
 import { ThemeItem } from '@base-app/core';
-import {
-  Button,
-  Item,
-  Screen,
-  ScrollView,
-  Switch,
-  Text,
-  View,
-} from '@base-app/ui';
+import { Button, Item, Screen, ScrollView, Text, View } from '@base-app/ui';
 import { Env } from '@env';
-import type { ReactNode } from 'react';
+import { useRouter } from 'expo-router';
 import { Alert } from 'react-native';
 
 import { Chip } from '@/components/chip';
+import { ChipWrap, Field, Section, SwitchRow } from '@/components/form-fields';
+import {
+  InterviewDateField,
+  ReminderField,
+} from '@/components/plan/schedule-fields';
 import {
   DAILY_GOALS,
   LANGUAGES,
@@ -30,6 +27,7 @@ import {
 } from '@/lib/types/content';
 
 export default function SettingsScreen() {
+  const router = useRouter();
   const prefs = useProgress((s) => s.prefs);
   const updatePrefs = useProgress((s) => s.updatePrefs);
   const resetProgress = useProgress((s) => s.resetProgress);
@@ -106,6 +104,16 @@ export default function SettingsScreen() {
               ))}
             </ChipWrap>
           </Field>
+          <Button
+            variant="outline"
+            label="Retake placement check"
+            onPress={() => router.push('/placement')}
+          />
+        </Section>
+
+        <Section title="Interview and reminders">
+          <InterviewDateField />
+          <ReminderField />
         </Section>
 
         <Section title="Daily practice">
@@ -201,66 +209,3 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
-
-const Section = ({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) => (
-  <View className="gap-4">
-    <Text size="lg" weight="bold">
-      {title}
-    </Text>
-    {children}
-  </View>
-);
-
-const Field = ({
-  label,
-  hint,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  children: ReactNode;
-}) => (
-  <View className="gap-2">
-    <Text weight="semibold">{label}</Text>
-    {!!hint && (
-      <Text size="sm" variant="muted">
-        {hint}
-      </Text>
-    )}
-    {children}
-  </View>
-);
-
-const ChipWrap = ({ children }: { children: ReactNode }) => (
-  <View className="flex-row flex-wrap gap-2">{children}</View>
-);
-
-const SwitchRow = ({
-  label,
-  hint,
-  checked,
-  onChange,
-}: {
-  label: string;
-  hint?: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) => (
-  <View className="flex-row items-center gap-4">
-    <View className="flex-1 gap-1">
-      <Text weight="semibold">{label}</Text>
-      {!!hint && (
-        <Text size="sm" variant="muted">
-          {hint}
-        </Text>
-      )}
-    </View>
-    <Switch checked={checked} onChange={onChange} accessibilityLabel={label} />
-  </View>
-);

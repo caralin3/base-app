@@ -104,23 +104,49 @@ export const DAILY_TITLE = 'Daily review';
  */
 export const dailySession = (
   input: BuilderInput,
-  { earlierIds = [] }: { earlierIds?: string[] } = {}
+  {
+    earlierIds = [],
+    count = input.progress.prefs.dailyGoal,
+    title = DAILY_TITLE,
+  }: { earlierIds?: string[]; count?: number; title?: string } = {}
 ): SessionStart | undefined => {
   const items = buildDailySet(input, {
-    count: Math.max(1, input.progress.prefs.dailyGoal),
+    count: Math.max(1, count),
     exclude: new Set(earlierIds),
   });
   if (!items.length) return undefined;
   return {
     ...planMixedSession(items, {
       mode: 'daily',
-      title: DAILY_TITLE,
+      title,
       srs: input.progress.srs,
       now: input.now,
       rng: input.rng,
     }),
     ...(earlierIds.length ? { earlierIds } : {}),
   };
+};
+
+export const PLAN_TITLE = 'Today’s plan';
+/** The most items in one round of today's plan. */
+export const PLAN_ROUND_MAX = 20;
+/** Plan targets played in a mixed session; coding has its own screen. */
+const PLAN_SESSION_KINDS: ItemKind[] = ['mcq', 'flashcard', 'pseudocode'];
+
+/**
+ * Items in the next round of today's plan: what is left of today's targets,
+ * at least the daily goal and at most PLAN_ROUND_MAX.
+ */
+export const planRoundSize = (
+  targets: Record<ItemKind, number>,
+  done: Record<ItemKind, number>,
+  dailyGoal: number
+) => {
+  const left = PLAN_SESSION_KINDS.reduce(
+    (sum, kind) => sum + Math.max(0, targets[kind] - done[kind]),
+    0
+  );
+  return Math.min(PLAN_ROUND_MAX, Math.max(dailyGoal, left));
 };
 
 /** The next Daily review round after `active`, leaving out what was done. */

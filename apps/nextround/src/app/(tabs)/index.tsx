@@ -1,6 +1,8 @@
 import {
+  Button,
   IconSymbol,
   type IconSymbolName,
+  Pressable,
   Screen,
   ScrollView,
   Text,
@@ -10,16 +12,24 @@ import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { Card } from '@/components/card';
+import { AreaRow, percent } from '@/components/focus/area-row';
 import {
   PracticeFilter,
   type PracticeFilterValue,
 } from '@/components/practice-filter';
+import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
+import { topFocusAreas } from '@/lib/progress/focus-areas';
+import { missedItemIds } from '@/lib/progress/missed';
+import { computeReadiness } from '@/lib/progress/readiness';
 import {
   buildFlashcardDeck,
   buildPracticeSet,
+  dueItems,
   filterItems,
+  SESSION_KINDS,
 } from '@/lib/progress/session-builder';
+import { currentStreak, todayCount } from '@/lib/progress/stats';
 import { useProgress } from '@/lib/progress/use-progress';
 import {
   builderInputFrom,
@@ -61,6 +71,65 @@ const QuickStart = ({
   );
 };
 
+const DailyReview = ({
+  today,
+  goal,
+  streak,
+  due,
+  retry,
+  onStart,
+}: {
+  today: number;
+  goal: number;
+  streak: number;
+  due: number;
+  retry: number;
+  onStart: () => void;
+}) => {
+  const colors = useNextRoundColors();
+  const met = today >= goal;
+  const parts = [
+    due ? `${due} due` : undefined,
+    retry ? `${retry} to retry` : undefined,
+  ].filter(Boolean);
+  return (
+    <Card className="gap-3">
+      <View className="flex-row items-center gap-2">
+        <IconSymbol name="calendar" color={colors.primary} size={22} />
+        <Text weight="bold" className="flex-1">
+          Daily review
+        </Text>
+        <View
+          accessible
+          accessibilityLabel={`${streak} day streak`}
+          className="flex-row items-center gap-1"
+        >
+          <IconSymbol name="flame.fill" color={colors.warning} size={18} />
+          <Text weight="semibold">{streak}</Text>
+        </View>
+      </View>
+      <Text size="sm" variant="muted">
+        {met
+          ? `Goal met: ${today} answered today.`
+          : `${today} of ${goal} answered today.`}{' '}
+        {parts.length
+          ? `${parts.join(' · ')}, mixed with your focus areas.`
+          : 'Cards, retries and focus areas in one short set.'}
+      </Text>
+      <View className="h-2 overflow-hidden rounded-full bg-border dark:bg-border-dark">
+        <View
+          className="bg-success dark:bg-success-dark h-full rounded-full"
+          style={{ width: `${Math.min(1, today / Math.max(1, goal)) * 100}%` }}
+        />
+      </View>
+      <Button
+        label={met ? 'Keep going' : today ? 'Continue' : 'Start daily review'}
+        onPress={onStart}
+      />
+    </Card>
+  );
+};
+
 export default function PracticeScreen() {
   const router = useRouter();
   const colors = useNextRoundColors();
@@ -70,7 +139,9 @@ export default function PracticeScreen() {
   const coding = useProgress((s) => s.coding);
   // Refreshes the due count as cards come due.
   const now = useNow(60_000);
+  const activity = useProgress((s) => s.activity);
   const startSession = useSession((s) => s.start);
+  const launch = useLaunchers();
   const [filter, setFilter] = useState<PracticeFilterValue>({
     topics: prefs.topics,
   });
@@ -95,11 +166,9 @@ export default function PracticeScreen() {
     levels: filter.level ? [filter.level] : undefined,
     includeQuestions: prefs.cardsIncludeQuestions,
   };
-  // For the counts; the deck itself is rebuilt when the session starts.
-  const deck = buildFlashcardDeck(
-    builderInputFrom({ attempts, srs, prefs }, now),
-    deckFilter
-  );
+  // For the counts; sessions are rebuilt from saved progress when started.
+  const input = builderInputFrom({ attempts, srs, prefs }, now);
+  const deck = buildFlashcardDeck(input, deckFilter);
 
   const startFlashcards = () => {
     const { items } = buildFlashcardDeck(currentBuilderInput(), deckFilter);
@@ -137,6 +206,25 @@ export default function PracticeScreen() {
   ).length;
   const solvedProblems = problems.filter((p) => coding[p.id]?.solved).length;
 
+  const content = bundledContentRepository.index;
+  const dueCount = dueItems(input).length;
+  const retryCount = missedItemIds(attempts).filter((id) => {
+    const kind = content.byId.get(id)?.kind;
+    return !!kind && SESSION_KINDS.includes(kind);
+  }).length;
+  const focusAreas = topFocusAreas(input.stats);
+  const readiness = computeReadiness({
+    content,
+    attempts,
+    targetLevel: prefs.targetLevel,
+    topics: prefs.topics,
+  });
+
+  const drillArea = (id: string) => {
+    // Areas with only coding problems open their detail instead.
+    if (!launch.focus([id])) launch.area(id);
+  };
+
   const startAssessment = () =>
     router.push({
       pathname: '/session/assessment',
@@ -155,6 +243,64 @@ export default function PracticeScreen() {
       }}
     >
       <ScrollView contentContainerClassName="gap-4 p-4 pb-10">
+        <DailyReview
+          today={todayCount(activity, now)}
+          goal={prefs.dailyGoal}
+          streak={currentStreak(activity, prefs.dailyGoal, now)}
+          due={dueCount}
+          retry={retryCount}
+          onStart={launch.daily}
+        />
+
+        <View className="gap-2">
+          <View className="flex-row items-center justify-between">
+            <Text weight="bold">Your focus areas</Text>
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => router.navigate('/progress')}
+            >
+              <Text size="sm" variant="accent" weight="semibold">
+                See all
+              </Text>
+            </Pressable>
+          </View>
+          {focusAreas.length ? (
+            focusAreas.map((stat) => (
+              <AreaRow
+                key={stat.id}
+                stat={stat}
+                onPress={() => launch.area(stat.id)}
+                onDrill={() => drillArea(stat.id)}
+              />
+            ))
+          ) : (
+            <Card>
+              <Text variant="muted">
+                Your weakest areas show up here after a few answers in each. A
+                short assessment is the quickest way to find them.
+              </Text>
+              <Button
+                variant="outline"
+                label="Take a 10-question assessment"
+                disabled={available === 0}
+                onPress={startAssessment}
+              />
+            </Card>
+          )}
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.navigate('/progress')}
+          >
+            <Text size="sm" variant="muted">
+              Readiness for {LEVEL_LABELS[readiness.level]}:{' '}
+              <Text size="sm" weight="semibold">
+                {percent(readiness.score)}
+              </Text>
+            </Text>
+          </Pressable>
+        </View>
+
+        <Text weight="bold">Practice</Text>
         <PracticeFilter
           value={filter}
           onChange={setFilter}

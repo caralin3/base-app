@@ -14,6 +14,7 @@ import { Card } from '@/components/card';
 import { ExplanationCard } from '@/components/explanation-card';
 import { McqView } from '@/components/mcq-view';
 import { InlineText } from '@/components/rich-text';
+import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
 import { areaLabel } from '@/lib/progress/areas';
 import { isMcqCorrect, type McqAnswer } from '@/lib/progress/scoring';
@@ -27,6 +28,8 @@ const STRUGGLED_SHOWN = 3;
 export default function ResultsScreen() {
   const router = useRouter();
   const finished = useSession((s) => s.finished);
+  const colors = useNextRoundColors();
+  const launch = useLaunchers();
 
   const done = () => {
     useSession.getState().clear();
@@ -46,6 +49,7 @@ export default function ResultsScreen() {
   }
 
   const { result } = finished;
+  const struggled = result.struggled.slice(0, STRUGGLED_SHOWN);
   const percent = result.total
     ? Math.round((result.correct / result.total) * 100)
     : 0;
@@ -85,12 +89,35 @@ export default function ResultsScreen() {
         {result.struggled.length > 0 && (
           <View className="gap-2">
             <Text weight="bold">You struggled with</Text>
-            {result.struggled.slice(0, STRUGGLED_SHOWN).map((s) => (
-              <View key={s.area} className="flex-row justify-between">
-                <Text>{areaLabel(s.area)}</Text>
-                <Text variant="muted">{s.misses} missed</Text>
-              </View>
+            {struggled.map((s) => (
+              <Card
+                key={s.area}
+                accessibilityLabel={`${areaLabel(s.area)}, ${s.misses} missed`}
+                onPress={() => launch.area(s.area)}
+              >
+                <View className="flex-row items-center gap-3">
+                  <Text className="flex-1">{areaLabel(s.area)}</Text>
+                  <Text size="sm" variant="muted">
+                    {s.misses} missed
+                  </Text>
+                  <IconSymbol
+                    name="chevron.right"
+                    color={colors.muted}
+                    size={20}
+                  />
+                </View>
+              </Card>
             ))}
+            <Button
+              variant="outline"
+              label="Drill these areas"
+              onPress={() =>
+                launch.focus(
+                  struggled.map((s) => s.area),
+                  { replace: true }
+                )
+              }
+            />
           </View>
         )}
 

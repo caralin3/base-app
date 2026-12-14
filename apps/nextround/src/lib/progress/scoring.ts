@@ -1,5 +1,5 @@
 import type { ContentIndex } from '@/lib/content/content-index';
-import type { McqQuestion, Topic } from '@/lib/types/content';
+import type { McqQuestion, PracticeItem, Topic } from '@/lib/types/content';
 
 import { type AreaId, itemTags, tagArea } from './areas';
 import type { Confidence } from './types';
@@ -16,6 +16,22 @@ export const isMcqCorrect = (q: McqQuestion, choiceIds: string[]) =>
   choiceIds.length === q.correctChoiceIds.length &&
   q.correctChoiceIds.every((id) => choiceIds.includes(id));
 
+export type AreaMisses = { area: AreaId; misses: number }[];
+
+/** Tag areas of the missed items, most misses first. */
+export const countAreaMisses = (missed: PracticeItem[]): AreaMisses => {
+  const misses = new Map<AreaId, number>();
+  for (const item of missed) {
+    for (const tag of itemTags(item)) {
+      const area = tagArea(tag);
+      misses.set(area, (misses.get(area) ?? 0) + 1);
+    }
+  }
+  return [...misses]
+    .map(([area, n]) => ({ area, misses: n }))
+    .sort((a, b) => b.misses - a.misses);
+};
+
 export type TopicScore = { correct: number; total: number };
 
 export type AssessmentResult = {
@@ -23,7 +39,7 @@ export type AssessmentResult = {
   total: number;
   byTopic: Partial<Record<Topic, TopicScore>>;
   /** Tag areas with misses, most misses first. */
-  struggled: { area: AreaId; misses: number }[];
+  struggled: AreaMisses;
   /** Wrong answers marked "Sure". */
   misconceptions: string[];
 };
@@ -38,7 +54,7 @@ export const scoreAssessment = (
   content: ContentIndex
 ): AssessmentResult => {
   const byTopic: AssessmentResult['byTopic'] = {};
-  const misses = new Map<AreaId, number>();
+  const missed: McqQuestion[] = [];
   const misconceptions: string[] = [];
   let correct = 0;
 
@@ -55,19 +71,14 @@ export const scoreAssessment = (
       continue;
     }
     if (answer?.confidence === 'sure') misconceptions.push(id);
-    for (const tag of itemTags(item)) {
-      const area = tagArea(tag);
-      misses.set(area, (misses.get(area) ?? 0) + 1);
-    }
+    missed.push(item);
   }
 
   return {
     correct,
     total: Object.values(byTopic).reduce((a, t) => a + (t?.total ?? 0), 0),
     byTopic,
-    struggled: [...misses]
-      .map(([area, n]) => ({ area, misses: n }))
-      .sort((a, b) => b.misses - a.misses),
+    struggled: countAreaMisses(missed),
     misconceptions,
   };
 };

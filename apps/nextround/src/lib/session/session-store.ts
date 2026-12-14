@@ -20,7 +20,11 @@ export type ActiveSession = {
   ratings?: DeckRatings;
   /** Pseudocode drills: which drill each item gets. */
   modes?: Record<string, PseudoMode>;
-  /** Pseudocode drills: each item's score, 0 to 1. */
+  /** Quiz questions shown as flashcards, because they are due for review. */
+  cards?: string[];
+  /** Daily review: items from earlier rounds, left out of the next one. */
+  earlierIds?: string[];
+  /** Drill and mixed sessions: each item's score, 0 to 1. */
   scores?: Record<string, number>;
 };
 

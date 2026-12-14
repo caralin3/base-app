@@ -77,5 +77,7 @@ export const itemMatchesArea = (item: PracticeItem, id: AreaId) => {
   if (area.kind === 'cell') {
     return item.topic === area.topic && item.level === area.level;
   }
+  // Complexity is drilled on every coding problem.
+  if (area.tag === COMPLEXITY_TAG) return item.kind === 'coding';
   return itemTags(item).includes(area.tag);
 };

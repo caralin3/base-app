@@ -4,6 +4,7 @@ import { scoreMcq } from '@/lib/progress/signals';
 import { useProgress } from '@/lib/progress/use-progress';
 
 import { summarizeDeck } from './flashcards';
+import { summarizeMixed } from './mixed';
 import { type ActiveSession, useSession } from './session-store';
 
 /**
@@ -95,6 +96,23 @@ export const summarizeDrill = (
  */
 export const recordDrillSession = (active: ActiveSession, now = Date.now()) => {
   const summary = summarizeDrill(active);
+  useProgress.getState().addSession({
+    mode: active.mode,
+    title: active.title,
+    score: summary.perfect,
+    total: summary.total,
+    durationMs: now - active.startedAt,
+    at: now,
+  });
+  return summary;
+};
+
+/**
+ * Saves a finished Daily review or focus drill to the history. The session
+ * stays active so its summary can be shown.
+ */
+export const recordMixedSession = (active: ActiveSession, now = Date.now()) => {
+  const summary = summarizeMixed(active, bundledContentRepository.index);
   useProgress.getState().addSession({
     mode: active.mode,
     title: active.title,

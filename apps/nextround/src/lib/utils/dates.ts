@@ -20,3 +20,18 @@ export const daysUntil = (toKey: string, from: number) =>
 
 export const addDays = (key: string, days: number) =>
   dayKey(parseDayKey(key) + days * DAY_MS + DAY_MS / 2);
+
+/** "today", "yesterday" or "N days ago", by calendar day. */
+export const daysAgoLabel = (at: number, now: number) => {
+  const days = -daysUntil(dayKey(at), now);
+  if (days <= 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return `${days} days ago`;
+};
+
+/** A short day label, e.g. `Jun 15`. */
+export const shortDay = (key: string) =>
+  new Date(parseDayKey(key)).toLocaleDateString(undefined, {
+    month: 'short',
+    day: 'numeric',
+  });

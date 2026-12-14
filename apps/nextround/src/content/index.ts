@@ -12,6 +12,11 @@ import { backendMcqs } from './mcq/backend';
 import { dataStructuresMcqs } from './mcq/data-structures';
 import { frontendMcqs } from './mcq/frontend';
 import { fullstackMcqs } from './mcq/fullstack';
+import { algorithmsNotes } from './notes/algorithms';
+import { backendNotes } from './notes/backend';
+import { dataStructuresNotes } from './notes/data-structures';
+import { frontendNotes } from './notes/frontend';
+import { fullstackNotes } from './notes/fullstack';
 import { algorithmsPseudocode } from './pseudocode/algorithms';
 import { dataStructuresPseudocode } from './pseudocode/data-structures';
 
@@ -36,4 +41,11 @@ export const PRACTICE_ITEMS: PracticeItem[] = [
   ...algorithmsPseudocode,
 ];
 
-export const CONCEPT_NOTES: ConceptNote[] = [];
+/** One note per subtopic tag, explaining the concept behind its items. */
+export const CONCEPT_NOTES: ConceptNote[] = [
+  ...frontendNotes,
+  ...backendNotes,
+  ...fullstackNotes,
+  ...dataStructuresNotes,
+  ...algorithmsNotes,
+];

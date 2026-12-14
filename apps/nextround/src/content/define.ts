@@ -1,5 +1,6 @@
 import type {
   CodingProblem,
+  ConceptNote,
   Flashcard,
   McqQuestion,
   PseudocodeItem,
@@ -35,3 +36,13 @@ export const definePseudocode = (
   items: Omit<PseudocodeItem, 'kind' | 'source'>[]
 ): PseudocodeItem[] =>
   items.map((i) => ({ ...i, kind: 'pseudocode', source: 'curated' }));
+
+/** Fills the fields every concept note shares; the id comes from the tag. */
+export const defineNotes = (
+  notes: Omit<ConceptNote, 'kind' | 'id'>[]
+): ConceptNote[] =>
+  notes.map((n) => ({
+    ...n,
+    id: `note-${n.tag.replace(/[^a-z0-9]+/g, '-')}`,
+    kind: 'note',
+  }));

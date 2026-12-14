@@ -14,6 +14,26 @@ import type { Rng } from '@/lib/utils/random';
 
 import type { ActiveSession } from './session-store';
 
+/** Session modes played on the mixed-session screen. */
+export const MIXED_MODES: SessionMode[] = [
+  'daily',
+  'focus',
+  'playlist',
+  'library',
+];
+
+export const isMixedMode = (mode: SessionMode) => MIXED_MODES.includes(mode);
+
+const DONE_LABELS: Partial<Record<SessionMode, string>> = {
+  daily: 'Round complete',
+  focus: 'Drill complete',
+  playlist: 'Playlist complete',
+};
+
+/** The heading of a finished mixed session's summary. */
+export const doneLabel = (mode: SessionMode) =>
+  DONE_LABELS[mode] ?? 'Practice complete';
+
 /** Items in one focus drill. */
 export const FOCUS_LENGTH = 10;
 /** Cards in a flashcard deck for one area. */

@@ -23,6 +23,10 @@ import { PatternDrill } from '@/components/coding/pattern-drill';
 import { SymbolKeys } from '@/components/coding/symbol-keys';
 import { TestResults } from '@/components/coding/test-results';
 import { useCodeRunner } from '@/components/coding/use-code-runner';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
+import { ConceptLinks } from '@/components/library/concept-links';
+import { useItemActions } from '@/components/library/item-actions';
+import { NoteField } from '@/components/library/note-field';
 import { Blocks, CodeBlock, InlineText } from '@/components/rich-text';
 import { SegmentedTabs } from '@/components/segmented-tabs';
 import { recordCodingEvent } from '@/lib/coding/record-event';
@@ -67,15 +71,13 @@ export default function ProblemScreen() {
 }
 
 const Problem = ({ problem }: { problem: CodingProblem }) => {
-  const bookmarks = useProgress((s) => s.bookmarks);
-  const toggleBookmark = useProgress((s) => s.toggleBookmark);
+  const actions = useItemActions(problem.id);
   const record = useProgress((s) => s.coding[problem.id]);
   const { runner, sandbox } = useCodeRunner();
   const [pane, setPane] = useState<Pane>('problem');
   const [running, setRunning] = useState<'run' | 'submit'>();
   const [lastRun, setLastRun] = useState<LastRun>();
 
-  const bookmarked = bookmarks.includes(problem.id);
   const passed = lastRun ? lastRun.result.results.filter((r) => r.passed) : [];
   const resultsLabel = running
     ? 'Results …'
@@ -100,12 +102,7 @@ const Problem = ({ problem }: { problem: CodingProblem }) => {
     <Screen
       headerProps={{
         title: problem.title,
-        right: [
-          {
-            icon: { name: bookmarked ? 'bookmark.fill' : 'bookmark' },
-            onPress: () => toggleBookmark(problem.id),
-          },
-        ],
+        right: actions,
       }}
     >
       {sandbox}
@@ -169,7 +166,11 @@ const ProblemPane = ({
     );
 
   return (
-    <ScrollView contentContainerClassName="gap-5 p-4 pb-10">
+    <KeyboardScroll
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="gap-5 p-4 pb-10"
+    >
       <View className="flex-row flex-wrap items-center gap-2">
         <TopicBadge topic={problem.topic} />
         <LevelBadge level={problem.level} />
@@ -266,7 +267,10 @@ const ProblemPane = ({
           onPress={revealSolution}
         />
       )}
-    </ScrollView>
+
+      <ConceptLinks item={problem} />
+      <NoteField itemId={problem.id} />
+    </KeyboardScroll>
   );
 };
 

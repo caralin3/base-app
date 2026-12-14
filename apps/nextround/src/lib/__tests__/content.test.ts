@@ -1,4 +1,4 @@
-import { PRACTICE_ITEMS } from '@/content';
+import { CONCEPT_NOTES, PRACTICE_ITEMS } from '@/content';
 import { getTag } from '@/content/tags';
 import { loadHarness } from '@/lib/coding/harness';
 import { prepareCode } from '@/lib/coding/transpile';
@@ -6,6 +6,7 @@ import { isOrderCorrect, shuffledLines } from '@/lib/pseudocode/parsons';
 import {
   type CodingProblem,
   codingProblemSchema,
+  conceptNoteSchema,
   flashcardSchema,
   mcqSchema,
   type PseudocodeItem,
@@ -125,5 +126,31 @@ describe('bundled content', () => {
         .map(([child]) => `${i.id}: ${child}`)
     );
     expect(orphans).toEqual([]);
+  });
+
+  describe('concept notes', () => {
+    const ids = new Set(PRACTICE_ITEMS.map((i) => i.id));
+
+    it.each(CONCEPT_NOTES.map((n) => [n.tag, n]))(
+      '%s matches the note schema',
+      (_, n) => {
+        expect(() => conceptNoteSchema.parse(n)).not.toThrow();
+      }
+    );
+
+    it('has one note per registered tag', () => {
+      const tags = CONCEPT_NOTES.map((n) => n.tag);
+      expect(new Set(tags).size).toBe(tags.length);
+      expect(tags.filter((t) => !getTag(t))).toEqual([]);
+      const noteIds = CONCEPT_NOTES.map((n) => n.id);
+      expect(new Set(noteIds).size).toBe(noteIds.length);
+    });
+
+    it('links only to items that exist', () => {
+      const missing = CONCEPT_NOTES.flatMap((n) =>
+        n.relatedItemIds.filter((id) => !ids.has(id)).map((id) => `${n.tag}: ${id}`)
+      );
+      expect(missing).toEqual([]);
+    });
   });
 });

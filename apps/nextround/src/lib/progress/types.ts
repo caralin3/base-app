@@ -70,7 +70,9 @@ export type SessionMode =
   | 'pseudocode'
   | 'assessment'
   | 'placement'
-  | 'playlist';
+  | 'playlist'
+  /** Practice started from a Library list or an item. */
+  | 'library';
 
 export type SessionRecord = {
   id: string;

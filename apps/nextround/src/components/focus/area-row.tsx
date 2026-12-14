@@ -64,11 +64,14 @@ export const AreaRow = ({
   stat,
   onPress,
   onDrill,
+  onConcept,
 }: {
   stat: AreaStat;
   onPress: () => void;
   /** Shows a Drill button. */
   onDrill?: () => void;
+  /** Shows a button to read the area's concept note before drilling. */
+  onConcept?: () => void;
 }) => {
   const colors = useNextRoundColors();
   const hasData = stat.status !== 'new';
@@ -100,6 +103,16 @@ export const AreaRow = ({
             {hasData && <TrendIcon trend={stat.trend} />}
           </View>
         </View>
+        {onConcept && (
+          <Button
+            size="sm"
+            variant="outline"
+            fullWidth={false}
+            label="Concept"
+            accessibilityLabel={`Review the concept: ${stat.label}`}
+            onPress={onConcept}
+          />
+        )}
         {onDrill ? (
           <Button size="sm" fullWidth={false} label="Drill" onPress={onDrill} />
         ) : (

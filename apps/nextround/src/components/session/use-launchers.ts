@@ -49,6 +49,9 @@ export const useLaunchers = () => {
         '/session/flashcards',
         false
       ),
+    /** Plays a prebuilt session (a playlist, a Library list or one item). */
+    mixed: (session: SessionStart | undefined) =>
+      open(session, '/session/mixed', false),
     area: (id: AreaId) =>
       router.push({ pathname: '/area/[id]', params: { id } }),
   };

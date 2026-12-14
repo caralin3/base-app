@@ -23,6 +23,7 @@ interface HeaderProps extends PropsWithChildren {
     onPress: () => void;
   };
   right?: {
+    accessibilityLabel?: string;
     disabled?: boolean;
     icon: {
       color?: string;
@@ -123,6 +124,8 @@ export const Header = ({
           right.map((rt, index) => (
             <TouchableOpacity
               key={index}
+              accessibilityRole="button"
+              accessibilityLabel={rt.accessibilityLabel}
               onPress={rt.onPress}
               disabled={rt.disabled}
             >

@@ -1,10 +1,13 @@
-import { Button, Input, ScrollView, Text, View } from '@base-app/ui';
+import { Button, Input, Text, View } from '@base-app/ui';
 import { useState } from 'react';
 
 import { LevelBadge, TopicBadge } from '@/components/badges';
 import { Card } from '@/components/card';
 import { ChoiceOption } from '@/components/choice-option';
 import { ExplanationCard } from '@/components/explanation-card';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
+import { ConceptLinks } from '@/components/library/concept-links';
+import { NoteField } from '@/components/library/note-field';
 import { RatingButtons } from '@/components/rating-buttons';
 import { InlineText } from '@/components/rich-text';
 import { nextReviewLabel } from '@/lib/progress/srs';
@@ -62,7 +65,8 @@ export const DrillStep = ({
   };
 
   return (
-    <ScrollView
+    <KeyboardScroll
+      bottomOffset={24}
       keyboardShouldPersistTaps="handled"
       contentContainerClassName="gap-5 p-4 pb-10"
     >
@@ -102,10 +106,12 @@ export const DrillStep = ({
             variant="muted"
             text={`Time \`${item.time}\` · Space \`${item.space}\``}
           />
+          <ConceptLinks item={item} inSession />
+          <NoteField itemId={item.id} />
           <Button label={nextLabel} onPress={onNext} />
         </>
       )}
-    </ScrollView>
+    </KeyboardScroll>
   );
 };
 

@@ -19,6 +19,7 @@ import {
 } from '@/components/practice-filter';
 import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
+import { conceptTagFor } from '@/lib/library/concepts';
 import { topFocusAreas } from '@/lib/progress/focus-areas';
 import { missedItemIds } from '@/lib/progress/missed';
 import { computeReadiness } from '@/lib/progress/readiness';
@@ -225,6 +226,14 @@ export default function PracticeScreen() {
     if (!launch.focus([id])) launch.area(id);
   };
 
+  /** Opens the concept note of a tag area, when it has one. */
+  const conceptOpener = (areaId: string) => {
+    const tag = conceptTagFor(areaId);
+    return tag
+      ? () => router.push({ pathname: '/concept/[tag]', params: { tag } })
+      : undefined;
+  };
+
   const startAssessment = () =>
     router.push({
       pathname: '/session/assessment',
@@ -271,6 +280,7 @@ export default function PracticeScreen() {
                 stat={stat}
                 onPress={() => launch.area(stat.id)}
                 onDrill={() => drillArea(stat.id)}
+                onConcept={conceptOpener(stat.id)}
               />
             ))
           ) : (

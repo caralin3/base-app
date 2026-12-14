@@ -1,8 +1,11 @@
-import { Button, IconSymbol, ScrollView, View } from '@base-app/ui';
+import { Button, IconSymbol, View } from '@base-app/ui';
 import { useState } from 'react';
 
 import { ConfidencePicker } from '@/components/confidence-picker';
 import { ExplanationCard } from '@/components/explanation-card';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
+import { ConceptLinks } from '@/components/library/concept-links';
+import { NoteField } from '@/components/library/note-field';
 import { McqView } from '@/components/mcq-view';
 import { InlineText } from '@/components/rich-text';
 import { isMcqCorrect } from '@/lib/progress/scoring';
@@ -59,7 +62,11 @@ export const QuizStep = ({
   };
 
   return (
-    <ScrollView contentContainerClassName="gap-5 p-4 pb-10">
+    <KeyboardScroll
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="gap-5 p-4 pb-10"
+    >
       <McqView
         question={question}
         selected={selected}
@@ -103,9 +110,11 @@ export const QuizStep = ({
             partial={answerNote({ correct, usedHint: hintShown, confidence })}
             explanation={question.explanation}
           />
+          <ConceptLinks item={question} inSession />
+          <NoteField itemId={question.id} />
           <Button label={nextLabel} onPress={onNext} />
         </>
       )}
-    </ScrollView>
+    </KeyboardScroll>
   );
 };

@@ -24,7 +24,6 @@ export const SESSION_LIMIT = 200;
 
 export type ProgressActions = {
   recordAttempt: (input: AttemptInput) => void;
-  /** Rates an SRS card (creating it if new) and records the result. */
   /**
    * Schedules an item for review and records the attempt. `kind` is the
    * item's kind (flashcards, quiz questions studied as cards, pseudocode).
@@ -49,6 +48,8 @@ export type ProgressActions = {
   toggleFocusPin: (area: AreaId) => void;
   dismissArea: (area: AreaId) => void;
   restoreArea: (area: AreaId) => void;
+  /** Clears all progress and keeps the settings. */
+  resetProgress: () => void;
   reset: () => void;
 };
 
@@ -230,6 +231,9 @@ export const createProgressStore = (repo: ProgressRepository) => {
               focusDismissed: s.prefs.focusDismissed.filter((a) => a !== area),
             },
           })),
+
+        resetProgress: () =>
+          set((s) => ({ ...createInitialProgress(), prefs: s.prefs })),
 
         reset: () => set({ ...createInitialProgress() }),
       }),

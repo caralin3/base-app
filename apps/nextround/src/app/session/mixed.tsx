@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 
 import { Card } from '@/components/card';
+import { useItemActions } from '@/components/library/item-actions';
 import { DrillStep } from '@/components/pseudocode/drill-step';
 import { CardStep } from '@/components/session/card-step';
 import { QuizStep } from '@/components/session/quiz-step';
@@ -19,10 +20,11 @@ import { bundledContentRepository } from '@/lib/content/repository';
 import { areaLabel } from '@/lib/progress/areas';
 import { scoreCardRating } from '@/lib/progress/signals';
 import type { CardRating } from '@/lib/progress/types';
-import { useProgress } from '@/lib/progress/use-progress';
 import { currentBuilderInput } from '@/lib/session/builder-input';
 import { recordMixedSession } from '@/lib/session/finish';
 import {
+  doneLabel,
+  isMixedMode,
   type MixedSummary,
   nextDailyRound,
   stepFor,
@@ -46,12 +48,14 @@ const rateAndAdvance = (itemId: string, rating: CardRating) => {
   advance();
 };
 
-/** The Daily review and focus drills: quiz, cards and pseudocode mixed. */
+/**
+ * Daily review, focus drills, playlists and Library practice: quiz
+ * questions, cards and pseudocode mixed in one session.
+ */
 export default function MixedSessionScreen() {
   const router = useRouter();
   const active = useSession((s) => s.active);
-  const bookmarks = useProgress((s) => s.bookmarks);
-  const toggleBookmark = useProgress((s) => s.toggleBookmark);
+  const actions = useItemActions(active?.itemIds[active.index]);
 
   const leave = () => {
     useSession.getState().clear();
@@ -59,7 +63,7 @@ export default function MixedSessionScreen() {
     else router.replace('/');
   };
 
-  if (!active || (active.mode !== 'daily' && active.mode !== 'focus')) {
+  if (!active || !isMixedMode(active.mode)) {
     return (
       <Screen headerProps={{ title: 'Practice' }}>
         <View className="gap-4 p-4">
@@ -86,7 +90,6 @@ export default function MixedSessionScreen() {
   const item = bundledContentRepository.getById(id);
   if (!item) return null;
   const step = stepFor(item, active);
-  const bookmarked = bookmarks.includes(id);
   const nextLabel =
     active.index === active.itemIds.length - 1 ? 'Finish' : 'Next';
   const key = `${active.startedAt}-${active.index}`;
@@ -95,12 +98,7 @@ export default function MixedSessionScreen() {
     <Screen
       headerProps={{
         title: active.title,
-        right: [
-          {
-            icon: { name: bookmarked ? 'bookmark.fill' : 'bookmark' },
-            onPress: () => toggleBookmark(id),
-          },
-        ],
+        right: actions,
       }}
     >
       <SessionProgress index={active.index} total={active.itemIds.length} />
@@ -166,7 +164,7 @@ const SessionDone = ({
       <ScrollView contentContainerClassName="gap-4 p-4 pb-10">
         <Card className="items-center gap-1 py-6">
           <Text size="sm" variant="muted">
-            {isDaily ? 'Round complete' : 'Drill complete'}
+            {doneLabel(active.mode)}
           </Text>
           <Text size="3xl" weight="bold">
             {summary.perfect} / {summary.total}

@@ -3,9 +3,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { Card } from '@/components/card';
 import { percent, StatusPill, TrendIcon } from '@/components/focus/area-row';
+import { useOpenItem } from '@/components/library/item-row';
 import { InlineText } from '@/components/rich-text';
 import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
+import { conceptTagFor } from '@/lib/library/concepts';
 import { areaLabel, parseArea } from '@/lib/progress/areas';
 import { computeAreaStats } from '@/lib/progress/focus-areas';
 import {
@@ -56,6 +58,7 @@ export default function AreaScreen() {
   const pinned = prefs.focusPins.includes(id);
   const hidden = prefs.focusDismissed.includes(id);
 
+  const conceptTag = conceptTagFor(id);
   const drillable = counts.mcq + counts.flashcard + counts.pseudocode > 0;
   const deckable =
     counts.flashcard + (prefs.cardsIncludeQuestions ? counts.mcq : 0) > 0;
@@ -96,6 +99,18 @@ export default function AreaScreen() {
         </Card>
 
         <View className="gap-2">
+          {!!conceptTag && (
+            <Button
+              variant="outline"
+              label="Review the concept"
+              onPress={() =>
+                router.push({
+                  pathname: '/concept/[tag]',
+                  params: { tag: conceptTag },
+                })
+              }
+            />
+          )}
           {drillable && (
             <Button
               label="Drill this area"
@@ -223,10 +238,14 @@ const AccuracyChart = ({ days }: { days: DayAccuracy[] }) => {
 
 const MissedRow = ({ missed }: { missed: MissedItem }) => {
   const colors = useNextRoundColors();
+  const open = useOpenItem();
   const { item, attempt, misconception } = missed;
   return (
-    <Card>
-      <InlineText text={itemTitle(item)} />
+    <Card
+      accessibilityLabel={itemTitle(item).replace(/`/g, '')}
+      onPress={() => open(item)}
+    >
+      <InlineText selectable={false} text={itemTitle(item)} />
       <View className="flex-row flex-wrap items-center gap-2">
         <Text size="xs" variant="muted">
           {ITEM_KIND_LABELS[item.kind]} · {attempt.correct} of {attempt.seen}{' '}

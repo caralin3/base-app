@@ -2,11 +2,11 @@ import { Button, Screen, ScrollView, Text, View } from '@base-app/ui';
 import { useRouter } from 'expo-router';
 
 import { Card } from '@/components/card';
+import { useItemActions } from '@/components/library/item-actions';
 import { CardStep } from '@/components/session/card-step';
 import { SessionProgress } from '@/components/session-progress';
 import { bundledContentRepository } from '@/lib/content/repository';
 import type { CardRating } from '@/lib/progress/types';
-import { useProgress } from '@/lib/progress/use-progress';
 import { recordFlashcardDeck } from '@/lib/session/finish';
 import {
   CARD_RATINGS,
@@ -19,8 +19,7 @@ import { useSession } from '@/lib/session/session-store';
 export default function FlashcardsScreen() {
   const router = useRouter();
   const active = useSession((s) => s.active);
-  const bookmarks = useProgress((s) => s.bookmarks);
-  const toggleBookmark = useProgress((s) => s.toggleBookmark);
+  const actions = useItemActions(active?.itemIds[active.index]);
 
   const leave = () => {
     useSession.getState().clear();
@@ -45,18 +44,12 @@ export default function FlashcardsScreen() {
   const itemId = active.itemIds[active.index];
   const item = bundledContentRepository.getById(itemId);
   if (!item) return <NoDeck onBack={() => router.back()} />;
-  const bookmarked = bookmarks.includes(item.id);
 
   return (
     <Screen
       headerProps={{
         title: active.title,
-        right: [
-          {
-            icon: { name: bookmarked ? 'bookmark.fill' : 'bookmark' },
-            onPress: () => toggleBookmark(item.id),
-          },
-        ],
+        right: actions,
       }}
     >
       <SessionProgress index={active.index} total={active.itemIds.length} />

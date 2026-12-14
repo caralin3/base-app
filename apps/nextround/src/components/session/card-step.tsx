@@ -1,8 +1,11 @@
-import { Button, ScrollView, Text, View } from '@base-app/ui';
+import { Button, Text, View } from '@base-app/ui';
 import { useState } from 'react';
 
 import { LevelBadge, TopicBadge } from '@/components/badges';
 import { FlipCard } from '@/components/flip-card';
+import { KeyboardScroll } from '@/components/keyboard-scroll';
+import { ConceptLinks } from '@/components/library/concept-links';
+import { NoteField } from '@/components/library/note-field';
 import { RatingButtons } from '@/components/rating-buttons';
 import { CodeBlock, InlineText } from '@/components/rich-text';
 import { nextReviewLabel } from '@/lib/progress/srs';
@@ -38,7 +41,11 @@ export const CardStep = ({
   };
 
   return (
-    <ScrollView contentContainerClassName="gap-5 p-4 pb-10">
+    <KeyboardScroll
+      bottomOffset={24}
+      keyboardShouldPersistTaps="handled"
+      contentContainerClassName="gap-5 p-4 pb-10"
+    >
       <View className="flex-row flex-wrap gap-2">
         <TopicBadge topic={item.topic} />
         <LevelBadge level={item.level} />
@@ -80,13 +87,17 @@ export const CardStep = ({
         }
       />
       {flipped ? (
-        <RatingButtons
-          nextLabel={(rating) => nextReviewLabel(card, rating, now)}
-          onRate={rate}
-        />
+        <>
+          <RatingButtons
+            nextLabel={(rating) => nextReviewLabel(card, rating, now)}
+            onRate={rate}
+          />
+          <ConceptLinks item={item} inSession />
+          <NoteField itemId={item.id} />
+        </>
       ) : (
         <Button label="Show answer" onPress={() => setFlipped(true)} />
       )}
-    </ScrollView>
+    </KeyboardScroll>
   );
 };

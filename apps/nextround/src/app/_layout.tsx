@@ -20,6 +20,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 
+import { PlaylistSheetHost } from '@/components/library/playlist-sheet';
 import appTheme from '@/theme/app-theme';
 
 export default function RootLayout() {
@@ -97,6 +98,7 @@ function Providers({ children }: { children: React.ReactNode }) {
                     ]}
                   >
                     {children}
+                    <PlaylistSheetHost />
                   </SafeAreaView>
                 </SafeAreaProvider>
               </BottomSheetModalProvider>

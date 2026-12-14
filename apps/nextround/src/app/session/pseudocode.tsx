@@ -2,18 +2,17 @@ import { Button, Screen, ScrollView, Text, View } from '@base-app/ui';
 import { useRouter } from 'expo-router';
 
 import { Card } from '@/components/card';
+import { useItemActions } from '@/components/library/item-actions';
 import { DrillStep } from '@/components/pseudocode/drill-step';
 import { SessionProgress } from '@/components/session-progress';
 import { bundledContentRepository } from '@/lib/content/repository';
-import { useProgress } from '@/lib/progress/use-progress';
 import { recordDrillSession, summarizeDrill } from '@/lib/session/finish';
 import { useSession } from '@/lib/session/session-store';
 
 export default function PseudocodeScreen() {
   const router = useRouter();
   const active = useSession((s) => s.active);
-  const bookmarks = useProgress((s) => s.bookmarks);
-  const toggleBookmark = useProgress((s) => s.toggleBookmark);
+  const actions = useItemActions(active?.itemIds[active.index]);
 
   const leave = () => {
     useSession.getState().clear();
@@ -62,18 +61,12 @@ export default function PseudocodeScreen() {
   const id = active.itemIds[active.index];
   const item = bundledContentRepository.getById(id);
   if (item?.kind !== 'pseudocode') return null;
-  const bookmarked = bookmarks.includes(id);
 
   return (
     <Screen
       headerProps={{
         title: active.title,
-        right: [
-          {
-            icon: { name: bookmarked ? 'bookmark.fill' : 'bookmark' },
-            onPress: () => toggleBookmark(id),
-          },
-        ],
+        right: actions,
       }}
     >
       <SessionProgress index={active.index} total={active.itemIds.length} />

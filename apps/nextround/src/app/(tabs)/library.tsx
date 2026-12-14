@@ -92,7 +92,7 @@ export default function LibraryScreen() {
         ]}
       />
       {pane !== 'playlists' && (
-        <View className="flex-row px-4">
+        <View className="px-4">
           <SearchInput
             autoFocus={false}
             value={query}

@@ -80,7 +80,8 @@ export const SearchInput = ({
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',

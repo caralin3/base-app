@@ -61,6 +61,7 @@ export default function CodingListScreen() {
             value={filter}
             onChange={setFilter}
             mixLabel="All levels"
+            showCaption={false}
           />
         )}
         <Text size="sm" variant="muted">

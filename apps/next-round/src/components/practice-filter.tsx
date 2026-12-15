@@ -23,6 +23,7 @@ export const PracticeFilter = ({
   onChange,
   mixLabel,
   mixCaption,
+  showCaption = true,
 }: {
   value: PracticeFilterValue;
   onChange: (value: PracticeFilterValue) => void;
@@ -30,8 +31,14 @@ export const PracticeFilter = ({
   mixLabel: string;
   /** What the level mix covers; shown while the mix is selected. */
   mixCaption?: string;
+  /** Whether to describe the selected level under the chips. */
+  showCaption?: boolean;
 }) => {
-  const caption = value.level ? describeLevel(value.level) : mixCaption;
+  const caption = !showCaption
+    ? undefined
+    : value.level
+      ? describeLevel(value.level)
+      : mixCaption;
 
   const toggleTopic = (t: Topic) => {
     const topics = value.topics.includes(t)

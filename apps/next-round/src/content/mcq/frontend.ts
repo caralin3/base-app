@@ -1615,4 +1615,441 @@ export const frontendMcqs = defineMcqs([
       'SVG describes shapes, not pixels, so it renders sharply at any size. When the SVG is inline in the HTML, CSS can style its parts. `fill: currentColor` makes the icon follow the surrounding text color, so a `:hover` color change applies to it too.',
     hint: 'You need a format made of shapes rather than pixels, which CSS can reach into.',
   },
+  {
+    id: 'fe-react-proptypes-purpose',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['react'],
+    prompt: 'What are PropTypes used for in React?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Converting each prop to its declared type before the component renders',
+        explanation:
+          'PropTypes never change values. They only report mismatches.',
+      },
+      {
+        id: 'b',
+        text: 'Warning in development when a prop has the wrong type or is missing',
+        explanation: 'They check props at runtime and log a console warning.',
+      },
+      {
+        id: 'c',
+        text: 'Failing the build when a component is passed a prop of the wrong type',
+        explanation:
+          'That is what TypeScript does. PropTypes run in the browser, not the build.',
+      },
+      {
+        id: 'd',
+        text: 'Supplying default values for props the parent did not pass',
+        explanation: 'Defaults come from default parameters, not PropTypes.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'PropTypes (`Button.propTypes = { label: PropTypes.string.isRequired }`) checked props at runtime and warned in the console, in development builds only. React 19 no longer runs these checks. Today props are typed with TypeScript, which catches mistakes in the editor and at build time.',
+    hint: 'Think about when the check runs and what happens when it fails.',
+  },
+  {
+    id: 'fe-react-props-readonly',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['react'],
+    prompt:
+      'Which method would you use to let a child component change a value it receives as a prop?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Assign the new value to `props.value` inside the child',
+        explanation:
+          'Props are read-only. React will not re-render, and the parent keeps the old value.',
+      },
+      {
+        id: 'b',
+        text: 'Copy the prop into a module-level variable and edit that',
+        explanation:
+          'React does not track module variables, so nothing re-renders.',
+      },
+      {
+        id: 'c',
+        text: 'Call a callback prop so the parent updates its own state',
+        explanation: 'The parent owns the value, so the parent changes it.',
+      },
+      {
+        id: 'd',
+        text: 'Call `forceUpdate()` on the child after editing its props',
+        explanation:
+          'Re-rendering does not change what the parent passes down.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'Data flows one way in React: parents pass props down, and children never change them. To change a value, the parent owns it in state and passes down both the value and a function to update it, such as `onChange`. This is called lifting state up.',
+    hint: 'Who owns the value, and how can the child ask them to change it?',
+  },
+  {
+    id: 'fe-jsx-string-vs-expression',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['react'],
+    prompt: 'What does `Counter` receive as `count` in each element?',
+    code: '<Counter count="3" />\n<Counter count={1 + 2} />',
+    choices: [
+      {
+        id: 'a',
+        text: 'A string `"3"` in the first and the number `3` in the second',
+        explanation:
+          'Quotes pass a string. Braces evaluate the JavaScript expression.',
+      },
+      {
+        id: 'b',
+        text: 'The number `3` in both, since React converts numeric strings',
+        explanation:
+          'React passes props through unchanged. It never converts types.',
+      },
+      {
+        id: 'c',
+        text: 'A string `"3"` in the first and a string `"1 + 2"` in the second',
+        explanation:
+          'Inside braces the expression is evaluated, not kept as text.',
+      },
+      {
+        id: 'd',
+        text: 'The number `3` in the first and `undefined` in the second',
+        explanation:
+          'Braces hold any JavaScript expression, including `1 + 2`.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'In JSX, a quoted attribute is a string literal. Curly braces hold any JavaScript expression (numbers, objects, functions, ternaries), and its value is passed as the prop. So `count="3"` passes a string and `count={1 + 2}` passes the number 3. A bare attribute such as `disabled` is shorthand for `disabled={true}`.',
+    hint: 'Compare what quotes mean with what curly braces mean in JSX.',
+  },
+  {
+    id: 'fe-jsx-and-zero',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt: 'What does this render when `items` is an empty array?',
+    code: '{items.length && <List items={items} />}',
+    choices: [
+      {
+        id: 'a',
+        text: 'Nothing at all',
+        explanation:
+          'It would, if the left side were `false`. Here it is the number 0.',
+      },
+      {
+        id: 'b',
+        text: 'The `List` with no rows',
+        explanation: '`0` is falsy, so `&&` stops before reaching `<List />`.',
+      },
+      {
+        id: 'c',
+        text: 'A `0` on the page',
+        explanation: '`0 && x` evaluates to `0`, and React renders numbers.',
+      },
+      {
+        id: 'd',
+        text: 'A runtime error',
+        explanation: 'Numbers are valid children, so nothing throws.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      '`a && b` returns `a` when `a` is falsy. `items.length` is `0`, so the expression is `0`. React skips `false`, `null` and `undefined`, but renders numbers. Use a real boolean (`items.length > 0 && ...`) or a ternary that returns `null`.',
+    hint: 'What value does `&&` return when its left side is falsy, and which falsy values does React skip?',
+  },
+  {
+    id: 'fe-jsx-compiles-to',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['react'],
+    prompt: 'Which call does this JSX compile to (with the classic runtime)?',
+    code: '<h1 className="title">Hi</h1>',
+    choices: [
+      {
+        id: 'a',
+        text: "`document.createElement('h1', { className: 'title' })`",
+        explanation: 'JSX does not touch the DOM. It only describes elements.',
+      },
+      {
+        id: 'b',
+        text: "`React.createElement('h1', { className: 'title' }, 'Hi')`",
+        explanation: 'It returns a plain object that describes the element.',
+      },
+      {
+        id: 'c',
+        text: "`ReactDOM.render('h1', { className: 'title' }, 'Hi')`",
+        explanation:
+          'Rendering to the DOM is a separate step, done by React DOM.',
+      },
+      {
+        id: 'd',
+        text: "`new HTMLHeadingElement({ className: 'title' }, 'Hi')`",
+        explanation: 'DOM elements cannot be constructed this way.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'JSX is syntax for function calls. `<h1 className="title">Hi</h1>` becomes `React.createElement(type, props, ...children)`, or `jsx()` from `react/jsx-runtime` with the newer automatic runtime. The result is a plain object, a React element, that describes what to show. React DOM later turns those elements into real DOM nodes.',
+    hint: 'JSX describes elements. Which function builds that description?',
+  },
+  {
+    id: 'fe-react-ref-focus',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt:
+      'Which method would you use to focus an input when a form first appears?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Call `.focus()` on the JSX element stored in a variable',
+        explanation: 'A JSX element is a description, not a DOM node.',
+      },
+      {
+        id: 'b',
+        text: "Call `document.querySelector('input').focus()` during render",
+        explanation: 'The input does not exist yet during the first render.',
+      },
+      {
+        id: 'c',
+        text: 'Attach a `ref` and call `ref.current.focus()` in an effect',
+        explanation: 'Effects run after React has created the DOM node.',
+      },
+      {
+        id: 'd',
+        text: 'Store the input element in state and update it on each render',
+        explanation: 'Setting state every render causes an infinite loop.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      '`useRef` plus the `ref` attribute gives you the real DOM node once React has created it. Effects run after the DOM is updated, so `ref.current.focus()` works there. For this exact case, `autoFocus` also works. Use refs for focus, measuring and third-party DOM libraries, not for changing what React renders.',
+    hint: 'When does the real DOM node exist, and how do you get hold of it?',
+  },
+  {
+    id: 'fe-react-portal',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt:
+      'A modal renders inside a card that has `overflow: hidden`, so it is cut off. Which method would you use to fix it?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Give the modal `z-index: 9999` so it sits above everything',
+        explanation:
+          'z-index changes stacking, but `overflow` still clips the modal.',
+      },
+      {
+        id: 'b',
+        text: 'Render the modal into `document.body` with `createPortal`',
+        explanation:
+          'It leaves the card in the DOM, while staying in the React tree.',
+      },
+      {
+        id: 'c',
+        text: 'Wrap the modal in a `React.Fragment` to remove the extra wrapper',
+        explanation: 'Fragments do not move content out of its parent.',
+      },
+      {
+        id: 'd',
+        text: 'Render the modal inside an `<iframe>` within the card element',
+        explanation: 'The iframe would be clipped by the card just the same.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '`createPortal(children, domNode)` renders children into a different DOM node, such as `document.body`, so ancestors\u2019 `overflow` and stacking contexts no longer affect them. In the React tree the modal is still a child of the card: it gets context, and its events bubble to React parents.',
+    hint: 'The modal needs to escape the card in the DOM, but not in React.',
+  },
+  {
+    id: 'fe-usecallback-when',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt:
+      'When does wrapping a handler in `useCallback` actually improve performance?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Always, because the function runs faster once it is memoized',
+        explanation: 'Memoizing does not change how fast the function runs.',
+      },
+      {
+        id: 'b',
+        text: 'When it is passed to a child that is wrapped in `React.memo`',
+        explanation:
+          'A stable function lets `memo` see equal props and skip the render.',
+      },
+      {
+        id: 'c',
+        text: 'When the handler is only used on a plain `<button onClick>`',
+        explanation:
+          'DOM elements do not compare props, so nothing is skipped.',
+      },
+      {
+        id: 'd',
+        text: 'When the component has no state and receives no props',
+        explanation:
+          'Such a component rarely re-renders, so there is little to save.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '`useCallback` returns the same function between renders until its dependencies change. That only matters where something compares it: a `memo` child\u2019s props, or another hook\u2019s dependency array. Elsewhere it just adds work. With the React Compiler, this memoization is done automatically.',
+    hint: 'A stable function only helps if something compares it with the previous one.',
+  },
+  {
+    id: 'fe-list-virtualization',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['react', 'browser-performance'],
+    prompt:
+      'Which method would you use to make a 50,000-row table scroll smoothly?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Wrap each row in `React.memo` so rows skip re-rendering',
+        explanation: 'All 50,000 rows are still mounted as DOM nodes.',
+      },
+      {
+        id: 'b',
+        text: 'Compute the rows with `useMemo` so they are built once',
+        explanation:
+          'Building the array is cheap. Mounting 50,000 rows is not.',
+      },
+      {
+        id: 'c',
+        text: 'Virtualize the list so only the visible rows are rendered',
+        explanation:
+          'Only a few dozen DOM nodes exist at a time, whatever the length.',
+      },
+      {
+        id: 'd',
+        text: 'Render every row inside a `Suspense` boundary to defer it',
+        explanation:
+          'Suspense waits for data or code. It does not limit what is mounted.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'Virtualization (or windowing), with libraries such as TanStack Virtual or react-window, renders only the rows in view plus a small buffer. It swaps them as you scroll, keeping the DOM small. Pagination or infinite loading also limit the DOM, and `memo` helps afterwards with rows that do render.',
+    hint: 'The cost is the number of DOM nodes on the page. How can you keep that small?',
+  },
+  {
+    id: 'fe-react-lazy',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react', 'browser-performance'],
+    prompt:
+      'A heavy chart library is used only on the admin page, but it slows the first load for everyone. Which method would you use?',
+    choices: [
+      {
+        id: 'a',
+        text: "Load it with `React.lazy(() => import('./AdminCharts'))` and `Suspense`",
+        explanation:
+          'The chart code becomes its own chunk, fetched only when needed.',
+      },
+      {
+        id: 'b',
+        text: 'Wrap the chart component in `React.memo` so it renders less often',
+        explanation:
+          '`memo` skips renders. The library is still in the main bundle.',
+      },
+      {
+        id: 'c',
+        text: 'Move the chart import to the bottom of the file that uses it',
+        explanation:
+          'Static imports are hoisted and bundled wherever they appear.',
+      },
+      {
+        id: 'd',
+        text: 'Add `loading="lazy"` to the element that contains the chart',
+        explanation:
+          'That attribute applies to images and iframes, not JavaScript.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A dynamic `import()` tells the bundler to split that module into a separate chunk. `React.lazy` renders it once the chunk has loaded, and `Suspense` shows a fallback meanwhile. Splitting by route is the usual starting point, so each page downloads only its own code.',
+    hint: 'Static imports end up in the main bundle. How do you load code only when it is needed?',
+  },
+  {
+    id: 'fe-react-profiler',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['react', 'browser-performance'],
+    prompt:
+      'Typing in a search box feels slow. Which method would you use to find the component causing it?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Run Lighthouse and check the page\u2019s performance score',
+        explanation:
+          'Lighthouse measures page load, not rendering while typing.',
+      },
+      {
+        id: 'b',
+        text: 'Record with the React DevTools Profiler while you type',
+        explanation:
+          'It shows which components rendered, why, and how long each took.',
+      },
+      {
+        id: 'c',
+        text: 'Check the Network tab for slow responses while you type',
+        explanation:
+          'The search box is slow to render, not slow on the network.',
+      },
+      {
+        id: 'd',
+        text: 'Add `console.log` to every component and count the lines',
+        explanation:
+          'Counts show renders but not their cost, and miss the cause.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'The React DevTools Profiler records each commit and shows which components rendered, how long they took, and why. That points at the expensive component, so you can fix it with `memo`, by moving state down, or by deferring work. The browser\u2019s Performance panel helps when the time is spent outside React.',
+    hint: 'You need a tool that measures React renders during an interaction.',
+  },
+  {
+    id: 'fe-use-deferred-value',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['react'],
+    prompt:
+      'Each keystroke in a filter box re-renders a large list, and typing lags. Which hook keeps the input responsive?',
+    choices: [
+      {
+        id: 'a',
+        text: '`useLayoutEffect`, to filter the list before the browser paints',
+        explanation:
+          'That runs synchronously before paint, which makes the lag worse.',
+      },
+      {
+        id: 'b',
+        text: '`useRef`, to store the filter text without triggering a render',
+        explanation: 'The list would never update with the new filter.',
+      },
+      {
+        id: 'c',
+        text: '`useDeferredValue`, so the list renders the filter text later',
+        explanation:
+          'React updates the input first and renders the list when it can.',
+      },
+      {
+        id: 'd',
+        text: '`useId`, to give the list a stable identity between renders',
+        explanation:
+          '`useId` makes IDs for accessibility attributes, nothing else.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      '`useDeferredValue(text)` gives a value that lags behind during busy updates. The input renders with the latest text straight away, and the list renders with the deferred value in the background, where React can interrupt it. `useTransition` does the same when you control the state update.',
+    hint: 'You want the input to update urgently and the list to catch up when it can.',
+  },
 ]);

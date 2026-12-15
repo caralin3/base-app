@@ -1,6 +1,11 @@
 import { cellArea } from '@/lib/progress/areas';
 import { computeAreaStats } from '@/lib/progress/focus-areas';
-import { describeMix, levelMix, splitCount } from '@/lib/progress/level-mix';
+import {
+  describeLevel,
+  describeMix,
+  levelMix,
+  splitCount,
+} from '@/lib/progress/level-mix';
 import { computeReadiness, readinessGaps } from '@/lib/progress/readiness';
 
 import { attemptWith, indexOf, mcq, NOW } from './fixtures';
@@ -47,7 +52,12 @@ describe('level mix', () => {
 
   it('keeps 70% on the target and reviews lower levels when already there', () => {
     const mix = shares(
-      levelMix({ currentLevel: 'senior', targetLevel: 'senior', topics: [], stats: [] })
+      levelMix({
+        currentLevel: 'senior',
+        targetLevel: 'senior',
+        topics: [],
+        stats: [],
+      })
     );
     expect(mix.senior).toBeCloseTo(0.7);
     expect(mix.mid).toBeCloseTo(0.24);
@@ -65,7 +75,12 @@ describe('level mix', () => {
     expect(mix[0].level).toBe('staff');
     expect(mix.reduce((a, m) => a + m.share, 0)).toBeCloseTo(1);
     expect(
-      levelMix({ currentLevel: 'beginner', targetLevel: 'beginner', topics: [], stats: [] })
+      levelMix({
+        currentLevel: 'beginner',
+        targetLevel: 'beginner',
+        topics: [],
+        stats: [],
+      })
     ).toEqual([{ level: 'beginner', share: 1 }]);
   });
 
@@ -73,7 +88,15 @@ describe('level mix', () => {
     expect(describeMix(mixFor([]))).toBe(
       'Mostly Mid-level, plus Senior and Beginner review.'
     );
-    expect(describeMix([{ level: 'beginner', share: 1 }])).toBe('All Beginner.');
+    expect(describeMix([{ level: 'beginner', share: 1 }])).toBe(
+      'All Beginner.'
+    );
+  });
+
+  it('describes a single level', () => {
+    expect(describeLevel('senior')).toBe(
+      'Only Senior questions. Performance, security, databases and graphs.'
+    );
   });
 
   it('splits counts by largest remainder', () => {
@@ -87,7 +110,11 @@ describe('level mix', () => {
 });
 
 describe('readiness', () => {
-  const base = { content, targetLevel: 'senior' as const, topics: ['frontend' as const] };
+  const base = {
+    content,
+    targetLevel: 'senior' as const,
+    topics: ['frontend' as const],
+  };
 
   it('is 0 with no attempts', () => {
     expect(computeReadiness({ ...base, attempts: {} }).score).toBe(0);

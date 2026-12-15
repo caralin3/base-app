@@ -27,6 +27,25 @@ export const LEVEL_LABELS: Record<Level, string> = {
   staff: 'Staff',
 };
 
+/** What each level covers, in a few words (practice screen). */
+export const LEVEL_SUMMARIES: Record<Level, string> = {
+  beginner: 'HTML, CSS, HTTP and Big-O basics.',
+  mid: 'JavaScript, React, auth and common algorithms.',
+  senior: 'Performance, security, databases and graphs.',
+  staff: 'System design, scaling and concurrency.',
+};
+
+/** What each level covers and what interviewers expect (settings). */
+export const LEVEL_DESCRIPTIONS: Record<Level, string> = {
+  beginner:
+    'Core fundamentals: HTML and CSS basics, HTTP, simple data structures, and reading Big-O. Expect to explain what things do and why.',
+  mid: 'Working knowledge: JavaScript and React behavior, auth flows, trees, heaps and common algorithms. Expect to build and debug features on your own.',
+  senior:
+    'Trade-offs and depth: performance, security, database design, graphs and dynamic programming. Expect to compare approaches and defend your choices.',
+  staff:
+    'Systems thinking: system design, scaling, caching and concurrency across services. Expect to design for many teams and plan for failure.',
+};
+
 export const levelIndex = (level: Level) => LEVELS.indexOf(level);
 
 /** Levels from `from` to `to`, inclusive, in ascending order. */

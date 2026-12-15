@@ -2,6 +2,7 @@ import type { ContentIndex } from '@/lib/content/content-index';
 import {
   type Level,
   LEVEL_LABELS,
+  LEVEL_SUMMARIES,
   levelIndex,
   levelRange,
   LEVELS,
@@ -105,6 +106,10 @@ export const describeMix = (mix: LevelMix) => {
       : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
   return `Mostly ${LEVEL_LABELS[main.level]}, plus ${list} review.`;
 };
+
+/** "Only Senior questions. Performance, security, databases and graphs." */
+export const describeLevel = (level: Level) =>
+  `Only ${LEVEL_LABELS[level]} questions. ${LEVEL_SUMMARIES[level]}`;
 
 /** Splits a count across the mix, largest remainders first; sums to count. */
 export const splitCount = (count: number, mix: LevelMix) => {

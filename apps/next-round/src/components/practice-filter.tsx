@@ -1,6 +1,7 @@
 import { ScrollView, Text, View } from '@base-app/ui';
 
 import { Chip } from '@/components/chip';
+import { describeLevel } from '@/lib/progress/level-mix';
 import {
   type Level,
   LEVEL_LABELS,
@@ -30,6 +31,8 @@ export const PracticeFilter = ({
   /** What the level mix covers; shown while the mix is selected. */
   mixCaption?: string;
 }) => {
+  const caption = value.level ? describeLevel(value.level) : mixCaption;
+
   const toggleTopic = (t: Topic) => {
     const topics = value.topics.includes(t)
       ? value.topics.filter((x) => x !== t)
@@ -75,9 +78,9 @@ export const PracticeFilter = ({
           ))}
         </View>
       </ScrollView>
-      {!value.level && mixCaption ? (
+      {caption ? (
         <Text size="sm" variant="muted">
-          {mixCaption}
+          {caption}
         </Text>
       ) : null}
     </View>

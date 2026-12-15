@@ -19,6 +19,7 @@ import {
 import { useProgress } from '@/lib/progress/use-progress';
 import { useSession } from '@/lib/session/session-store';
 import {
+  LEVEL_DESCRIPTIONS,
   LEVEL_LABELS,
   levelIndex,
   LEVELS,
@@ -87,10 +88,13 @@ export default function SettingsScreen() {
                 />
               ))}
             </ChipWrap>
+            <Text size="sm" variant="muted">
+              {LEVEL_DESCRIPTIONS[prefs.currentLevel]}
+            </Text>
           </Field>
           <Field
             label="Level you’re aiming for"
-            hint="Practice mixes in questions at this level."
+            hint="Most practice comes from this level, with review of the levels below."
           >
             <ChipWrap>
               {LEVELS.map((l) => (
@@ -103,6 +107,9 @@ export default function SettingsScreen() {
                 />
               ))}
             </ChipWrap>
+            <Text size="sm" variant="muted">
+              {LEVEL_DESCRIPTIONS[prefs.targetLevel]}
+            </Text>
           </Field>
           <Button
             variant="outline"

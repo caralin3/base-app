@@ -101,6 +101,7 @@ export default function OnboardingScreen() {
         title: isWelcome ? '' : 'Set up NextRound',
         showBackButton: false,
       }}
+      showHeader={!isWelcome}
     >
       {!isWelcome && (
         <SessionProgress index={step - 1} total={STEPS.length - 1} />

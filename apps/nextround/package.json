@@ -48,6 +48,7 @@
     "codemirror": "^6.0.2",
     "date-fns": "^4.1.0",
     "expo": "catalog:",
+    "expo-clipboard": "catalog:",
     "expo-constants": "catalog:",
     "expo-dev-client": "catalog:",
     "expo-font": "catalog:",

@@ -4,6 +4,8 @@ import { Platform } from 'react-native';
 import { indentLevel } from '@/lib/pseudocode/parsons';
 import { useNextRoundColors } from '@/theme/use-nextround-colors';
 
+import { CopyButton } from '../copy-button';
+
 export const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
 
 export type LineState = 'idle' | 'correct' | 'wrong' | 'dimmed';
@@ -78,17 +80,30 @@ export const PseudoBlock = ({
   lineState?: (index: number) => LineState;
   onPressLine?: (index: number) => void;
   accessibilityHint?: string;
-}) => (
-  <View className="gap-0.5 rounded-2xl border border-border bg-surface p-2 dark:border-border-dark dark:bg-surface-dark">
-    {lines.map((line, i) => (
-      <PseudoLine
-        key={i}
-        line={line}
-        number={i + 1}
-        state={lineState?.(i)}
-        onPress={onPressLine ? () => onPressLine(i) : undefined}
-        accessibilityHint={accessibilityHint}
-      />
-    ))}
-  </View>
-);
+}) => {
+  // Tappable lines are a drill in progress; copying is for reading only.
+  const copyable = !onPressLine;
+  return (
+    <View
+      className={`gap-0.5 rounded-2xl border border-border bg-surface p-2 dark:border-border-dark dark:bg-surface-dark ${copyable ? 'pr-11' : ''}`}
+    >
+      {lines.map((line, i) => (
+        <PseudoLine
+          key={i}
+          line={line}
+          number={i + 1}
+          state={lineState?.(i)}
+          onPress={onPressLine ? () => onPressLine(i) : undefined}
+          accessibilityHint={accessibilityHint}
+        />
+      ))}
+      {copyable && (
+        <CopyButton
+          text={lines.join('\n')}
+          label="Copy pseudocode"
+          className="absolute right-2 top-2"
+        />
+      )}
+    </View>
+  );
+};

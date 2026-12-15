@@ -10,8 +10,7 @@ import {
 } from '@base-app/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { RefreshControl, StyleSheet } from 'react-native';
 
 import {
   EpisodesTabContent,

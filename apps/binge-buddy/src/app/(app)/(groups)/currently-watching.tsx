@@ -1,6 +1,6 @@
 import { colors, Screen, Text, View } from '@base-app/ui';
 import { useCallback, useState } from 'react';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { RefreshControl } from 'react-native';
 
 import { PosterList } from '@/components/poster/poster-list';
 import { useCurrentlyWatching } from '@/lib/hooks';

@@ -10,6 +10,7 @@ import {
 } from '@base-app/ui';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { Image } from 'react-native';
 
 import { Card } from '@/components/card';
 import { Chip } from '@/components/chip';
@@ -243,14 +244,18 @@ const Heading = ({ title, body }: { title: string; body: string }) => (
   </View>
 );
 
+const appIcon = require('../../assets/images/icon.png');
+
 const Welcome = () => {
   const colors = useNextRoundColors();
   return (
     <>
       <View className="items-center gap-3 pt-4">
-        <View className="bg-primary-soft dark:bg-primary-soft-dark size-20 items-center justify-center rounded-full">
-          <IconSymbol name="bolt.fill" color={colors.primary} size={40} />
-        </View>
+        <Image
+          source={appIcon}
+          accessibilityIgnoresInvertColors
+          style={{ width: 80, height: 80, borderRadius: 20 }}
+        />
         <Text size="2xl" weight="bold" align="center">
           Welcome to NextRound
         </Text>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- NextRound mark: a terminal prompt chevron and cursor bar.
+       #4F46E5 is a placeholder color that scripts/export-brand-assets.swift swaps per asset. -->
+  <g fill="none" stroke="#4F46E5" stroke-width="48" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 140 176 L 236 256 L 140 336" />
+    <path d="M 276 336 L 372 336" />
+  </g>
+</svg>

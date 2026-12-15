@@ -29,7 +29,7 @@ module.exports = ({ config }) => ({
   },
   android: {
     adaptiveIcon: {
-      backgroundColor: '#EEF2FF',
+      backgroundColor: '#4F46E5',
       foregroundImage: './assets/images/android-icon-foreground.png',
       backgroundImage: './assets/images/android-icon-background.png',
       monochromeImage: './assets/images/android-icon-monochrome.png',
@@ -50,6 +50,7 @@ module.exports = ({ config }) => ({
     [
       'expo-notifications',
       {
+        icon: './assets/images/notification-icon.png',
         color: '#4F46E5',
       },
     ],
@@ -57,11 +58,12 @@ module.exports = ({ config }) => ({
       'expo-splash-screen',
       {
         image: './assets/images/splash-icon.png',
-        imageWidth: 200,
+        imageWidth: 160,
         resizeMode: 'contain',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#FFFFFF',
         dark: {
-          backgroundColor: '#000000',
+          image: './assets/images/splash-icon-dark.png',
+          backgroundColor: '#0B1020',
         },
       },
     ],

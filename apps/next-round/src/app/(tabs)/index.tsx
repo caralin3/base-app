@@ -9,6 +9,7 @@ import {
   View,
 } from '@base-app/ui';
 import { useRouter } from 'expo-router';
+import { useColorScheme } from 'nativewind';
 import { useMemo, useState } from 'react';
 
 import { Card } from '@/components/card';
@@ -133,9 +134,14 @@ const DailyReview = ({
   );
 };
 
+// The ❯_ mark before the title, tinted to match the title in light and dark mode.
+const headerLogo = require('../../../assets/images/header-logo.png');
+const headerLogoDark = require('../../../assets/images/header-logo-dark.png');
+
 export default function PracticeScreen() {
   const router = useRouter();
   const colors = useNextRoundColors();
+  const { colorScheme } = useColorScheme();
   const prefs = useProgress((s) => s.prefs);
   const attempts = useProgress((s) => s.attempts);
   const srs = useProgress((s) => s.srs);
@@ -256,6 +262,7 @@ export default function PracticeScreen() {
     <Screen
       headerProps={{
         title: 'NextRound',
+        brand: colorScheme === 'dark' ? headerLogoDark : headerLogo,
         showBackButton: false,
         titleColor: colors.primary,
       }}

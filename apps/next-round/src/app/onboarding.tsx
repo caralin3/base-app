@@ -1,5 +1,7 @@
 import {
   Button,
+  IconSymbol,
+  type IconSymbolName,
   Pressable,
   Screen,
   ScrollView,
@@ -29,8 +31,32 @@ import {
   TOPIC_LABELS,
   TOPICS,
 } from '@/lib/types/content';
+import { useNextRoundColors } from '@/theme/use-next-round-colors';
 
-const STEPS = ['topics', 'target', 'current', 'schedule'] as const;
+const STEPS = ['welcome', 'topics', 'target', 'current', 'schedule'] as const;
+
+const FEATURES: { icon: IconSymbolName; title: string; body: string }[] = [
+  {
+    icon: 'bolt.fill',
+    title: 'Quizzes and timed assessments',
+    body: 'Every answer comes with an explanation.',
+  },
+  {
+    icon: 'rectangle.on.rectangle.angled',
+    title: 'Flashcards that space themselves out',
+    body: "Review each card just before you'd forget it.",
+  },
+  {
+    icon: 'chevron.left.forwardslash.chevron.right',
+    title: 'Coding and pseudocode drills',
+    body: 'Run JavaScript or TypeScript right on your phone.',
+  },
+  {
+    icon: 'chart.bar.fill',
+    title: 'Focus areas and a study plan',
+    body: 'See where you struggle and drill it before the interview.',
+  },
+];
 
 /**
  * First-launch setup. Each choice is saved to prefs as it is made, so the
@@ -64,13 +90,23 @@ export default function OnboardingScreen() {
     });
 
   const placed = sessions.some((s) => s.mode === 'placement');
+  const isWelcome = STEPS[step] === 'welcome';
   const isLast = step === STEPS.length - 1;
   const canContinue = STEPS[step] !== 'topics' || prefs.topics.length > 0;
 
   return (
-    <Screen headerProps={{ title: 'Set up NextRound', showBackButton: false }}>
-      <SessionProgress index={step} total={STEPS.length} />
+    <Screen
+      headerProps={{
+        title: isWelcome ? '' : 'Set up NextRound',
+        showBackButton: false,
+      }}
+    >
+      {!isWelcome && (
+        <SessionProgress index={step - 1} total={STEPS.length - 1} />
+      )}
       <ScrollView contentContainerClassName="gap-6 p-4 pb-10">
+        {isWelcome && <Welcome />}
+
         {STEPS[step] === 'topics' && (
           <>
             <Heading
@@ -164,7 +200,13 @@ export default function OnboardingScreen() {
 
         <View className="gap-3">
           <Button
-            label={isLast ? 'Start practicing' : 'Continue'}
+            label={
+              isWelcome
+                ? 'Get started'
+                : isLast
+                  ? 'Start practicing'
+                  : 'Continue'
+            }
             disabled={!canContinue}
             onPress={isLast ? finish : () => setStep(step + 1)}
           />
@@ -200,3 +242,39 @@ const Heading = ({ title, body }: { title: string; body: string }) => (
     <Text variant="muted">{body}</Text>
   </View>
 );
+
+const Welcome = () => {
+  const colors = useNextRoundColors();
+  return (
+    <>
+      <View className="items-center gap-3 pt-4">
+        <View className="bg-primary-soft dark:bg-primary-soft-dark size-20 items-center justify-center rounded-full">
+          <IconSymbol name="bolt.fill" color={colors.primary} size={40} />
+        </View>
+        <Text size="2xl" weight="bold" align="center">
+          Welcome to NextRound
+        </Text>
+        <Text variant="muted" align="center">
+          Practice for technical interviews a few minutes a day, at the level
+          you&apos;re aiming for.
+        </Text>
+      </View>
+      <Card className="gap-4">
+        {FEATURES.map((f) => (
+          <View key={f.title} className="flex-row items-start gap-3">
+            <IconSymbol name={f.icon} color={colors.primary} size={24} />
+            <View className="flex-1 gap-0.5">
+              <Text weight="bold">{f.title}</Text>
+              <Text size="sm" variant="muted">
+                {f.body}
+              </Text>
+            </View>
+          </View>
+        ))}
+      </Card>
+      <Text size="sm" variant="muted" align="center">
+        Setup takes about a minute. Everything stays on this device.
+      </Text>
+    </>
+  );
+};

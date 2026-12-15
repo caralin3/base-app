@@ -588,4 +588,583 @@ export const frontendMcqs = defineMcqs([
       'TypeScript types disappear at runtime. `as User` tells the compiler to believe the data without checking it, so a renamed field or a null turns into an error far from its cause. Parse external data once at the edge with a schema, and let the rest of the code rely on the checked type.',
     hint: 'What still exists of the `User` type when this code actually runs?',
   },
+  {
+    id: 'fe-const-object-mutation',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['javascript'],
+    prompt: 'Which line throws an error?',
+    code: "const user = { name: 'Ana' }; // line 1\nuser.name = 'Bo';               // line 2\nuser.age = 30;                  // line 3\nuser = { name: 'Cy' };          // line 4",
+    choices: [
+      {
+        id: 'a',
+        text: 'Line 2',
+        explanation:
+          '`const` does not freeze the object, so changing a property is allowed.',
+      },
+      {
+        id: 'b',
+        text: 'Line 3',
+        explanation:
+          'Adding a property also changes the object, not the binding.',
+      },
+      {
+        id: 'c',
+        text: 'Line 4',
+        explanation:
+          'This points `user` at a new object, which `const` forbids.',
+      },
+      {
+        id: 'd',
+        text: 'None of them',
+        explanation: 'Reassigning a `const` binding throws a TypeError.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      '`const` stops the variable from being reassigned, but the object it points to can still change. Lines 2 and 3 change the object. Line 4 tries to point the variable at a new object and throws `TypeError: Assignment to constant variable`.',
+    hint: 'Does `const` protect the variable, or the object the variable points to?',
+  },
+  {
+    id: 'fe-loose-equality',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['javascript'],
+    prompt: 'Which of these expressions are `true`? Select all that apply.',
+    choices: [
+      {
+        id: 'a',
+        text: "`0 == ''`",
+        explanation:
+          'True. Loose equality converts the empty string to the number 0.',
+      },
+      {
+        id: 'b',
+        text: "`0 === ''`",
+        explanation:
+          'False. Strict equality never converts, and the types differ.',
+      },
+      {
+        id: 'c',
+        text: '`null == undefined`',
+        explanation:
+          'True. Loose equality treats null and undefined as equal to each other.',
+      },
+      {
+        id: 'd',
+        text: '`null === undefined`',
+        explanation:
+          'False. They are different types, so strict equality fails.',
+      },
+    ],
+    correctChoiceIds: ['a', 'c'],
+    explanation:
+      "`==` converts its operands before comparing, which gives surprising results like `0 == ''`. `===` compares type and value with no conversion. Most style guides use `===` everywhere, with `x == null` as the one common exception to catch both null and undefined.",
+    hint: 'Which operator converts types before comparing?',
+  },
+  {
+    id: 'fe-inline-width',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['css'],
+    prompt: '`span.badge { width: 200px; }` has no effect on the badge. Why?',
+    code: '<p>Status: <span class="badge">New</span></p>',
+    choices: [
+      {
+        id: 'a',
+        text: 'A `<span>` is inline, and width does not apply to inline boxes',
+        explanation: 'Inline boxes size to their content.',
+      },
+      {
+        id: 'b',
+        text: 'The selector is not specific enough',
+        explanation:
+          'The rule matches. The property is ignored, not overridden.',
+      },
+      {
+        id: 'c',
+        text: '`width` needs `!important` on spans',
+        explanation:
+          '`!important` changes which rule wins, not whether width applies.',
+      },
+      {
+        id: 'd',
+        text: 'Widths must be set in percent inside a paragraph',
+        explanation: 'Pixel widths work fine on block or inline-block boxes.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Non-replaced inline elements such as `<span>`, `<a>` and `<strong>` ignore `width` and `height`. Set `display: inline-block` (stays in the text flow) or `display: block` to give the badge a width.',
+    hint: 'Think about the default `display` value of a span.',
+  },
+  {
+    id: 'fe-decorative-alt',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['html', 'accessibility'],
+    prompt:
+      'An image is purely decorative: a swirl next to a heading. What should its `alt` attribute be?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Leave the `alt` attribute out',
+        explanation:
+          'Without `alt`, many screen readers read the file name instead.',
+      },
+      {
+        id: 'b',
+        text: '`alt=""`',
+        explanation: 'An empty alt tells assistive tech to skip the image.',
+      },
+      {
+        id: 'c',
+        text: '`alt="image"`',
+        explanation: 'This adds noise and says nothing useful.',
+      },
+      {
+        id: 'd',
+        text: '`alt="decorative swirl"`',
+        explanation:
+          'Describing a decoration makes users listen to something that carries no meaning.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'An empty `alt` marks an image as decorative, so screen readers skip it. A missing `alt` is different: readers may announce the file name. Images that carry meaning need alt text that gives that meaning.',
+    hint: 'You want screen readers to say nothing at all for this image.',
+  },
+  {
+    id: 'fe-closure-counters',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript'],
+    prompt: 'What does this code log?',
+    code: 'function makeCounter() {\n  let n = 0;\n  return () => ++n;\n}\nconst a = makeCounter();\nconst b = makeCounter();\na();\na();\nb();\nconsole.log(a(), b());',
+    choices: [
+      {
+        id: 'a',
+        text: '`3 2`',
+        explanation: 'Each counter has its own `n`.',
+      },
+      {
+        id: 'b',
+        text: '`5 5`',
+        explanation: 'That would need both functions to share one `n`.',
+      },
+      {
+        id: 'c',
+        text: '`1 1`',
+        explanation: '`n` survives between calls, so it keeps counting.',
+      },
+      {
+        id: 'd',
+        text: '`4 5`',
+        explanation: 'That also assumes a shared counter.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Each call to `makeCounter` creates a new `n`, and the returned arrow function closes over that one. `a` runs three times in total, so it returns 3. `b` runs twice, so it returns 2.',
+    hint: 'How many separate `n` variables exist after the two `makeCounter` calls?',
+  },
+  {
+    id: 'fe-callback-this',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript'],
+    prompt:
+      '`start()` logs `undefined` instead of `T`. What is the simplest fix?',
+    code: "const timer = {\n  label: 'T',\n  start() {\n    setTimeout(function () {\n      console.log(this.label);\n    }, 0);\n  },\n};\ntimer.start();",
+    choices: [
+      {
+        id: 'a',
+        text: 'Make the callback an arrow function',
+        explanation:
+          'Arrow functions take `this` from `start`, where it is `timer`.',
+      },
+      {
+        id: 'b',
+        text: 'Change the delay from 0 to 1',
+        explanation: 'Timing has nothing to do with how `this` is bound.',
+      },
+      {
+        id: 'c',
+        text: 'Turn `start` into an arrow function',
+        explanation:
+          'Then `start` itself loses `this`, which makes things worse.',
+      },
+      {
+        id: 'd',
+        text: 'Declare `label` with `let`',
+        explanation:
+          '`label` is a property, not a variable. Its declaration is not the problem.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A regular function gets `this` from how it is called, and `setTimeout` does not call it as `timer.something()`. An arrow function has no `this` of its own and uses the one from `start`, which is `timer`. `.bind(this)` also works.',
+    hint: 'Which kind of function does not get its own `this`?',
+  },
+  {
+    id: 'fe-stale-interval',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt: 'The button updates `count`, but the interval always logs 0. Why?',
+    code: 'function Ticker() {\n  const [count, setCount] = useState(0);\n  useEffect(() => {\n    const id = setInterval(() => console.log(count), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <button onClick={() => setCount(count + 1)}>{count}</button>;\n}',
+    choices: [
+      {
+        id: 'a',
+        text: 'The interval callback closed over `count` from the first render',
+        explanation:
+          'With `[]` the effect never re-runs, so it keeps the first value.',
+      },
+      {
+        id: 'b',
+        text: '`setCount` is asynchronous and never finishes',
+        explanation:
+          'The button shows the new count, so the update does finish.',
+      },
+      {
+        id: 'c',
+        text: '`setInterval` copies its callback on every tick',
+        explanation:
+          'It reuses the same function, which is exactly the problem.',
+      },
+      {
+        id: 'd',
+        text: 'State cannot be read inside `useEffect`',
+        explanation:
+          'It can. Effects see the values from the render they were created in.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Every render has its own `count`. With an empty dependency list the effect runs once, and its callback keeps the `count` from that first render forever. Add `count` to the dependencies, or keep the latest value in a ref.',
+    hint: 'Which render created the function the interval keeps calling?',
+  },
+  {
+    id: 'fe-ts-keyof',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['typescript'],
+    prompt: 'What is the type `Keys`?',
+    code: 'type User = { id: number; name: string; active: boolean };\ntype Keys = keyof User;',
+    choices: [
+      {
+        id: 'a',
+        text: '`string`',
+        explanation: 'Too wide. `keyof` gives the exact property names.',
+      },
+      {
+        id: 'b',
+        text: "`'id' | 'name' | 'active'`",
+        explanation: 'A union of the literal key names.',
+      },
+      {
+        id: 'c',
+        text: '`number | string | boolean`',
+        explanation:
+          'That is the union of the value types, which is `User[keyof User]`.',
+      },
+      {
+        id: 'd',
+        text: "`['id', 'name', 'active']`",
+        explanation: '`keyof` produces a union, not a tuple.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '`keyof T` is the union of T’s property names as string literal types. It is often used to type a function argument that must be a real key, as in `function get<K extends keyof User>(key: K): User[K]`.',
+    hint: 'Is `keyof` about the names of the properties or about their values?',
+  },
+  {
+    id: 'fe-context-value-rerender',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['react', 'browser-performance'],
+    prompt:
+      'Every consumer of `AuthContext` re-renders whenever `App` re-renders, even when `user` has not changed. Why?',
+    code: 'function App() {\n  const [user, setUser] = useState(null);\n  return (\n    <AuthContext.Provider value={{ user, setUser }}>\n      <Routes />\n    </AuthContext.Provider>\n  );\n}',
+    choices: [
+      {
+        id: 'a',
+        text: '`value` is a new object on every render',
+        explanation: 'Context compares values by reference.',
+      },
+      {
+        id: 'b',
+        text: '`setUser` changes identity on every render',
+        explanation:
+          'State setters keep the same identity for the life of the component.',
+      },
+      {
+        id: 'c',
+        text: 'Context always re-renders every consumer on every render',
+        explanation:
+          'Consumers re-render only when the value changes by reference.',
+      },
+      {
+        id: 'd',
+        text: '`null` is not a valid initial state',
+        explanation: '`null` is a fine initial value.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'React compares the Provider’s `value` with `Object.is`. The object literal is new on every render, so every consumer sees a change. Wrap it in `useMemo(() => ({ user, setUser }), [user])`, or split rarely changing values into their own context.',
+    hint: 'How does React decide that a context value changed?',
+  },
+  {
+    id: 'fe-image-layout-shift',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['browser-performance', 'html'],
+    prompt:
+      'Article text jumps down as images load, which hurts Cumulative Layout Shift. What is the best fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Set `width` and `height` (or `aspect-ratio`) on each image',
+        explanation:
+          'The browser can reserve the right space before the image arrives.',
+      },
+      {
+        id: 'b',
+        text: 'Add `loading="lazy"` to every image',
+        explanation:
+          'Lazy loading delays images. It does not reserve their space.',
+      },
+      {
+        id: 'c',
+        text: 'Compress the images further',
+        explanation:
+          'Smaller files load sooner but still shift the layout when they do.',
+      },
+      {
+        id: 'd',
+        text: 'Hide the article until all images load',
+        explanation: 'That hurts load time badly and only hides the symptom.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Without dimensions the browser lays the image out at 0px tall, then pushes content down when it loads. With `width` and `height` attributes, modern browsers compute an aspect ratio and reserve the box up front, even when CSS makes the image responsive.',
+    hint: 'What does the browser need to know before the image file arrives?',
+  },
+  {
+    id: 'fe-ts-generic-inference',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['typescript'],
+    prompt: 'What type does TypeScript infer for `x`?',
+    code: "function first<T>(items: T[]): T | undefined {\n  return items[0];\n}\nconst x = first([1, 'a']);",
+    choices: [
+      {
+        id: 'a',
+        text: '`number`',
+        explanation: 'The array also holds a string, so T must include string.',
+      },
+      {
+        id: 'b',
+        text: '`string | number | undefined`',
+        explanation:
+          'T is inferred as `string | number`, plus the declared `undefined`.',
+      },
+      {
+        id: 'c',
+        text: '`[number, string]`',
+        explanation:
+          'Array literals are inferred as arrays, not tuples, unless you use `as const`.',
+      },
+      {
+        id: 'd',
+        text: '`unknown`',
+        explanation:
+          'TypeScript finds a best common type here, so it does not fall back to unknown.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      "`[1, 'a']` is inferred as `(string | number)[]`, so T is `string | number`. The return type adds `undefined`, which matters because an empty array has no first item.",
+    hint: 'Work out the element type of the array literal first.',
+  },
+  {
+    id: 'fe-modal-focus',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['accessibility'],
+    prompt:
+      'A modal dialog opens over the page. What should happen to keyboard focus? Select all that apply.',
+    choices: [
+      {
+        id: 'a',
+        text: 'Move focus into the dialog when it opens',
+        explanation: 'Otherwise keyboard users stay behind the modal.',
+      },
+      {
+        id: 'b',
+        text: 'Keep Tab cycling inside the dialog while it is open',
+        explanation: 'The page behind is inert while the modal is open.',
+      },
+      {
+        id: 'c',
+        text: 'Return focus to the control that opened it when it closes',
+        explanation: 'Users keep their place on the page.',
+      },
+      {
+        id: 'd',
+        text: 'Remove the Escape key behavior so the dialog is not closed by accident',
+        explanation: 'Escape should close a modal dialog. Users expect it.',
+      },
+    ],
+    correctChoiceIds: ['a', 'b', 'c'],
+    explanation:
+      'An accessible modal moves focus in, keeps it there, closes on Escape, and returns focus to its trigger. The native `<dialog>` element with `showModal()` handles most of this and makes the rest of the page inert.',
+    hint: 'Picture using the page with only a keyboard, before, during and after the modal.',
+  },
+  {
+    id: 'fe-design-system-breaking-change',
+    topic: 'frontend',
+    level: 'staff',
+    tags: ['react', 'system-design'],
+    prompt:
+      'A shared design system is used by 20 apps. The `Button` API must change in a breaking way. What is the best rollout?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Release a major version with a codemod, keep the old API deprecated for a while, and track adoption',
+        explanation:
+          'Teams can upgrade on their own schedule, with tooling and visibility.',
+      },
+      {
+        id: 'b',
+        text: 'Change it in a minor version so everyone gets it quickly',
+        explanation:
+          'Breaking changes in a minor release break apps without warning.',
+      },
+      {
+        id: 'c',
+        text: 'Fork `Button` into `Button2` forever',
+        explanation:
+          'Two permanent APIs double the maintenance and split the design.',
+      },
+      {
+        id: 'd',
+        text: 'Ask every team to pin the old version indefinitely',
+        explanation: 'That freezes them out of all future fixes too.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Semver tells consumers a break is coming. A codemod makes the change cheap, a deprecation window with runtime or lint warnings gives teams time, and adoption tracking tells you when the old path can be removed.',
+    hint: 'Think about the cost for 20 teams, and how you will know when everyone has moved.',
+  },
+  {
+    id: 'fe-bundle-budget',
+    topic: 'frontend',
+    level: 'staff',
+    tags: ['browser-performance'],
+    prompt:
+      'The main JavaScript bundle grew 40% in one quarter as teams added features. What best stops this from happening again?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Per-route size budgets checked in CI, with an owner for each budget',
+        explanation: 'The check runs on every change, before regressions ship.',
+      },
+      {
+        id: 'b',
+        text: 'A quarterly cleanup sprint',
+        explanation:
+          'That fixes growth after users have already felt it, and it keeps coming back.',
+      },
+      {
+        id: 'c',
+        text: 'Turn on more aggressive minification',
+        explanation: 'A one-time gain that does nothing about future growth.',
+      },
+      {
+        id: 'd',
+        text: 'Ask reviewers to watch for large imports',
+        explanation:
+          'Manual review misses most size changes, which come from transitive dependencies.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Growth comes from many small changes, so the guard has to be automatic and run on every change. Budgets per route or entry point, enforced in CI and reported on pull requests, make the cost visible to the author while it is cheap to fix.',
+    hint: 'Where in the workflow do you catch a regression while it is still cheap to fix?',
+  },
+  {
+    id: 'fe-server-state-cache',
+    topic: 'frontend',
+    level: 'staff',
+    tags: ['react', 'system-design'],
+    prompt:
+      'A large React app keeps all API data in a global store, refetched by hand. Teams keep shipping stale-data bugs. What would you change?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Move server data to a query cache with keys and invalidation, and keep the global store for client-only state',
+        explanation:
+          'Server data gets caching, refetching and invalidation in one place.',
+      },
+      {
+        id: 'b',
+        text: 'Refetch everything on every navigation',
+        explanation: 'That trades stale bugs for slow pages and heavy load.',
+      },
+      {
+        id: 'c',
+        text: 'Add more actions to the global store',
+        explanation: 'More hand-written sync code makes the problem worse.',
+      },
+      {
+        id: 'd',
+        text: 'Put API data in each component’s local state',
+        explanation:
+          'Then the same data is fetched and stored many times and drifts apart.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Server data is a cache of something the app does not own, so it needs staleness, deduping, refetching and invalidation. Libraries such as TanStack Query handle that by key. Client-only state, such as open panels or drafts, stays in local or global state.',
+    hint: 'Is data fetched from an API really the app’s own state?',
+  },
+  {
+    id: 'fe-ts-monorepo-typecheck',
+    topic: 'frontend',
+    level: 'staff',
+    tags: ['typescript'],
+    prompt:
+      'A monorepo has 200 TypeScript packages, and a full typecheck in CI takes 25 minutes. What helps most?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Project references with incremental builds, and only checking packages affected by the change',
+        explanation: 'Unchanged packages reuse their declaration output.',
+      },
+      {
+        id: 'b',
+        text: 'Turn off `strict` mode',
+        explanation: 'That weakens type safety and barely changes check time.',
+      },
+      {
+        id: 'c',
+        text: 'Use `skipLibCheck: false`',
+        explanation: 'That checks more files, which is slower.',
+      },
+      {
+        id: 'd',
+        text: 'Replace `tsc` with a transpiler that strips types',
+        explanation: 'Fast, but it does not typecheck at all.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'With project references each package builds its own `.d.ts` output, and `tsc --build` skips packages whose inputs have not changed. Combined with affected-package detection in CI, most changes check a handful of packages instead of 200.',
+    hint: 'Most changes touch only a few packages. How can the rest be skipped?',
+  },
 ]);

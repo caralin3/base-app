@@ -426,4 +426,563 @@ export const dataStructuresMcqs = defineMcqs([
       'With modulo, changing the node count changes almost every key’s node, so nearly every lookup misses at once. Consistent hashing places nodes on a ring (usually many virtual points each, to balance load) and assigns each key to the next node clockwise. Adding or removing a node only moves the keys next to it.',
     hint: 'With `% nodeCount`, what happens to most keys when the count changes?',
   },
+  {
+    id: 'ds-undo-stack',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['stacks-queues'],
+    prompt:
+      'An editor’s Undo button reverses the most recent change first, then the one before it. Which structure fits the change history?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Queue',
+        explanation: 'A queue gives back the oldest change first.',
+      },
+      {
+        id: 'b',
+        text: 'Stack',
+        explanation: 'Last in, first out: the newest change comes off first.',
+      },
+      {
+        id: 'c',
+        text: 'Hash set',
+        explanation:
+          'A set has no order, so it cannot say which change was last.',
+      },
+      {
+        id: 'd',
+        text: 'Sorted array',
+        explanation: 'Sorting adds cost and gives nothing a stack does not.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Undo always needs the most recent change, which is exactly what a stack’s pop returns. Redo is usually a second stack: undone changes are pushed onto it, and any new edit clears it.',
+    hint: 'Which change does Undo need first: the oldest or the newest?',
+  },
+  {
+    id: 'ds-array-index-constant',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['arrays-strings', 'big-o'],
+    prompt: 'Why is reading `arr[i]` O(1) in an array?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Elements sit next to each other in memory, so the address is computed from i directly',
+        explanation: 'start + i × size gives the address in one step.',
+      },
+      {
+        id: 'b',
+        text: 'The array is searched with binary search',
+        explanation: 'Indexing does not compare values at all.',
+      },
+      {
+        id: 'c',
+        text: 'Arrays cache the last element read',
+        explanation: 'Any index is O(1), not only recently read ones.',
+      },
+      {
+        id: 'd',
+        text: 'It is O(n), because the array is scanned from the start',
+        explanation: 'That describes a linked list.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'An array is one contiguous block, so element i is at `base + i × elementSize`. The computer can jump straight there. A linked list has no such formula and must follow i pointers.',
+    hint: 'How could you compute where element i lives in memory?',
+  },
+  {
+    id: 'ds-set-dedupe-order',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['hash-tables'],
+    prompt: 'What does this log?',
+    code: 'const ids = [3, 1, 3, 2, 1];\nconsole.log([...new Set(ids)]);',
+    choices: [
+      {
+        id: 'a',
+        text: '`[1, 2, 3]`',
+        explanation: 'A Set does not sort its values.',
+      },
+      {
+        id: 'b',
+        text: '`[3, 1, 2]`',
+        explanation: 'Duplicates are dropped, and first-seen order is kept.',
+      },
+      {
+        id: 'c',
+        text: '`[3, 1, 3, 2, 1]`',
+        explanation: 'A Set keeps only one copy of each value.',
+      },
+      {
+        id: 'd',
+        text: '`[2]`',
+        explanation:
+          'A Set keeps every distinct value, not only those that appear once.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'A JavaScript `Set` stores each value once and iterates in insertion order. Spreading it back into an array is a common O(n) way to remove duplicates while keeping the order of first appearance.',
+    hint: 'A Set remembers when each value was first added.',
+  },
+  {
+    id: 'ds-string-immutable',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['arrays-strings'],
+    prompt: 'What does this log (outside strict mode)?',
+    code: "let word = 'cat';\nword[0] = 'b';\nconsole.log(word);",
+    choices: [
+      {
+        id: 'a',
+        text: '`bat`',
+        explanation: 'Strings cannot be changed in place.',
+      },
+      {
+        id: 'b',
+        text: '`cat`',
+        explanation: 'The assignment is silently ignored.',
+      },
+      {
+        id: 'c',
+        text: '`b`',
+        explanation: 'The variable still holds the whole original string.',
+      },
+      {
+        id: 'd',
+        text: '`undefined`',
+        explanation: 'The variable is never reassigned.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      "JavaScript strings are immutable. Writing to an index does nothing (in strict mode it throws a TypeError). To change a character, build a new string, as in `'b' + word.slice(1)`. Building a string in a loop with `+=` can therefore be costly, so join an array instead.",
+    hint: 'Can a string be modified after it is created?',
+  },
+  {
+    id: 'ds-cycle-fast-slow',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['linked-lists'],
+    prompt:
+      'How can you detect a cycle in a singly linked list with O(1) extra space?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Move one pointer by 1 and another by 2. If they ever meet, there is a cycle',
+        explanation: 'Floyd’s fast/slow pointers.',
+      },
+      {
+        id: 'b',
+        text: 'Store every visited node in a set',
+        explanation: 'That works, but uses O(n) space.',
+      },
+      {
+        id: 'c',
+        text: 'Count nodes until the count passes 1,000',
+        explanation: 'A long list without a cycle would be reported wrongly.',
+      },
+      {
+        id: 'd',
+        text: 'Reverse the list and compare',
+        explanation: 'Reversing a list with a cycle never finishes cleanly.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Inside a cycle the fast pointer gains one step per move on the slow pointer, so it must land on it. Without a cycle the fast pointer reaches null. This is Floyd’s algorithm, O(n) time and O(1) space.',
+    hint: 'Picture two runners on a circular track at different speeds.',
+  },
+  {
+    id: 'ds-preorder-output',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['trees'],
+    prompt: 'What is the pre-order traversal of this tree?',
+    code: '      4\n     / \\\n    2   6\n   / \\\n  1   3',
+    choices: [
+      {
+        id: 'a',
+        text: '`4 2 1 3 6`',
+        explanation: 'Node, then left subtree, then right subtree.',
+      },
+      {
+        id: 'b',
+        text: '`1 2 3 4 6`',
+        explanation: 'That is in-order (left, node, right).',
+      },
+      {
+        id: 'c',
+        text: '`1 3 2 6 4`',
+        explanation: 'That is post-order (left, right, node).',
+      },
+      {
+        id: 'd',
+        text: '`4 2 6 1 3`',
+        explanation: 'That is level order (breadth-first).',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Pre-order visits a node before its children: 4, then the whole left subtree (2, 1, 3), then the right (6). Pre-order is used to copy or serialize a tree, because each parent comes before its children.',
+    hint: 'The “pre” says when the node itself is visited, compared with its children.',
+  },
+  {
+    id: 'ds-queue-two-stacks',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['stacks-queues', 'big-o'],
+    prompt:
+      'A queue is built from two stacks: push onto `in`, and when `out` is empty, pop everything from `in` onto `out` before popping from `out`. What is the amortized cost per operation?',
+    choices: [
+      {
+        id: 'a',
+        text: 'O(1)',
+        explanation: 'Each item moves from `in` to `out` at most once.',
+      },
+      {
+        id: 'b',
+        text: 'O(n)',
+        explanation:
+          'A single dequeue can be O(n), but that cost is spread over many cheap ones.',
+      },
+      {
+        id: 'c',
+        text: 'O(log n)',
+        explanation: 'Nothing here halves the work.',
+      },
+      {
+        id: 'd',
+        text: 'O(n²)',
+        explanation: 'No item is ever moved more than once.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Every item is pushed onto `in` once, moved to `out` once and popped once, so n operations cost O(n) in total, which is O(1) each on average. The occasional transfer is expensive but rare.',
+    hint: 'Count how many times one item can ever be moved.',
+  },
+  {
+    id: 'ds-adjacency-matrix',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['graphs'],
+    prompt: 'When is an adjacency matrix a better choice than adjacency lists?',
+    choices: [
+      {
+        id: 'a',
+        text: 'When the graph is dense and you need fast “is there an edge?” checks',
+        explanation:
+          'O(1) edge lookup, and little space is wasted when most pairs are connected.',
+      },
+      {
+        id: 'b',
+        text: 'When the graph has millions of nodes and few edges',
+        explanation: 'A matrix would need n² cells, almost all empty.',
+      },
+      {
+        id: 'c',
+        text: 'When you often iterate over a node’s neighbors',
+        explanation:
+          'A matrix scans the whole row, O(n), even for few neighbors.',
+      },
+      {
+        id: 'd',
+        text: 'Never, lists are always better',
+        explanation:
+          'Dense graphs and some algorithms, such as Floyd–Warshall, suit matrices.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A matrix uses O(V²) space and answers edge queries in O(1). Lists use O(V + E) and make neighbor iteration fast. Pick the matrix when E is close to V², or when constant-time edge checks dominate the work.',
+    hint: 'Compare the space each one uses as the edge count grows.',
+  },
+  {
+    id: 'ds-trie-prefix-cost',
+    topic: 'data-structures',
+    level: 'senior',
+    tags: ['trees', 'arrays-strings'],
+    prompt:
+      'An autocomplete box stores 2 million words in a trie. What is the cost of finding the node for a prefix of length L?',
+    choices: [
+      {
+        id: 'a',
+        text: 'O(L), whatever the number of words',
+        explanation: 'One step per character of the prefix.',
+      },
+      {
+        id: 'b',
+        text: 'O(log n) in the number of words',
+        explanation: 'That is the cost for a balanced tree of whole words.',
+      },
+      {
+        id: 'c',
+        text: 'O(n · L)',
+        explanation: 'That is scanning every word, which a trie avoids.',
+      },
+      {
+        id: 'd',
+        text: 'O(1)',
+        explanation: 'You still walk one node per character.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A trie walks one edge per character, so reaching the prefix node is O(L) whether it holds a thousand words or millions. Listing completions then costs the size of that subtree, so real systems store the top suggestions at each node.',
+    hint: 'What does the trie do for each character you type?',
+  },
+  {
+    id: 'ds-lru-structures',
+    topic: 'data-structures',
+    level: 'senior',
+    tags: ['hash-tables', 'linked-lists'],
+    prompt:
+      'An LRU cache needs O(1) `get` and `put`, evicting the least recently used key when full. Which combination gives that?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A hash map from key to node, plus a doubly linked list in recency order',
+        explanation:
+          'The map finds the node, and the list moves or evicts it in O(1).',
+      },
+      {
+        id: 'b',
+        text: 'An array sorted by last-used time',
+        explanation: 'Moving an item to the end is O(n).',
+      },
+      {
+        id: 'c',
+        text: 'A min-heap keyed by last-used time',
+        explanation: 'Updating a key’s time is O(log n), not O(1).',
+      },
+      {
+        id: 'd',
+        text: 'A hash map alone',
+        explanation:
+          'A plain map cannot find the least recently used key quickly.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'The map gives O(1) lookup. The doubly linked list keeps recency order, with O(1) unlink and move-to-front because each node knows its neighbors. Evict from the tail. In JavaScript, a `Map` keeps insertion order, so deleting and re-setting a key gives the same effect.',
+    hint: 'One structure finds the key fast, the other keeps the order cheaply.',
+  },
+  {
+    id: 'ds-running-median',
+    topic: 'data-structures',
+    level: 'senior',
+    tags: ['heaps'],
+    prompt:
+      'Numbers arrive one at a time, and after each one you must report the median. Which structure gives O(log n) per insert?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A max-heap for the lower half and a min-heap for the upper half',
+        explanation: 'The median is at the top of one or both heaps.',
+      },
+      {
+        id: 'b',
+        text: 'An array, sorted after every insert',
+        explanation: 'O(n log n) per insert, or O(n) with insertion sort.',
+      },
+      {
+        id: 'c',
+        text: 'A hash map of counts',
+        explanation:
+          'A hash map has no order, so the middle cannot be found quickly.',
+      },
+      {
+        id: 'd',
+        text: 'One min-heap',
+        explanation: 'A single heap only exposes its smallest value.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Keep the smaller half in a max-heap and the larger half in a min-heap, and rebalance so their sizes differ by at most one. Each insert is O(log n), and the median is read from the tops in O(1).',
+    hint: 'The median splits the data into two halves. What do you need from each half?',
+  },
+  {
+    id: 'ds-directed-cycle',
+    topic: 'data-structures',
+    level: 'senior',
+    tags: ['graphs'],
+    prompt:
+      'You detect cycles in a directed dependency graph with DFS. Why is a single `visited` set not enough?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Reaching a visited node from another branch is not a cycle. You must track nodes on the current path',
+        explanation: 'Only an edge back to the current path is a cycle.',
+      },
+      {
+        id: 'b',
+        text: 'DFS cannot detect cycles in directed graphs',
+        explanation: 'It can, with three states per node.',
+      },
+      {
+        id: 'c',
+        text: 'A `visited` set uses too much memory',
+        explanation: 'Memory is not the issue. The answers would be wrong.',
+      },
+      {
+        id: 'd',
+        text: 'Directed graphs need BFS',
+        explanation:
+          'BFS can detect cycles too (Kahn’s algorithm), but DFS works fine.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'In a diamond A→B, A→C, B→D, C→D, D is visited twice with no cycle. Mark nodes as unvisited, in progress (on the current DFS path) or done. A cycle exists only when you reach an in-progress node.',
+    hint: 'Think of two different paths that lead to the same node.',
+  },
+  {
+    id: 'ds-btree-disk',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['trees', 'databases'],
+    prompt:
+      'Why do databases index with B-trees rather than balanced binary search trees?',
+    choices: [
+      {
+        id: 'a',
+        text: 'High fanout makes the tree shallow, so a lookup reads only a few disk pages',
+        explanation:
+          'Hundreds of keys per node means 3–4 levels for billions of rows.',
+      },
+      {
+        id: 'b',
+        text: 'B-trees have better big-O lookup',
+        explanation:
+          'Both are O(log n). The difference is the base of the log and the I/O pattern.',
+      },
+      {
+        id: 'c',
+        text: 'Binary trees cannot be stored on disk',
+        explanation: 'They can, but each level would cost another disk read.',
+      },
+      {
+        id: 'd',
+        text: 'B-trees never need rebalancing',
+        explanation: 'They split and merge nodes to stay balanced.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Storage is read in pages. A B-tree node fills a page with hundreds of keys, so the height is log base ~500 of n. A binary tree with a billion keys is about 30 levels deep, which could mean 30 random reads per lookup.',
+    hint: 'The cost that matters is the number of disk reads, not comparisons.',
+  },
+  {
+    id: 'ds-heavy-hitters',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['heaps', 'hash-tables'],
+    prompt:
+      'You need the top 100 most frequent search terms per minute from a stream of billions, within a fixed amount of memory. What fits best?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A count-min sketch for approximate counts, plus a small heap of the current top terms',
+        explanation:
+          'Fixed memory, and errors only overcount, by a bounded amount.',
+      },
+      {
+        id: 'b',
+        text: 'An exact hash map of every term',
+        explanation:
+          'Memory grows with the number of distinct terms, which is unbounded.',
+      },
+      {
+        id: 'c',
+        text: 'Sort the whole stream each minute',
+        explanation: 'Far too slow and memory hungry at this volume.',
+      },
+      {
+        id: 'd',
+        text: 'Sample 1 in 1,000 events and count those exactly',
+        explanation:
+          'Works for very common terms, but the error is worse for the same memory.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A count-min sketch is a small grid of counters indexed by several hashes. It estimates any term’s count in fixed space and never undercounts. A min-heap of size 100 keeps the current leaders. Algorithms like Space-Saving solve the same problem.',
+    hint: 'You cannot store every distinct term. What can you afford to get slightly wrong?',
+  },
+  {
+    id: 'ds-crdt-collab',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['system-design'],
+    prompt:
+      'A notes app must let users edit offline on several devices and merge without conflicts or a central lock. Which approach fits?',
+    choices: [
+      {
+        id: 'a',
+        text: 'CRDTs: data types whose concurrent edits always merge to the same result',
+        explanation: 'Any order of merges converges.',
+      },
+      {
+        id: 'b',
+        text: 'Last write wins on the whole note',
+        explanation:
+          'Concurrent edits on two devices would silently lose one side.',
+      },
+      {
+        id: 'c',
+        text: 'Lock the note on the server while anyone edits',
+        explanation: 'Offline devices cannot reach the lock.',
+      },
+      {
+        id: 'd',
+        text: 'Ask users to resolve every conflict by hand',
+        explanation: 'Frequent prompts make offline editing painful.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Conflict-free replicated data types (for example sequence CRDTs for text) are designed so that replicas applying the same set of operations, in any order, reach the same state. Libraries like Yjs and Automerge use them for offline-first collaboration.',
+    hint: 'You need merges that give the same result no matter which device syncs first.',
+  },
+  {
+    id: 'ds-spatial-index',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['trees', 'system-design'],
+    prompt:
+      'A ride app must find the drivers nearest to a rider, among 1 million drivers whose locations update every few seconds. What should index them?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A spatial index such as geohash cells, a quadtree or H3 hexagons',
+        explanation: 'Look up the rider’s cell and its neighbors only.',
+      },
+      {
+        id: 'b',
+        text: 'A B-tree on latitude alone',
+        explanation:
+          'Many drivers share a latitude band thousands of miles wide.',
+      },
+      {
+        id: 'c',
+        text: 'Scan every driver per request',
+        explanation: 'A million distance checks per request does not scale.',
+      },
+      {
+        id: 'd',
+        text: 'A hash map from exact coordinates to driver',
+        explanation: 'Exact matches are useless for “nearby” queries.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Spatial indexes map 2D positions into cells, so nearby points share cells or prefixes. A query checks the rider’s cell and neighbors, then ranks a small candidate set. Frequent location updates just move a driver between cells, which is cheap.',
+    hint: 'Nearness is two-dimensional. How do you group points that are close together?',
+  },
 ]);

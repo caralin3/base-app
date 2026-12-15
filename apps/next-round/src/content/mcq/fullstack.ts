@@ -443,4 +443,570 @@ export const fullstackMcqs = defineMcqs([
       'Microservices pay off when teams or scaling needs are truly independent. For a small team they mostly add distributed failures, deploy pipelines and data consistency problems. Enforce boundaries in code first; a well-separated module can become a service later when it needs to scale or deploy on its own.',
     hint: 'Weigh what 15 services cost a 12-person team against what they would gain.',
   },
+  {
+    id: 'fs-https-guarantees',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['security', 'http-apis'],
+    prompt: 'What does HTTPS add over plain HTTP? Select all that apply.',
+    choices: [
+      {
+        id: 'a',
+        text: 'Encryption, so others on the network cannot read the traffic',
+        explanation: 'TLS encrypts the request and the response.',
+      },
+      {
+        id: 'b',
+        text: 'Proof that you are talking to the real server',
+        explanation: 'The certificate shows the server owns the domain.',
+      },
+      {
+        id: 'c',
+        text: 'Protection against changes to the data in transit',
+        explanation: 'TLS detects tampering.',
+      },
+      {
+        id: 'd',
+        text: 'Protection against bugs in the server’s code',
+        explanation: 'HTTPS secures the connection, not the application.',
+      },
+    ],
+    correctChoiceIds: ['a', 'b', 'c'],
+    explanation:
+      'TLS gives confidentiality, server authentication and integrity. It does nothing about what the server does with the data, so SQL injection, XSS and broken access control are still possible over HTTPS.',
+    hint: 'HTTPS protects the data while it travels. What can happen to data on the way?',
+  },
+  {
+    id: 'fs-cookie-auto-sent',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['auth'],
+    prompt:
+      'Which browser storage is sent to the server automatically with matching requests?',
+    choices: [
+      {
+        id: 'a',
+        text: '`localStorage`',
+        explanation:
+          'Only scripts can read it, and they must attach it to requests themselves.',
+      },
+      {
+        id: 'b',
+        text: 'Cookies',
+        explanation: 'The browser adds them to every matching request.',
+      },
+      {
+        id: 'c',
+        text: '`sessionStorage`',
+        explanation:
+          'Like localStorage, it never leaves the browser on its own.',
+      },
+      {
+        id: 'd',
+        text: 'IndexedDB',
+        explanation: 'A client-side database that is never sent automatically.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'The browser attaches cookies for the domain and path to each request, which is why they suit sessions. It is also why cookies need `SameSite` and other defenses against cross-site request forgery. Web Storage stays local unless your code sends it.',
+    hint: 'Which one existed long before JavaScript storage APIs, to keep state between requests?',
+  },
+  {
+    id: 'fs-config-secrets',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['security'],
+    prompt: 'Where should a production database password live?',
+    choices: [
+      {
+        id: 'a',
+        text: 'In a config file committed to the repository',
+        explanation:
+          'Everyone with repo access, and its history, gets the password.',
+      },
+      {
+        id: 'b',
+        text: 'In an environment variable or secret manager set at deploy time',
+        explanation: 'It stays out of the code and can be rotated.',
+      },
+      {
+        id: 'c',
+        text: 'Hard-coded, but in a private repository',
+        explanation:
+          'Private repos get cloned, forked and leaked. The secret lives in history forever.',
+      },
+      {
+        id: 'd',
+        text: 'In a code comment so the team can find it',
+        explanation: 'That is the same as committing it.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Config that changes between environments, secrets above all, belongs outside the code. A secret manager adds access control, audit logs and rotation. If a secret is ever committed, treat it as leaked and rotate it. Deleting the line does not remove it from history.',
+    hint: 'Who can see anything that ends up in git history?',
+  },
+  {
+    id: 'fs-unit-test-fake',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['testing'],
+    prompt:
+      '`chargeOrder()` calls a real payment API. How should its unit test handle that call?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Call the real API with a real card',
+        explanation: 'Slow, costs money, and fails whenever the network does.',
+      },
+      {
+        id: 'b',
+        text: 'Replace the API client with a fake or mock that returns set responses',
+        explanation: 'The test checks your logic, quickly and repeatably.',
+      },
+      {
+        id: 'c',
+        text: 'Skip testing `chargeOrder`',
+        explanation: 'Payment logic is exactly what needs tests.',
+      },
+      {
+        id: 'd',
+        text: 'Test it only by hand before releases',
+        explanation:
+          'Manual checks are slow and miss regressions between releases.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Unit tests should be fast and deterministic, so external services are replaced with test doubles. That also lets you test the error paths, such as declines and timeouts. A few integration tests against the provider’s sandbox then check the real contract.',
+    hint: 'A unit test should give the same result every run, with no network.',
+  },
+  {
+    id: 'fs-reset-token',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['auth', 'security'],
+    prompt:
+      'Which properties should a password-reset link token have? Select all that apply.',
+    choices: [
+      {
+        id: 'a',
+        text: 'Long and random, from a secure random generator',
+        explanation: 'It must be impossible to guess.',
+      },
+      {
+        id: 'b',
+        text: 'Usable once, and expiring within about an hour',
+        explanation: 'This limits the damage from old emails and logs.',
+      },
+      {
+        id: 'c',
+        text: 'Stored hashed on the server',
+        explanation: 'A database leak then does not expose working tokens.',
+      },
+      {
+        id: 'd',
+        text: 'The user’s id, base64-encoded',
+        explanation: 'Anyone can encode an id, so that is not a secret.',
+      },
+    ],
+    correctChoiceIds: ['a', 'b', 'c'],
+    explanation:
+      'A reset token works like a temporary password. Make it unguessable, single-use and short-lived, and store only its hash. Also invalidate existing sessions after a reset, and show the same message whether or not the email exists.',
+    hint: 'Treat the token like a password that anyone with the link can use.',
+  },
+  {
+    id: 'fs-optimistic-rollback',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['http-apis', 'react'],
+    prompt:
+      'A “like” button updates the UI right away, before the server answers. The server then returns an error. What should the UI do?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Keep showing the like, because the user wanted it',
+        explanation:
+          'The UI now disagrees with the server until the next reload.',
+      },
+      {
+        id: 'b',
+        text: 'Roll back to the previous state and tell the user it failed',
+        explanation: 'Optimistic updates must be undone on failure.',
+      },
+      {
+        id: 'c',
+        text: 'Reload the whole page',
+        explanation: 'Heavy-handed, and the user loses their place.',
+      },
+      {
+        id: 'd',
+        text: 'Retry forever until it succeeds',
+        explanation: 'Some errors, such as a 403, will never succeed.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Optimistic UI guesses the result to feel instant, so it needs a rollback path: save the previous state, restore it on error, and explain what happened. Query libraries support this with an `onError` that restores a snapshot.',
+    hint: 'The UI showed a guess. What if the guess was wrong?',
+  },
+  {
+    id: 'fs-test-fixed-clock',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['testing'],
+    prompt:
+      'A test passes all week but fails every Monday in CI. The code computes “last week” from `new Date()`. What is the best fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Inject a clock, or use fake timers, so the test sets the date',
+        explanation: 'The test controls time and becomes deterministic.',
+      },
+      {
+        id: 'b',
+        text: 'Skip the test on Mondays',
+        explanation: 'That hides the bug, which may be real date logic.',
+      },
+      {
+        id: 'c',
+        text: 'Retry the test 3 times',
+        explanation: 'It fails every time on Mondays, so retrying cannot help.',
+      },
+      {
+        id: 'd',
+        text: 'Run CI in a different time zone',
+        explanation: 'It just moves the failure to another day.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Hidden inputs like the current time make tests depend on when they run. Pass a clock in (or use `jest.useFakeTimers().setSystemTime(...)`), then add explicit cases for edges such as Mondays, month ends and time-zone changes.',
+    hint: 'What input does the test not control?',
+  },
+  {
+    id: 'fs-refresh-tokens',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['auth'],
+    prompt:
+      'Why pair a short-lived access token (15 minutes) with a long-lived refresh token?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A leaked access token is useful only briefly, and the server can refuse to refresh revoked sessions',
+        explanation:
+          'Short expiry plus a revocable refresh gives control without frequent logins.',
+      },
+      {
+        id: 'b',
+        text: 'Refresh tokens make requests faster',
+        explanation:
+          'They are only used to get new access tokens, not on each request.',
+      },
+      {
+        id: 'c',
+        text: 'Access tokens cannot hold user data',
+        explanation:
+          'They often carry claims. That is not the reason for the split.',
+      },
+      {
+        id: 'd',
+        text: 'It removes the need for HTTPS',
+        explanation: 'Every token must still travel over HTTPS.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Self-contained access tokens are hard to revoke, so you keep them short. The refresh token is checked against the server on each use, which is where you enforce logout and revocation. Rotate refresh tokens on use to detect theft.',
+    hint: 'Which token does the server check on every use, and which one it simply trusts?',
+  },
+  {
+    id: 'fs-double-submit-payment',
+    topic: 'fullstack',
+    level: 'senior',
+    tags: ['http-apis', 'databases'],
+    prompt:
+      'Users who double-click “Pay” sometimes get charged twice. What is the robust fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The client sends an idempotency key per checkout, and the server stores it with a unique constraint',
+        explanation:
+          'Duplicates are caught on the server, whatever the client does.',
+      },
+      {
+        id: 'b',
+        text: 'Disable the button after the first click',
+        explanation:
+          'Good for UX, but retries, double taps on slow devices and replays still get through.',
+      },
+      {
+        id: 'c',
+        text: 'Debounce the click handler by 300 ms',
+        explanation:
+          'A slower second click or a network retry still creates a duplicate.',
+      },
+      {
+        id: 'd',
+        text: 'Ask users not to double-click',
+        explanation: 'That does not fix anything.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Only the server can guarantee one charge. A key generated once per checkout attempt, checked under a unique constraint, makes the request idempotent: a repeat returns the first result. Disabling the button is still worth doing, as a UX layer on top.',
+    hint: 'Client-side fixes can always be bypassed. Where must the guarantee live?',
+  },
+  {
+    id: 'fs-sse-dashboard',
+    topic: 'fullstack',
+    level: 'senior',
+    tags: ['http-apis', 'system-design'],
+    prompt:
+      'A dashboard needs live updates pushed from the server. The client never sends messages back. What is the simplest good fit?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Server-Sent Events',
+        explanation:
+          'One-way streaming over plain HTTP, with automatic reconnect.',
+      },
+      {
+        id: 'b',
+        text: 'Polling every 100 ms',
+        explanation: 'Wasteful, and most requests return nothing new.',
+      },
+      {
+        id: 'c',
+        text: 'WebSockets',
+        explanation:
+          'They work, but two-way messaging adds complexity that is not needed here.',
+      },
+      {
+        id: 'd',
+        text: 'Long-lived HTTP/1.0 connections with no framing',
+        explanation:
+          'Not a real protocol for this. You would rebuild SSE badly.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'SSE (`EventSource`) streams text events over a normal HTTP response. It reconnects on its own, resumes with `Last-Event-ID`, and passes through most proxies. Choose WebSockets when the client must also send frequent messages, as in chat or games.',
+    hint: 'Data flows in only one direction here.',
+  },
+  {
+    id: 'fs-spa-token-storage',
+    topic: 'fullstack',
+    level: 'senior',
+    tags: ['auth', 'security'],
+    prompt:
+      'Where is the safest place for a browser SPA to keep a long-lived refresh token?',
+    choices: [
+      {
+        id: 'a',
+        text: 'An HttpOnly, Secure, SameSite cookie set by your backend',
+        explanation: 'Page scripts, including injected ones, cannot read it.',
+      },
+      {
+        id: 'b',
+        text: '`localStorage`',
+        explanation: 'Any XSS can read it and send it away.',
+      },
+      {
+        id: 'c',
+        text: 'A global JavaScript variable',
+        explanation: 'Still readable by injected scripts, and lost on reload.',
+      },
+      {
+        id: 'd',
+        text: 'The URL query string',
+        explanation: 'URLs end up in logs, history and Referer headers.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'XSS is the main threat to browser tokens. An HttpOnly cookie cannot be read by script. A backend-for-frontend can hold the tokens and give the browser only a session cookie. Add CSRF protection, since cookies are sent automatically.',
+    hint: 'Which option can a malicious injected script not read?',
+  },
+  {
+    id: 'fs-canary-analysis',
+    topic: 'fullstack',
+    level: 'senior',
+    tags: ['testing'],
+    prompt:
+      'A new release goes to 5% of traffic as a canary. How should you decide whether to continue the rollout?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Compare the canary’s error rate and latency against the current version, and roll back automatically if worse',
+        explanation: 'Same time window, same traffic mix, clear thresholds.',
+      },
+      {
+        id: 'b',
+        text: 'Continue if nobody complains within an hour',
+        explanation:
+          'Users rarely report problems, and 5% of traffic hides many.',
+      },
+      {
+        id: 'c',
+        text: 'Check that the pods started',
+        explanation: 'Starting is not the same as working.',
+      },
+      {
+        id: 'd',
+        text: 'Compare against last week’s metrics',
+        explanation:
+          'Traffic changes week to week, so the comparison is noisy.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A canary is an experiment. Compare it with a baseline running at the same time, on key metrics (errors, latency, business KPIs), with thresholds that trigger an automatic rollback. Then widen in steps: 5%, 25%, 100%.',
+    hint: 'What makes a fair comparison for the canary?',
+  },
+  {
+    id: 'fs-saga-compensation',
+    topic: 'fullstack',
+    level: 'staff',
+    tags: ['system-design'],
+    prompt:
+      'Placing an order touches payments, inventory and shipping, each with its own database. How do you keep them consistent?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A saga: a series of local transactions, with compensating actions to undo earlier steps on failure',
+        explanation:
+          'Each service commits locally, and failures are undone explicitly.',
+      },
+      {
+        id: 'b',
+        text: 'A two-phase commit across all three databases',
+        explanation:
+          'It blocks when the coordinator fails, and many stores and queues do not support it.',
+      },
+      {
+        id: 'c',
+        text: 'One shared database for all three services',
+        explanation:
+          'That couples the services tightly and gives up their independence.',
+      },
+      {
+        id: 'd',
+        text: 'Call all three and hope they succeed',
+        explanation: 'Partial failures leave charges with no shipment.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A saga breaks the operation into local steps. If shipping fails, compensations run, such as releasing the stock and refunding the payment. Use orchestration (a central coordinator) or choreography (events). Make every step idempotent, because retries will happen.',
+    hint: 'Without a global transaction, how do you undo a step that already committed?',
+  },
+  {
+    id: 'fs-noisy-neighbor',
+    topic: 'fullstack',
+    level: 'staff',
+    tags: ['system-design'],
+    prompt:
+      'In a multi-tenant SaaS, one large customer’s reports slow the app down for everyone. What is the best long-term approach?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Per-tenant quotas and rate limits, with heavy jobs moved to separate queues and worker pools',
+        explanation: 'One tenant’s load can no longer starve the others.',
+      },
+      {
+        id: 'b',
+        text: 'Scale up the shared database',
+        explanation: 'Helps until the large tenant grows again.',
+      },
+      {
+        id: 'c',
+        text: 'Ask the customer to run reports at night',
+        explanation: 'Fragile, and not enforced.',
+      },
+      {
+        id: 'd',
+        text: 'Give every tenant a dedicated server',
+        explanation: 'Costly and hard to run for thousands of small tenants.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Isolation is the fix for noisy neighbors: limit what each tenant can use, and keep expensive work off the request path in its own pools. The largest tenants can later move to their own shards or cells while small ones stay pooled.',
+    hint: 'How do you stop one tenant from using everyone’s capacity?',
+  },
+  {
+    id: 'fs-public-api-change',
+    topic: 'fullstack',
+    level: 'staff',
+    tags: ['http-apis'],
+    prompt:
+      'A public API has 3,000 integrations, and a response field must change shape. How do you roll this out?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Add the new shape alongside the old, version it, track who uses the old one, and remove it after a deprecation window',
+        explanation:
+          'Additive change first, removal only once usage is near zero.',
+      },
+      {
+        id: 'b',
+        text: 'Change it and announce it in the changelog',
+        explanation:
+          'Many integrations will break without anyone reading the changelog.',
+      },
+      {
+        id: 'c',
+        text: 'Never change the API',
+        explanation: 'APIs must evolve. The skill is changing them safely.',
+      },
+      {
+        id: 'd',
+        text: 'Make the change only for new API keys',
+        explanation:
+          'Behavior tied to key age is confusing and hard to support.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'For public APIs, prefer additive changes. When something must break, ship it as a new version, add `Deprecation` and `Sunset` headers, watch per-client usage of the old version, and contact heavy users directly before removing it.',
+    hint: 'You cannot deploy your clients’ code. What does that rule out?',
+  },
+  {
+    id: 'fs-blameless-postmortem',
+    topic: 'fullstack',
+    level: 'staff',
+    tags: ['testing'],
+    prompt: 'After a major outage, what should the postmortem focus on?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Systemic causes and owned, tracked action items, written blamelessly',
+        explanation: 'The goal is to stop the whole class of failure.',
+      },
+      {
+        id: 'b',
+        text: 'Finding who made the mistake',
+        explanation:
+          'Blame makes people hide information, so the real causes stay.',
+      },
+      {
+        id: 'c',
+        text: 'A timeline only',
+        explanation:
+          'A timeline is the start. Without action items nothing changes.',
+      },
+      {
+        id: 'd',
+        text: 'Promising it will never happen again',
+        explanation: 'Promises are not changes to the system.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Good postmortems ask why the system allowed the failure and why detection and recovery took as long as they did. Each action item gets an owner and a due date, and teams review completion. Blamelessness keeps people honest about what happened.',
+    hint: 'If a person could make this mistake, what in the system let it through?',
+  },
 ]);

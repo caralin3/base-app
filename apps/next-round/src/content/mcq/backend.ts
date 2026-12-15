@@ -440,4 +440,581 @@ export const backendMcqs = defineMcqs([
       'In-memory counters are per instance, so the effective limit multiplies as you scale out and changes with autoscaling. Keep the counter in a shared store (for example a token bucket in Redis), or enforce limits at the gateway in front of all instances.',
     hint: 'How many separate counters exist for one client?',
   },
+  {
+    id: 'be-sql-group-by-count',
+    topic: 'backend',
+    level: 'beginner',
+    tags: ['databases'],
+    prompt: 'Which query returns the number of orders for each customer?',
+    choices: [
+      {
+        id: 'a',
+        text: '`SELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id;`',
+        explanation: 'One row per customer, with that customer’s count.',
+      },
+      {
+        id: 'b',
+        text: '`SELECT customer_id, COUNT(*) FROM orders;`',
+        explanation:
+          'Without GROUP BY, COUNT(*) collapses the whole table into one row, and most databases reject the extra column.',
+      },
+      {
+        id: 'c',
+        text: '`SELECT COUNT(customer_id) FROM orders;`',
+        explanation: 'That counts every order in the table, not per customer.',
+      },
+      {
+        id: 'd',
+        text: '`SELECT DISTINCT customer_id FROM orders;`',
+        explanation: 'That lists customers who ordered, without any counts.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      '`GROUP BY` splits the rows into one group per `customer_id`, and an aggregate like `COUNT(*)` then runs once per group. Every selected column must either be in the GROUP BY or be inside an aggregate.',
+    hint: 'An aggregate needs to know which rows belong together.',
+  },
+  {
+    id: 'be-sql-left-join',
+    topic: 'backend',
+    level: 'beginner',
+    tags: ['databases'],
+    prompt:
+      'You need every customer, including those who never placed an order. Which join do you use?',
+    code: 'SELECT c.name, o.id\nFROM customers c\n____ orders o ON o.customer_id = c.id;',
+    choices: [
+      {
+        id: 'a',
+        text: '`INNER JOIN`',
+        explanation: 'Drops customers with no matching orders.',
+      },
+      {
+        id: 'b',
+        text: '`LEFT JOIN`',
+        explanation:
+          'Keeps every customer, with NULL order columns when there is no match.',
+      },
+      {
+        id: 'c',
+        text: '`RIGHT JOIN`',
+        explanation:
+          'Keeps every order instead, and drops customers without orders.',
+      },
+      {
+        id: 'd',
+        text: '`CROSS JOIN`',
+        explanation:
+          'Pairs every customer with every order and ignores the ON condition.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'A LEFT JOIN keeps every row from the left table (`customers`) and fills the right side with NULL when nothing matches. Adding `WHERE o.id IS NULL` turns it into “customers with no orders”.',
+    hint: 'Which table must keep all of its rows, and on which side of the join is it?',
+  },
+  {
+    id: 'be-hash-vs-encrypt',
+    topic: 'backend',
+    level: 'beginner',
+    tags: ['security'],
+    prompt: 'What is the key difference between hashing and encryption?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Hashing is one-way, while encryption can be reversed with a key',
+        explanation: 'You cannot get the input back from a good hash.',
+      },
+      {
+        id: 'b',
+        text: 'Hashing is always faster, so it is more secure',
+        explanation:
+          'Speed is not security. Password hashes are deliberately slow.',
+      },
+      {
+        id: 'c',
+        text: 'Encryption output is always the same length',
+        explanation: 'That is true of hashes, not encryption.',
+      },
+      {
+        id: 'd',
+        text: 'They are the same thing with different names',
+        explanation: 'They solve different problems.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Encryption protects data you need to read again, so it is reversible with the key. Hashing maps data to a fixed-size digest that cannot be reversed. It is used to check passwords and file integrity without storing the original.',
+    hint: 'After you process the data, can you ever get the original back?',
+  },
+  {
+    id: 'be-status-not-found',
+    topic: 'backend',
+    level: 'beginner',
+    tags: ['http-apis'],
+    prompt:
+      '`GET /users/42` is called, but no user 42 exists. Which response fits best?',
+    choices: [
+      {
+        id: 'a',
+        text: '`200 OK` with an empty body',
+        explanation:
+          'Clients would treat it as success and try to read a user.',
+      },
+      {
+        id: 'b',
+        text: '`404 Not Found`',
+        explanation: 'The resource does not exist.',
+      },
+      {
+        id: 'c',
+        text: '`500 Internal Server Error`',
+        explanation:
+          'Nothing failed on the server. The client asked for something missing.',
+      },
+      {
+        id: 'd',
+        text: '`401 Unauthorized`',
+        explanation:
+          'That is about missing credentials, not a missing resource.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '4xx codes mean the request cannot be fulfilled as asked, and 404 says the target resource does not exist. 5xx codes are for server failures, and clients may retry them, which would be pointless here.',
+    hint: 'Is this the client’s problem or the server’s?',
+  },
+  {
+    id: 'be-sql-having',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['databases'],
+    prompt: 'Which query finds customers with more than 5 orders?',
+    choices: [
+      {
+        id: 'a',
+        text: '`SELECT customer_id FROM orders WHERE COUNT(*) > 5 GROUP BY customer_id;`',
+        explanation:
+          'WHERE runs before grouping, so it cannot use an aggregate.',
+      },
+      {
+        id: 'b',
+        text: '`SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 5;`',
+        explanation: 'HAVING filters groups after aggregation.',
+      },
+      {
+        id: 'c',
+        text: '`SELECT customer_id FROM orders HAVING id > 5;`',
+        explanation: 'That compares order ids, not order counts.',
+      },
+      {
+        id: 'd',
+        text: '`SELECT customer_id, COUNT(*) > 5 FROM orders;`',
+        explanation:
+          'That returns a boolean column and does not group or filter.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      "WHERE filters rows before they are grouped, and HAVING filters the groups afterwards, so only HAVING can use `COUNT(*)`. A query can use both, for example `WHERE status = 'paid' … HAVING COUNT(*) > 5`.",
+    hint: 'Which clause runs after the rows have been grouped?',
+  },
+  {
+    id: 'be-cache-aside-read',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['caching'],
+    prompt:
+      'A service uses the cache-aside pattern. What happens on a cache miss?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The app reads from the database, writes the result to the cache, and returns it',
+        explanation: 'The app fills the cache lazily as data is requested.',
+      },
+      {
+        id: 'b',
+        text: 'The cache fetches from the database by itself',
+        explanation:
+          'That is read-through caching, where the cache knows about the database.',
+      },
+      {
+        id: 'c',
+        text: 'The request fails until a background job fills the cache',
+        explanation: 'Misses fall back to the database. They do not fail.',
+      },
+      {
+        id: 'd',
+        text: 'Every write goes to the cache first, then to the database',
+        explanation: 'That describes write-behind, a write pattern.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'In cache-aside the application owns both steps: check the cache, and on a miss load from the database and store the value with a TTL. On writes the app usually updates the database and deletes the cache key, so the next read reloads it.',
+    hint: 'In this pattern, who talks to the database: the cache or the application?',
+  },
+  {
+    id: 'be-sequential-awaits',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['concurrency', 'http-apis'],
+    prompt:
+      'Each `fetchUser` call takes about 50 ms and they are independent. About how long does this take for 100 ids, and how do you speed it up?',
+    code: 'const users = [];\nfor (const id of ids) {\n  users.push(await fetchUser(id));\n}',
+    choices: [
+      {
+        id: 'a',
+        text: 'About 50 ms, since `await` runs them in parallel',
+        explanation:
+          '`await` inside the loop waits for each call before starting the next.',
+      },
+      {
+        id: 'b',
+        text: 'About 5 s. Run them concurrently with `Promise.all`, with a concurrency limit if needed',
+        explanation: 'The calls are independent, so they can overlap.',
+      },
+      {
+        id: 'c',
+        text: 'About 5 s, and nothing can be done in JavaScript',
+        explanation: 'JavaScript can overlap I/O even on one thread.',
+      },
+      {
+        id: 'd',
+        text: 'About 500 ms, because Node.js uses 10 threads for this',
+        explanation:
+          'The loop waits on each call, so no overlap happens at all.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Awaiting in a loop makes the calls run one after another: 100 × 50 ms = 5 s. `await Promise.all(ids.map(fetchUser))` starts them together. For large lists, cap concurrency (for example 10 at a time) so you do not overload the downstream service.',
+    hint: 'When does the second call start?',
+  },
+  {
+    id: 'be-transaction-transfer',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['databases'],
+    prompt:
+      'A transfer debits account A, then credits account B. The server crashes between the two. What prevents money from disappearing?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Run both updates in one database transaction',
+        explanation: 'Atomicity means both happen or neither does.',
+      },
+      {
+        id: 'b',
+        text: 'Do the credit first, then the debit',
+        explanation:
+          'A crash in between now creates money instead of losing it.',
+      },
+      {
+        id: 'c',
+        text: 'Add an index on the account id',
+        explanation: 'Indexes speed up lookups. They do not group writes.',
+      },
+      {
+        id: 'd',
+        text: 'Retry the debit if it fails',
+        explanation: 'The debit succeeded. The credit is what never happened.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A transaction is atomic: if the server crashes before COMMIT, the database rolls back the debit when it recovers. This is the “A” in ACID, and it is why related writes belong in one transaction.',
+    hint: 'Which ACID property is about “all or nothing”?',
+  },
+  {
+    id: 'be-expression-index',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['databases'],
+    prompt:
+      'There is an index on `users(email)`, yet this query scans the whole table. Why, and what is the fix?',
+    code: 'SELECT * FROM users WHERE LOWER(email) = LOWER($1);',
+    choices: [
+      {
+        id: 'a',
+        text: 'The function on the column hides it from the index. Index `LOWER(email)` or store emails normalized',
+        explanation: 'The index holds raw `email` values, not lowercased ones.',
+      },
+      {
+        id: 'b',
+        text: 'Parameters like `$1` cannot use indexes',
+        explanation: 'Bound parameters use indexes normally.',
+      },
+      {
+        id: 'c',
+        text: 'Indexes do not work on text columns',
+        explanation: 'B-tree indexes work fine on text.',
+      },
+      {
+        id: 'd',
+        text: 'The table needs `VACUUM` first',
+        explanation:
+          'Maintenance does not make the planner use an index for a different expression.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'An index on `email` is sorted by the raw value, so it cannot answer a question about `LOWER(email)`. Create an expression index on `LOWER(email)`, use a case-insensitive type such as Postgres `citext`, or lowercase emails when you write them.',
+    hint: 'What values are actually stored in the index?',
+  },
+  {
+    id: 'be-cache-stampede',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['caching'],
+    prompt:
+      'A hot cache key expires, and 2,000 requests hit the database at once to rebuild it. Which fixes help? Select all that apply.',
+    choices: [
+      {
+        id: 'a',
+        text: 'Let one request rebuild the value while the others wait or get the stale value',
+        explanation:
+          'Request coalescing (a lock or single-flight) means one rebuild, not 2,000.',
+      },
+      {
+        id: 'b',
+        text: 'Refresh popular keys early, with random jitter on TTLs',
+        explanation:
+          'Keys are rebuilt before they expire, and not all at the same moment.',
+      },
+      {
+        id: 'c',
+        text: 'Shorten the TTL',
+        explanation: 'More frequent expiry means more stampedes, not fewer.',
+      },
+      {
+        id: 'd',
+        text: 'Add more application servers',
+        explanation:
+          'More servers send even more concurrent queries to the database.',
+      },
+    ],
+    correctChoiceIds: ['a', 'b'],
+    explanation:
+      'A stampede happens when many requests miss at the same moment. Coalescing collapses them into one database query. Early refresh and TTL jitter stop many keys, or one hot key, from expiring at a predictable instant.',
+    hint: 'The database can handle one rebuild. The problem is how many happen at once.',
+  },
+  {
+    id: 'be-ssrf-preview',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['security', 'http-apis'],
+    prompt:
+      'A link-preview feature fetches any URL a user posts. An attacker posts `http://169.254.169.254/latest/meta-data/`. What is the risk and the right defense?',
+    choices: [
+      {
+        id: 'a',
+        text: 'SSRF. Resolve the host and block private and link-local addresses, ideally from an isolated fetcher',
+        explanation:
+          'The server must not reach internal addresses on a user’s behalf.',
+      },
+      {
+        id: 'b',
+        text: 'XSS. Escape the preview HTML',
+        explanation:
+          'Escaping matters for display, but the danger here is what the server can reach.',
+      },
+      {
+        id: 'c',
+        text: 'CSRF. Add a CSRF token to the form',
+        explanation:
+          'The attacker is a real user posting a link, so a token does not help.',
+      },
+      {
+        id: 'd',
+        text: 'SQL injection. Use parameterized queries',
+        explanation: 'No SQL is involved in fetching a URL.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Server-side request forgery makes your server request internal resources, such as cloud metadata endpoints that hand out credentials. Check the resolved IP, not just the hostname, because DNS can point anywhere. Re-check after redirects, and run fetches from a network segment that cannot reach internal services.',
+    hint: 'That address is only reachable from inside the cloud network. Who is making the request?',
+  },
+  {
+    id: 'be-transactional-outbox',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['databases', 'concurrency'],
+    prompt:
+      'A service saves an order, then publishes `OrderCreated` to a queue. After a crash between the two steps, the event is lost. What is the standard fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Write the event to an outbox table in the same transaction, and have a relay publish it',
+        explanation: 'The order and its event commit together.',
+      },
+      {
+        id: 'b',
+        text: 'Publish the event first, then save the order',
+        explanation:
+          'A crash now leaves an event for an order that does not exist.',
+      },
+      {
+        id: 'c',
+        text: 'Wrap both steps in a try/catch',
+        explanation: 'A crash kills the process, so the catch never runs.',
+      },
+      {
+        id: 'd',
+        text: 'Use a faster queue',
+        explanation:
+          'Speed does not close the gap between two separate systems.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'The database and the queue cannot share a transaction. The outbox pattern writes the event to a table in the same transaction as the order, and a relay process (polling or change data capture) publishes it. Delivery is at-least-once, so consumers must handle duplicates.',
+    hint: 'You can make two writes atomic only if they go to the same system.',
+  },
+  {
+    id: 'be-retry-amplification',
+    topic: 'backend',
+    level: 'staff',
+    tags: ['http-apis', 'system-design'],
+    prompt:
+      'Services call each other in a chain, A → B → C → D, and D calls the database. Each service makes up to 4 attempts (1 call plus 3 retries). The database slows down. What happens, and what is the fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Retries multiply up to 4⁴ = 256× load on the database. Retry at one layer, with backoff, jitter and a retry budget',
+        explanation: 'Each layer’s retries multiply those of the layer above.',
+      },
+      {
+        id: 'b',
+        text: 'Load rises 12× at most, which is acceptable',
+        explanation: 'Retries multiply across layers rather than add up.',
+      },
+      {
+        id: 'c',
+        text: 'Nothing happens, because retries only fire on errors',
+        explanation: 'Slow calls time out, and timeouts trigger retries.',
+      },
+      {
+        id: 'd',
+        text: 'Increase retries to 5 so requests succeed more often',
+        explanation: 'That makes the overload worse.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Each attempt at layer 1 makes up to 4 attempts at layer 2, and so on, so a struggling database can get hundreds of times its normal load. Retry at one layer, use exponential backoff with jitter, cap retries with a budget (for example, 10% of requests), and add circuit breakers.',
+    hint: 'One call into A makes up to 4 calls to B. How many reach C?',
+  },
+  {
+    id: 'be-expand-contract-migration',
+    topic: 'backend',
+    level: 'staff',
+    tags: ['databases'],
+    prompt:
+      'You must rename a column on a 2-billion-row table used by a live service, without downtime. What is the safest approach?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Add the new column, write to both, backfill in batches, switch reads, then drop the old column',
+        explanation:
+          'Every step is backward compatible and can be rolled back.',
+      },
+      {
+        id: 'b',
+        text: '`ALTER TABLE … RENAME COLUMN` during low traffic',
+        explanation:
+          'Running code still uses the old name and breaks the moment the rename lands.',
+      },
+      {
+        id: 'c',
+        text: 'Copy the table to a new one, then swap names',
+        explanation:
+          'Writes that land during the copy are lost unless you add dual writes anyway.',
+      },
+      {
+        id: 'd',
+        text: 'Deploy the code change and the migration in the same release',
+        explanation:
+          'Deploys roll out gradually, so old and new code run at the same time.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'The expand/contract (parallel change) pattern keeps old and new code working at every step: expand the schema, dual-write, backfill in small batches, move reads, stop writing the old column, then contract. Each deploy is small and reversible.',
+    hint: 'During a rolling deploy, old and new code run side by side.',
+  },
+  {
+    id: 'be-partition-ordering',
+    topic: 'backend',
+    level: 'staff',
+    tags: ['concurrency', 'system-design'],
+    prompt:
+      'Account events must be processed in order per account, but throughput must scale to many consumers. How do you set up the log (e.g. Kafka)?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Partition by account id, so each account’s events stay in one partition',
+        explanation:
+          'Order holds within a partition, and partitions run in parallel.',
+      },
+      {
+        id: 'b',
+        text: 'Use one partition for everything',
+        explanation: 'That keeps order but caps throughput at one consumer.',
+      },
+      {
+        id: 'c',
+        text: 'Partition randomly and sort by timestamp in the consumer',
+        explanation:
+          'Consumers cannot know when all earlier events have arrived, and clocks drift.',
+      },
+      {
+        id: 'd',
+        text: 'Partition by event type',
+        explanation:
+          'One account’s events would be split across partitions, losing their order.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Logs like Kafka only guarantee order within a partition. Keying by account id sends all of an account’s events to one partition, so they stay in order, while different accounts spread across partitions and consumers. Watch for hot keys: one huge account can overload its partition.',
+    hint: 'Where exactly does the log guarantee ordering?',
+  },
+  {
+    id: 'be-multi-region-latency',
+    topic: 'backend',
+    level: 'staff',
+    tags: ['databases', 'system-design'],
+    prompt:
+      'All writes go to one primary database in the US. Users in Asia see 300 ms writes. Most data belongs to a single user. What is the best direction?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Give each user a home region and keep their data and writes there',
+        explanation:
+          'Writes stay local for each user, with no global coordination.',
+      },
+      {
+        id: 'b',
+        text: 'Add read replicas in Asia',
+        explanation:
+          'Replicas speed up reads, but writes still cross the ocean.',
+      },
+      {
+        id: 'c',
+        text: 'Multi-primary replication with last-write-wins everywhere',
+        explanation:
+          'Concurrent edits in two regions would silently drop data.',
+      },
+      {
+        id: 'd',
+        text: 'Use a bigger primary instance',
+        explanation: 'The latency comes from distance, not from load.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'When data has a natural owner, partitioning it by region keeps writes local and avoids cross-region conflicts. It also helps with data residency rules. Truly global data, such as usernames, still needs one owner or a consensus-based store.',
+    hint: 'The problem is distance. Which design keeps each user’s writes close to them?',
+  },
 ]);

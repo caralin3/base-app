@@ -1,6 +1,6 @@
 import { cellArea } from '@/lib/progress/areas';
 import { computeAreaStats } from '@/lib/progress/focus-areas';
-import { levelMix, splitCount } from '@/lib/progress/level-mix';
+import { describeMix, levelMix, splitCount } from '@/lib/progress/level-mix';
 import { computeReadiness, readinessGaps } from '@/lib/progress/readiness';
 
 import { attemptWith, indexOf, mcq, NOW } from './fixtures';
@@ -25,25 +25,55 @@ const mixFor = (scores: number[]) => {
 };
 
 describe('level mix', () => {
-  it('starts at 60/40 current/target', () => {
-    expect(mixFor([])).toEqual([
-      { level: 'mid', share: 0.6 },
-      { level: 'senior', share: 0.4 },
-    ]);
+  const shares = (mix: { level: string; share: number }[]) =>
+    Object.fromEntries(mix.map((m) => [m.level, m.share]));
+
+  it('starts at 40% target, with the rest on lower levels, nearest first', () => {
+    const mix = shares(mixFor([]));
+    expect(mix.senior).toBeCloseTo(0.4);
+    expect(mix.mid).toBeCloseTo(0.48);
+    expect(mix.beginner).toBeCloseTo(0.12);
   });
 
   it('shifts toward the target as the current level becomes strong', () => {
-    const [current] = mixFor([1, 1, 1, 1, 1, 1]);
-    expect(current.share).toBeCloseTo(0.3);
-    const [mid] = mixFor([1, 1, 1, 0, 1, 1]);
-    expect(mid.share).toBeLessThan(0.6);
-    expect(mid.share).toBeGreaterThan(0.3);
+    const strong = shares(mixFor([1, 1, 1, 1, 1, 1]));
+    expect(strong.senior).toBeCloseTo(0.7);
+    // Mid is mastered, so it drops to its maintenance weight.
+    expect(strong.mid).toBeCloseTo((0.3 * 0.25) / (0.25 + 0.25));
+    const partial = shares(mixFor([1, 1, 1, 0, 1, 1]));
+    expect(partial.senior).toBeGreaterThan(0.4);
+    expect(partial.senior).toBeLessThan(0.7);
   });
 
-  it('uses one level when current equals target', () => {
+  it('keeps 70% on the target and reviews lower levels when already there', () => {
+    const mix = shares(
+      levelMix({ currentLevel: 'senior', targetLevel: 'senior', topics: [], stats: [] })
+    );
+    expect(mix.senior).toBeCloseTo(0.7);
+    expect(mix.mid).toBeCloseTo(0.24);
+    expect(mix.beginner).toBeCloseTo(0.06);
+    expect(mix.staff).toBeUndefined();
+  });
+
+  it('never goes above the target, and shares sum to 1', () => {
+    const mix = levelMix({
+      currentLevel: 'mid',
+      targetLevel: 'staff',
+      topics: [],
+      stats: [],
+    });
+    expect(mix[0].level).toBe('staff');
+    expect(mix.reduce((a, m) => a + m.share, 0)).toBeCloseTo(1);
     expect(
-      levelMix({ currentLevel: 'staff', targetLevel: 'staff', topics: [], stats: [] })
-    ).toEqual([{ level: 'staff', share: 1 }]);
+      levelMix({ currentLevel: 'beginner', targetLevel: 'beginner', topics: [], stats: [] })
+    ).toEqual([{ level: 'beginner', share: 1 }]);
+  });
+
+  it('describes the mix in words', () => {
+    expect(describeMix(mixFor([]))).toBe(
+      'Mostly Mid-level, plus Senior and Beginner review.'
+    );
+    expect(describeMix([{ level: 'beginner', share: 1 }])).toBe('All Beginner.');
   });
 
   it('splits counts by largest remainder', () => {

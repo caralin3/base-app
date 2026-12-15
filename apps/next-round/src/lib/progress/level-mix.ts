@@ -1,6 +1,7 @@
 import type { ContentIndex } from '@/lib/content/content-index';
 import {
   type Level,
+  LEVEL_LABELS,
   levelIndex,
   levelRange,
   LEVELS,
@@ -15,14 +16,46 @@ import {
   STRONG_FROM,
 } from './focus-areas';
 
-export const BASE_CURRENT_SHARE = 0.6;
-export const MIN_CURRENT_SHARE = 0.3;
+/** Target share when below the target, before the current level is strong. */
+export const BASE_TARGET_SHARE = 0.4;
+/** Target share once the current level is strong, or when already there. */
+export const MAX_TARGET_SHARE = 0.7;
+/** Each level further below the target gets this much less weight. */
+export const LOWER_LEVEL_DECAY = 0.25;
+/** A mastered lower level keeps this fraction of its weight, for upkeep. */
+export const MAINTENANCE_WEIGHT = 0.25;
 
 export type LevelMix = { level: Level; share: number }[];
 
 /**
- * How much practice comes from the current level vs the target level. Starts
- * at 60/40 and moves toward the target as the current level becomes strong.
+ * How strong a level is in the given topics, from 0 (needs work or no data)
+ * to 1 (strong). Undefined when no topic has enough attempts at that level.
+ */
+export const levelProgress = (
+  level: Level,
+  topics: Topic[],
+  stats: AreaStat[]
+): number | undefined => {
+  const cells = stats.filter(
+    (s) =>
+      s.kind === 'cell' &&
+      topics.some((t) => s.id === cellArea(t, level)) &&
+      s.attempts >= MIN_ATTEMPTS
+  );
+  if (!cells.length) return undefined;
+  const acc = cells.reduce((a, s) => a + s.accuracy, 0) / cells.length;
+  return Math.min(
+    1,
+    Math.max(0, (acc - NEEDS_WORK_BELOW) / (STRONG_FROM - NEEDS_WORK_BELOW))
+  );
+};
+
+/**
+ * How practice is spread across levels, from beginner up to the target
+ * (never above it). The target gets 40%, rising to 70% as the current level
+ * becomes strong (70% from the start when already at the target). The rest
+ * goes to the levels below, the nearest first, and shrinks as each becomes
+ * strong, down to a maintenance share.
  */
 export const levelMix = ({
   currentLevel,
@@ -35,28 +68,42 @@ export const levelMix = ({
   topics: Topic[];
   stats: AreaStat[];
 }): LevelMix => {
-  if (currentLevel === targetLevel) return [{ level: currentLevel, share: 1 }];
+  const below = LEVELS.slice(0, levelIndex(targetLevel)).reverse();
+  if (!below.length) return [{ level: targetLevel, share: 1 }];
 
-  const cells = stats.filter(
-    (s) =>
-      s.kind === 'cell' &&
-      topics.some((t) => s.id === cellArea(t, currentLevel)) &&
-      s.attempts >= MIN_ATTEMPTS
-  );
-  let currentShare = BASE_CURRENT_SHARE;
-  if (cells.length) {
-    const acc = cells.reduce((a, s) => a + s.accuracy, 0) / cells.length;
-    const progress = Math.min(
-      1,
-      Math.max(0, (acc - NEEDS_WORK_BELOW) / (STRONG_FROM - NEEDS_WORK_BELOW))
-    );
-    currentShare =
-      BASE_CURRENT_SHARE - (BASE_CURRENT_SHARE - MIN_CURRENT_SHARE) * progress;
-  }
+  const targetShare =
+    levelIndex(currentLevel) >= levelIndex(targetLevel)
+      ? MAX_TARGET_SHARE
+      : BASE_TARGET_SHARE +
+        (MAX_TARGET_SHARE - BASE_TARGET_SHARE) *
+          (levelProgress(currentLevel, topics, stats) ?? 0);
+
+  const weights = below.map((level, distance) => {
+    const need =
+      1 - (1 - MAINTENANCE_WEIGHT) * (levelProgress(level, topics, stats) ?? 0);
+    return LOWER_LEVEL_DECAY ** distance * need;
+  });
+  const total = weights.reduce((a, b) => a + b, 0);
   return [
-    { level: currentLevel, share: currentShare },
-    { level: targetLevel, share: 1 - currentShare },
+    { level: targetLevel, share: targetShare },
+    ...below.map((level, i) => ({
+      level,
+      share: ((1 - targetShare) * weights[i]) / total,
+    })),
   ];
+};
+
+/** "Mostly Senior, plus Mid-level and Beginner review." */
+export const describeMix = (mix: LevelMix) => {
+  const [main, ...rest] = [...mix].sort((a, b) => b.share - a.share);
+  if (!main) return '';
+  if (!rest.length) return `All ${LEVEL_LABELS[main.level]}.`;
+  const names = rest.map((m) => LEVEL_LABELS[m.level]);
+  const list =
+    names.length === 1
+      ? names[0]
+      : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  return `Mostly ${LEVEL_LABELS[main.level]}, plus ${list} review.`;
 };
 
 /** Splits a count across the mix, largest remainders first; sums to count. */

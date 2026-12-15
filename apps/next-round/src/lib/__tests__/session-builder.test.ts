@@ -37,22 +37,25 @@ const input = (progress: ProgressData) => ({
 });
 
 describe('session builder', () => {
-  it('mixes current and target levels 60/40 by default', () => {
+  it('leans on the target level and reviews the levels below it', () => {
     const progress = progressWith({
       prefs: { topics: ['frontend'], currentLevel: 'mid', targetLevel: 'senior' },
     });
     const set = buildPracticeSet(input(progress), { count: 10 });
     expect(set).toHaveLength(10);
-    expect(set.filter((i) => i.level === 'mid')).toHaveLength(6);
-    expect(set.filter((i) => i.level === 'senior')).toHaveLength(4);
+    // 40% senior, 48% mid, 12% beginner; there are no beginner items here,
+    // so that slot is filled from the other mix levels.
+    expect(set.filter((i) => i.level === 'senior').length).toBeGreaterThanOrEqual(4);
+    expect(set.filter((i) => i.level === 'mid').length).toBeGreaterThanOrEqual(5);
   });
 
-  it('uses only the current level when current and target match', () => {
+  it('keeps most practice on the target when already at that level', () => {
     const progress = progressWith({
-      prefs: { topics: ['frontend'], currentLevel: 'mid', targetLevel: 'mid' },
+      prefs: { topics: ['frontend'], currentLevel: 'senior', targetLevel: 'senior' },
     });
-    const set = buildPracticeSet(input(progress), { count: 8 });
-    expect(set.every((i) => i.level === 'mid')).toBe(true);
+    const set = buildPracticeSet(input(progress), { count: 10 });
+    expect(set.filter((i) => i.level === 'senior').length).toBeGreaterThanOrEqual(7);
+    expect(set.filter((i) => i.level === 'mid').length).toBeGreaterThanOrEqual(2);
   });
 
   it('prefers unseen items', () => {

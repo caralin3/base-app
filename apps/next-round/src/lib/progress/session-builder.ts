@@ -1,13 +1,13 @@
 import type { ContentIndex } from '@/lib/content/content-index';
 import type { ItemKind, Level, PracticeItem, Topic } from '@/lib/types/content';
-import { dayKey } from '@/lib/utils/dates';
+import { DAY_MS, dayKey } from '@/lib/utils/dates';
 import { type Rng, shuffle } from '@/lib/utils/random';
 
 import { type AreaId, itemMatchesArea } from './areas';
 import { type AreaStat, topFocusAreas } from './focus-areas';
 import { levelMix, splitCount } from './level-mix';
 import { isMisconception, isMissed } from './missed';
-import type { ProgressData } from './types';
+import type { Attempt, ProgressData } from './types';
 
 export type BuilderInput = {
   content: ContentIndex;
@@ -35,6 +35,13 @@ export const filterItems = (items: PracticeItem[], f: ItemFilter) =>
       (!f.levels?.length || f.levels.includes(i.level)) &&
       (!f.tags?.length || f.tags.some((t) => i.tags.includes(t)))
   );
+
+/** Items answered more recently than this are held back while others remain. */
+export const REPEAT_COOLDOWN_MS = 3 * DAY_MS;
+
+/** Not seen yet, or last seen before the repeat cooldown. */
+export const isFresh = (attempt: Attempt | undefined, now: number) =>
+  !attempt || now - attempt.lastAt >= REPEAT_COOLDOWN_MS;
 
 /** Unseen items first, then the least recently seen; shuffled within ties. */
 export const pickFresh = (
@@ -76,9 +83,11 @@ const take = (
 };
 
 /**
- * A practice set. With explicit levels it uses them; otherwise it mixes the
- * current and target levels (see levelMix) and fills any shortfall from the
- * other levels in the chosen topics.
+ * A practice set. With explicit levels it uses them, least recently seen
+ * first. Otherwise it spreads across levels (see levelMix): each level's
+ * share comes from items not seen within the repeat cooldown; a shortfall
+ * is filled from fresh items at the other mix levels, nearest the target
+ * first, and only then from recently seen items and other levels.
  */
 export const buildPracticeSet = (
   input: BuilderInput,
@@ -107,9 +116,18 @@ export const buildPracticeSet = (
       topics,
       stats: input.stats,
     });
+    const { attempts } = input.progress;
+    const fresh = base.filter((i) => isFresh(attempts[i.id], input.now));
     for (const { level, count } of splitCount(filter.count, mix)) {
-      const pool = base.filter((i) => i.level === level);
+      const pool = fresh.filter((i) => i.level === level);
       take(pickFresh(pool, input, count, ids), count, chosen, ids);
+    }
+    // The mix lists the target first, then the levels below, nearest first.
+    for (const { level } of mix) {
+      const left = filter.count - chosen.length;
+      if (left <= 0) break;
+      const pool = fresh.filter((i) => i.level === level);
+      take(pickFresh(pool, input, left, ids), left, chosen, ids);
     }
     const mixLevels = mix.map((m) => m.level);
     const left = filter.count - chosen.length;

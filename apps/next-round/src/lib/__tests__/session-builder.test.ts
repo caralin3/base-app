@@ -7,6 +7,7 @@ import {
   buildFocusSet,
   buildPracticeSet,
   evenSplit,
+  REPEAT_COOLDOWN_MS,
 } from '@/lib/progress/session-builder';
 import { newCard } from '@/lib/progress/srs';
 import type { ProgressData } from '@/lib/progress/types';
@@ -68,6 +69,44 @@ describe('session builder', () => {
     });
     const set = buildPracticeSet(input(progress), { count: 5 });
     expect(set.every((i) => !attempts[i.id])).toBe(true);
+  });
+
+  describe('repeats', () => {
+    const seen = (prefix: string, at: number) =>
+      Object.fromEntries(
+        Array.from({ length: 10 }, (_, i) => [`${prefix}${i}`, attemptWith([1], at)])
+      );
+    const prefs = {
+      topics: ['frontend' as const],
+      currentLevel: 'senior' as const,
+      targetLevel: 'senior' as const,
+    };
+
+    it('serves fresh lower-level items before recently seen target items', () => {
+      const progress = progressWith({ attempts: seen('s', NOW - DAY_MS), prefs });
+      const set = buildPracticeSet(input(progress), { count: 10 });
+      expect(set).toHaveLength(10);
+      expect(set.every((i) => i.level === 'mid')).toBe(true);
+    });
+
+    it('brings items back once the cooldown has passed', () => {
+      const progress = progressWith({
+        attempts: seen('s', NOW - REPEAT_COOLDOWN_MS),
+        prefs,
+      });
+      const set = buildPracticeSet(input(progress), { count: 10 });
+      expect(set.filter((i) => i.level === 'senior').length).toBeGreaterThanOrEqual(7);
+    });
+
+    it('still fills the set when everything was seen recently', () => {
+      const progress = progressWith({
+        attempts: { ...seen('s', NOW - DAY_MS), ...seen('m', NOW - 2 * DAY_MS) },
+        prefs,
+      });
+      const set = buildPracticeSet(input(progress), { count: 10 });
+      expect(set).toHaveLength(10);
+      expect(new Set(set.map((i) => i.id)).size).toBe(10);
+    });
   });
 
   it('builds a focus set of about 50% missed, 30% unseen, 20% review', () => {

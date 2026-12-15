@@ -988,4 +988,39 @@ export const dataStructuresMcqs = defineMcqs([
       'Spatial indexes map 2D positions into cells, so nearby points share cells or prefixes. A query checks the rider’s cell and neighbors, then ranks a small candidate set. Frequent location updates just move a driver between cells, which is cheap.',
     hint: 'Nearness is two-dimensional. How do you group points that are close together?',
   },
+  {
+    id: 'ds-recursion-stack-overflow',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['trees', 'stacks-queues'],
+    prompt:
+      'A recursive depth-first search works on most trees but crashes with \u201cMaximum call stack size exceeded\u201d on one that is 100,000 levels deep. What is the fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Rewrite it with an explicit stack in a loop',
+        explanation:
+          'The stack then lives on the heap, which can grow much larger.',
+      },
+      {
+        id: 'b',
+        text: 'Switch from depth-first to a recursive breadth-first search',
+        explanation: 'Recursive BFS still recurses once per level.',
+      },
+      {
+        id: 'c',
+        text: 'Add memoization so each node is visited only once',
+        explanation: 'Each node is already visited once. Depth is the problem.',
+      },
+      {
+        id: 'd',
+        text: 'Wrap the recursive call in a `try`/`catch` block',
+        explanation: 'Catching the error does not finish the traversal.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Each recursive call adds a frame to the call stack, which has a fixed, fairly small size. A very deep tree needs more frames than fit, so the stack overflows. An explicit stack array lives on the heap, which can grow far larger, and gives the same visiting order. Most JavaScript engines do not perform tail-call optimization, so rewriting as a tail call does not help.',
+    hint: 'The limit is on how many calls can be waiting at once. Where else could that pending work live?',
+  },
 ]);

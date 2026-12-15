@@ -1018,4 +1018,189 @@ export const fullstackMcqs = defineMcqs([
       'Good postmortems ask why the system allowed the failure and why detection and recovery took as long as they did. Each action item gets an owner and a due date, and teams review completion. Blamelessness keeps people honest about what happened.',
     hint: 'If a person could make this mistake, what in the system let it through?',
   },
+  {
+    id: 'fs-mock-vs-stub',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['testing'],
+    prompt:
+      'A test checks that signing up calls `sendEmail` exactly once with the new user\u2019s address. Which kind of test double is that?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A stub',
+        explanation:
+          'A stub returns set answers. It does not check how it was called.',
+      },
+      {
+        id: 'b',
+        text: 'A fake',
+        explanation:
+          'A fake is a working, simplified implementation, such as an in-memory store.',
+      },
+      {
+        id: 'c',
+        text: 'A mock',
+        explanation: 'A mock records calls so the test can assert on them.',
+      },
+      {
+        id: 'd',
+        text: 'A dummy',
+        explanation:
+          'A dummy is passed in only to fill a parameter and is never used.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'Test doubles differ in what they do. A dummy fills a parameter. A stub returns canned values. A fake is a lightweight working implementation. A mock (or spy) records interactions so the test can verify them. Prefer checking outcomes with stubs and fakes, and use mocks where the call itself is the behavior, as with sending an email.',
+    hint: 'This test checks how a dependency was called, not what it returned.',
+  },
+  {
+    id: 'fs-ci-cd-terms',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['testing'],
+    prompt:
+      'Every merge to `main` is built, tested, and released to production automatically, with no manual approval. What is this called?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Continuous integration',
+        explanation: 'CI builds and tests every merge but does not release.',
+      },
+      {
+        id: 'b',
+        text: 'Continuous delivery',
+        explanation:
+          'Delivery keeps every build releasable, but a person approves the release.',
+      },
+      {
+        id: 'c',
+        text: 'Continuous deployment',
+        explanation:
+          'Every change that passes the pipeline goes live with no manual step.',
+      },
+      {
+        id: 'd',
+        text: 'Trunk-based development',
+        explanation:
+          'That is a branching style. It says nothing about releases.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'Continuous integration means merging small changes often, with each merge built and tested automatically. Continuous delivery adds that every passing build is ready to release, usually with a manual approval. Continuous deployment removes that approval, so each passing change reaches production on its own.',
+    hint: 'Look at the last step: does a person decide when it goes live?',
+  },
+  {
+    id: 'fs-spike-test',
+    topic: 'fullstack',
+    level: 'senior',
+    tags: ['testing'],
+    prompt:
+      'Ticket sales open at 10:00, and traffic jumps 50 times higher within a minute. Which kind of performance test best checks you can cope?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A soak test that holds normal load steady for 24 hours',
+        explanation: 'Soak tests find slow leaks over time, not sudden surges.',
+      },
+      {
+        id: 'b',
+        text: 'A stress test that slowly ramps load up to the point of failure',
+        explanation:
+          'It finds the limit, but a gradual ramp lets autoscaling keep up.',
+      },
+      {
+        id: 'c',
+        text: 'A smoke test that sends a few requests after each deploy',
+        explanation:
+          'Smoke tests check that the system works, not how it handles load.',
+      },
+      {
+        id: 'd',
+        text: 'A spike test that jumps from normal to peak load in seconds',
+        explanation:
+          'It checks autoscaling, queues and limits under a sudden surge.',
+      },
+    ],
+    correctChoiceIds: ['d'],
+    explanation:
+      'Load tests check expected traffic, stress tests push until something breaks, soak tests hold load for hours to expose leaks, and spike tests apply a sudden jump. A spike shows whether autoscaling reacts in time, whether connection pools and queues absorb the burst, and whether rate limiting fails gracefully. Run it against a production-like environment with realistic data.',
+    hint: 'The danger here is how fast the traffic arrives, not just how much.',
+  },
+  {
+    id: 'fs-god-class',
+    topic: 'fullstack',
+    level: 'mid',
+    tags: ['system-design'],
+    prompt:
+      '`OrderService` is 4,000 lines and handles pricing, emails, PDF invoices and database access. Every change touches it and causes merge conflicts. What is the core problem?',
+    choices: [
+      {
+        id: 'a',
+        text: 'It has too few comments, so changes take longer to understand',
+        explanation:
+          'Comments would not stop unrelated changes from colliding.',
+      },
+      {
+        id: 'b',
+        text: 'It is too slow and should cache the results of its methods',
+        explanation: 'The pain is in changing the code, not in running it.',
+      },
+      {
+        id: 'c',
+        text: 'It does too many unrelated jobs and should be split by responsibility',
+        explanation:
+          'A God class has low cohesion: its parts change for different reasons.',
+      },
+      {
+        id: 'd',
+        text: 'It uses raw SQL and should switch to an ORM to reduce coupling',
+        explanation: 'The database code is only one of its many jobs.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'This is a God class: one module that knows and does too much. Its parts have low cohesion, since pricing, email and PDFs change for different reasons, and everything that uses any of them is coupled to the whole class. Split it into focused modules, each with one reason to change, and keep the dependencies between them small.',
+    hint: 'How many different reasons might someone have to change this one class?',
+  },
+  {
+    id: 'fs-container-image',
+    topic: 'fullstack',
+    level: 'beginner',
+    tags: ['system-design'],
+    prompt:
+      'An app works on one developer\u2019s laptop but fails in production because of a different runtime version. What does packaging it as a container image give you?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The app with its exact runtime and libraries, run in isolation',
+        explanation:
+          'Every environment runs the same image, so versions match.',
+      },
+      {
+        id: 'b',
+        text: 'A full virtual machine with its own operating system kernel',
+        explanation:
+          'Containers share the host\u2019s kernel. That is what makes them light.',
+      },
+      {
+        id: 'c',
+        text: 'Automatic scaling across many servers as traffic changes',
+        explanation:
+          'Scaling comes from an orchestrator such as Kubernetes, not the image.',
+      },
+      {
+        id: 'd',
+        text: 'A single compiled binary with no dependencies on anything',
+        explanation:
+          'An image still contains a runtime and libraries, plus the app.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A container image bundles the app with its runtime, libraries and config, and runs it as an isolated process on a shared kernel. The same image runs on a laptop, in CI and in production, which removes version drift. Virtual machines also isolate apps but each boots a whole operating system, so they are heavier and slower to start.',
+    hint: 'The problem is that the environment differs between machines.',
+  },
 ]);

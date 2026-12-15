@@ -65,4 +65,38 @@ export const backendFlashcards = defineFlashcards([
     front: 'What is backpressure, and why does a system need it?',
     back: 'A way for a slow consumer to make producers slow down: bounded queues, rejecting with 429 or 503, or pull-based consumption. Without it, queues grow until memory runs out or latency becomes useless, and an overload in one service spreads to everything that calls it.',
   },
+  {
+    id: 'be-card-acid-vs-base',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['databases'],
+    front: 'What do ACID and BASE mean?',
+    back: 'ACID: Atomic (all or nothing), Consistent (constraints hold), Isolated (concurrent transactions do not interfere), Durable (committed data survives a crash). BASE: Basically Available, Soft state, Eventually consistent. Many distributed stores choose BASE to stay available, accepting that replicas may briefly disagree.',
+  },
+  {
+    id: 'be-card-clustered-index',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['databases'],
+    front:
+      'What is the difference between a clustered and a non-clustered index?',
+    back: 'A clustered index decides the order the rows are physically stored in, so a table has at most one. In InnoDB and SQL Server it is usually the primary key. A non-clustered index is a separate structure holding the indexed columns and a pointer back to the row, and a table can have many.',
+  },
+  {
+    id: 'be-card-rest',
+    topic: 'backend',
+    level: 'beginner',
+    tags: ['http-apis'],
+    front: 'What makes an API RESTful?',
+    back: 'Resources are addressed by URLs (`/orders/42`). Standard HTTP methods act on them: GET reads, POST creates, PUT and PATCH update, DELETE removes. Requests are stateless, status codes report the result, and responses say whether they can be cached.',
+  },
+  {
+    id: 'be-card-soa-vs-microservices',
+    topic: 'backend',
+    level: 'staff',
+    tags: ['system-design'],
+    front:
+      'How does service-oriented architecture (SOA) differ from microservices?',
+    back: 'Both split a system into services. Classic SOA often shares databases and connects services through a central enterprise service bus that holds routing and logic. Microservices are smaller, each owns its data, and they talk through simple APIs or events, with the logic in the services rather than the pipes.',
+  },
 ]);

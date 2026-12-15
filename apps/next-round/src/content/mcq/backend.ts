@@ -1023,4 +1023,335 @@ export const backendMcqs = defineMcqs([
       'When data has a natural owner, partitioning it by region keeps writes local and avoids cross-region conflicts. It also helps with data residency rules. Truly global data, such as usernames, still needs one owner or a consensus-based store.',
     hint: 'The problem is distance. Which design keeps each user’s writes close to them?',
   },
+  {
+    id: 'be-document-store-fit',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['databases'],
+    prompt:
+      'A product catalog has thousands of product types, each with its own attributes. Products are read and written whole and are rarely joined. Which storage fits best?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A document store, one document per product',
+        explanation:
+          'Each product keeps its own shape and is read in one lookup.',
+      },
+      {
+        id: 'b',
+        text: 'One SQL table with a column for every attribute',
+        explanation:
+          'Thousands of mostly empty columns, and a migration for each new attribute.',
+      },
+      {
+        id: 'c',
+        text: 'A key-value cache with no persistent storage behind it',
+        explanation:
+          'A cache can evict data. The catalog needs a durable store.',
+      },
+      {
+        id: 'd',
+        text: 'A graph database with an edge per attribute',
+        explanation:
+          'Graphs suit data that is mostly relationships, which this is not.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'Document stores such as MongoDB keep each record as a self-contained JSON-like document, so records can differ in shape and are fetched in one read. They give up easy joins and multi-record transactions, which this workload rarely needs. Relational databases remain the default when data is highly related and consistency across records matters. A JSON column in Postgres is a common middle ground.',
+    hint: 'The data varies in shape per record and is used one record at a time.',
+  },
+  {
+    id: 'be-clustered-uuid-key',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['databases'],
+    prompt:
+      'A MySQL (InnoDB) table uses a random UUIDv4 primary key. Inserts get slower as it grows, and the table is badly fragmented. Why?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Rows are stored in key order, so random keys split pages all over the table',
+        explanation:
+          'The primary key is the clustered index, which decides physical row order.',
+      },
+      {
+        id: 'b',
+        text: 'UUIDs take 16 bytes, which is too large for InnoDB to index efficiently',
+        explanation:
+          'Size adds some cost, but the order of the keys is the real problem.',
+      },
+      {
+        id: 'c',
+        text: 'Each insert must scan the whole table to check the UUID is unique',
+        explanation: 'The unique check is an index lookup, not a table scan.',
+      },
+      {
+        id: 'd',
+        text: 'Random keys disable the buffer pool, so every insert writes to disk',
+        explanation:
+          'The buffer pool still works. Random keys just make its pages less useful.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'In InnoDB the primary key is a clustered index: the table itself is a B-tree sorted by that key. Random keys land on random pages, causing page splits, half-empty pages and poor cache use. A sequential key, such as an auto-increment `BIGINT` or a time-ordered UUIDv7, appends to the end instead. Non-clustered (secondary) indexes are separate structures that point back to the row.',
+    hint: 'In InnoDB, the primary key also decides where each row physically lives.',
+  },
+  {
+    id: 'be-find-slow-query',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['databases'],
+    prompt:
+      'An endpoint became slow after a release, and you suspect one SQL query. What should you do first?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Add an index on every column in its WHERE clause',
+        explanation:
+          'Guessing at indexes adds write cost and may not touch the real problem.',
+      },
+      {
+        id: 'b',
+        text: 'Run `EXPLAIN ANALYZE` on it to see the plan and timings',
+        explanation:
+          'It shows how the database runs the query and where the time goes.',
+      },
+      {
+        id: 'c',
+        text: 'Raise the connection pool size so more queries run at once',
+        explanation: 'More concurrency does not make one slow query faster.',
+      },
+      {
+        id: 'd',
+        text: 'Move the query into a stored procedure so it is precompiled',
+        explanation:
+          'Planning is rarely the slow part. The plan itself is what matters.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Measure before changing anything. The slow-query log or `pg_stat_statements` confirms which queries cost the most. `EXPLAIN ANALYZE` then shows the actual plan: sequential scans, bad row estimates, or a sort spilling to disk. The fix, whether an index, a rewrite or fresh statistics, follows from that.',
+    hint: 'Before fixing anything, how do you see what the database is actually doing?',
+  },
+  {
+    id: 'be-api-versioning',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['http-apis'],
+    prompt:
+      'You need a breaking change to the `GET /orders` response, but old mobile app versions will keep calling it for months. What do you do?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Change the response and raise the minimum app version the same day',
+        explanation: 'Users who have not updated yet break immediately.',
+      },
+      {
+        id: 'b',
+        text: 'Detect old apps by User-Agent and reshape the response just for them',
+        explanation:
+          'Fragile: User-Agent strings are easy to get wrong and hard to test.',
+      },
+      {
+        id: 'c',
+        text: 'Serve the new shape as `/v2/orders` and keep `/v1` until its traffic dies',
+        explanation: 'Old clients keep working while new ones move to v2.',
+      },
+      {
+        id: 'd',
+        text: 'Send both shapes in one response under the same field names',
+        explanation:
+          'Two shapes cannot share field names. That is the breaking change.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'A breaking change needs a new version that runs alongside the old one. A version in the path (`/v2/orders`) is the most visible; a header or media type works too. Track v1 traffic, announce a sunset date (the `Sunset` header can carry it), and remove v1 when usage is low enough. Additive changes, such as new optional fields, need no new version.',
+    hint: 'Old and new clients have to be served at the same time for a while.',
+  },
+  {
+    id: 'be-rest-chatty-screen',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['http-apis'],
+    prompt:
+      'A mobile home screen makes 6 REST calls on a slow network before it can render. What is the usual fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Make the six calls one after another to reduce load on the server',
+        explanation: 'Sequential calls add six round-trips instead of one.',
+      },
+      {
+        id: 'b',
+        text: 'Add one endpoint shaped for that screen, or a GraphQL query',
+        explanation: 'One request fetches exactly what the screen needs.',
+      },
+      {
+        id: 'c',
+        text: 'Cache all six responses on the device and never refresh them',
+        explanation: 'The screen would show stale data forever.',
+      },
+      {
+        id: 'd',
+        text: 'Switch each endpoint from JSON to XML so responses are smaller',
+        explanation:
+          'XML is usually larger than JSON, and the round-trips remain.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'REST resources are shaped around data, not screens, so a client can need many requests (under-fetching) or get fields it does not use (over-fetching). A backend-for-frontend endpoint or a GraphQL query returns one response tailored to the screen. The cost is another layer to maintain, and GraphQL makes HTTP caching harder.',
+    hint: 'On a slow network, the number of round-trips matters more than their size.',
+  },
+  {
+    id: 'be-api-gateway',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['http-apis', 'system-design'],
+    prompt:
+      'Twelve services each implement token checks, rate limiting and request logging their own way. Which pattern centralizes these at the edge?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A shared database that every service reads auth state from',
+        explanation:
+          'That adds coupling and still leaves each service doing the checks.',
+      },
+      {
+        id: 'b',
+        text: 'A message queue in front of every service',
+        explanation:
+          'Queues decouple async work. Clients still call services directly.',
+      },
+      {
+        id: 'c',
+        text: 'An API gateway that every client request passes through',
+        explanation:
+          'It applies cross-cutting checks once before routing to services.',
+      },
+      {
+        id: 'd',
+        text: 'A client SDK that signs and throttles requests before sending',
+        explanation: 'Clients can bypass it, so the server cannot rely on it.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'An API gateway is a single entry point that routes requests to services and handles cross-cutting concerns: authentication, rate limiting, logging, TLS termination and sometimes response aggregation. Services can then trust what the gateway has checked. Keep business logic out of it, and run it highly available, since every request depends on it.',
+    hint: 'Where do all client requests already have to go before reaching a service?',
+  },
+  {
+    id: 'be-sticky-session-loss',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['system-design'],
+    prompt:
+      'A load balancer uses sticky sessions, and each instance keeps shopping carts in memory. When an instance crashes, its users lose their carts. What is the best fix?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Make sessions stickier, with a longer affinity cookie',
+        explanation: 'Stickiness does not help once the instance is gone.',
+      },
+      {
+        id: 'b',
+        text: 'Switch the load balancer to round-robin with no affinity',
+        explanation:
+          'Carts would then be missing on most requests, not just after a crash.',
+      },
+      {
+        id: 'c',
+        text: 'Add more instances so each one holds fewer carts',
+        explanation: 'Fewer users lose carts per crash, but some still do.',
+      },
+      {
+        id: 'd',
+        text: 'Keep carts in a shared store such as Redis or the database',
+        explanation:
+          'Any instance can serve any user, and a crash loses nothing.',
+      },
+    ],
+    correctChoiceIds: ['d'],
+    explanation:
+      'Session affinity sends a user to the same instance each time, which lets state live in that instance\u2019s memory. It also ties the user to that instance: a crash or deploy loses the state, and load spreads unevenly. Keeping session state in a shared store makes instances stateless, so they can be added, removed or restarted freely.',
+    hint: 'The state disappears with the instance. Where could it live instead?',
+  },
+  {
+    id: 'be-ha-database',
+    topic: 'backend',
+    level: 'senior',
+    tags: ['databases', 'system-design'],
+    prompt:
+      'The only database runs on one server in one availability zone. Which change most improves its availability?',
+    choices: [
+      {
+        id: 'a',
+        text: 'Take nightly backups to object storage in another region',
+        explanation:
+          'Backups help recovery but mean hours of downtime and lost writes.',
+      },
+      {
+        id: 'b',
+        text: 'A standby replica in another zone with automatic failover',
+        explanation:
+          'If the primary or its zone fails, the standby takes over in seconds.',
+      },
+      {
+        id: 'c',
+        text: 'Move to a larger server with more CPU and memory',
+        explanation:
+          'A bigger single server is still a single point of failure.',
+      },
+      {
+        id: 'd',
+        text: 'Add two read replicas in the same zone for read traffic',
+        explanation:
+          'Same-zone replicas share the zone\u2019s failures, and nothing promotes them.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'High availability means removing single points of failure and recovering automatically. For a database that usually means a synchronous (or semi-synchronous) standby in another zone, health checks, and automatic promotion with clients reconnecting to a stable endpoint. Backups are still needed, but they protect against data loss, not downtime.',
+    hint: 'What removes the single point of failure and recovers without a human?',
+  },
+  {
+    id: 'be-tls-key-exchange',
+    topic: 'backend',
+    level: 'mid',
+    tags: ['security', 'http-apis'],
+    prompt:
+      'In a TLS handshake, how do the browser and server end up sharing an encryption key that was never sent over the network?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The server encrypts a key with its private key and sends it',
+        explanation:
+          'Anyone with the public key could decrypt that, so it would not be secret.',
+      },
+      {
+        id: 'b',
+        text: 'They exchange public values, and each side derives the same secret',
+        explanation: 'This is (EC)Diffie-Hellman key exchange.',
+      },
+      {
+        id: 'c',
+        text: 'The browser sends a key in plain text before encryption starts',
+        explanation:
+          'An eavesdropper would see the key and decrypt everything.',
+      },
+      {
+        id: 'd',
+        text: 'All traffic is encrypted with the certificate\u2019s public key',
+        explanation:
+          'Public-key crypto is slow, and the server could not reply securely.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'Modern TLS uses ephemeral (EC)Diffie-Hellman: each side sends a public value, and both compute the same shared secret that an observer cannot derive. The server signs the exchange with the private key of its certificate, which proves its identity. The shared secret then feeds fast symmetric encryption for the session. Ephemeral keys also give forward secrecy.',
+    hint: 'Each side contributes something public. What can they compute from those?',
+  },
 ]);

@@ -65,4 +65,12 @@ export const dataStructuresFlashcards = defineFlashcards([
     front: 'What is a ring buffer, and where does it shine?',
     back: 'A fixed-size array used as a queue, with head and tail indexes that wrap around. Enqueue and dequeue are O(1) with no allocation, so it suits logging, audio, network packets and producer/consumer pipelines. When full, you either block, drop the new item, or overwrite the oldest.',
   },
+  {
+    id: 'ds-card-stack-vs-heap-memory',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['stacks-queues'],
+    front: 'What is the difference between stack and heap memory?',
+    back: 'The call stack holds a frame for each active function call: its local variables and where to return. It is small, fast, and freed automatically when the call returns. Too many nested calls cause a stack overflow. The heap holds objects that outlive a single call. It is much larger, and a garbage collector or the programmer frees it.',
+  },
 ]);

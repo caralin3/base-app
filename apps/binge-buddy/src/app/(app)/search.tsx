@@ -150,7 +150,7 @@ export default function Search() {
             data={searched && !!searchTerm ? [] : recentSearches}
             keyExtractor={(item) => item.timestamp}
             ListEmptyComponent={
-              !!searchTerm ? null : (
+              !!searchTerm ? undefined : (
                 <Text className="px-3" align="center">
                   There are no recent searches. Start searching for shows by
                   name above.

@@ -57,6 +57,7 @@ export const RegisterForm = ({
   const { handleSubmit, control, formState } = useForm<FormType>({
     resolver: zodResolver(schema),
   });
+  const submit = handleSubmit(onSubmit);
 
   return (
     <KeyboardAvoidingView
@@ -118,7 +119,7 @@ export const RegisterForm = ({
         <Button
           testID="register-button"
           label="Register"
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => submit()}
           size="lg"
         />
         <View className="items-center justify-center">

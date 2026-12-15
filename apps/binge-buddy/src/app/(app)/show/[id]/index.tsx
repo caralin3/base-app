@@ -201,7 +201,7 @@ export default function Show() {
                 }
                 refreshControl={
                   <RefreshControl
-                    onRefresh={() => refetchFavoriteEpisodes()}
+                    onRefresh={() => void refetchFavoriteEpisodes()}
                     refreshing={isRefetchingFavoriteEpisodes}
                   />
                 }
@@ -230,7 +230,7 @@ export default function Show() {
                 isLoading={isLoadingSeason || isRefetchingFavoriteEpisodes}
                 refreshControl={
                   <RefreshControl
-                    onRefresh={() => refetchFavoriteEpisodes()}
+                    onRefresh={() => void refetchFavoriteEpisodes()}
                     refreshing={isRefetchingFavoriteEpisodes}
                   />
                 }

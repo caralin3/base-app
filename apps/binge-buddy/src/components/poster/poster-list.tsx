@@ -14,7 +14,7 @@ interface PosterListProps {
   inTabPanel?: boolean;
   isLoading?: boolean;
   list?: 'favorites' | 'currentlyWatching' | 'watchlist';
-  ListEmptyComponent?: React.ComponentType<any> | React.ReactElement | null;
+  ListEmptyComponent?: React.ComponentType<any> | React.ReactElement;
   onPress?: (showId: number) => void;
   refreshControl?:
     | React.ReactElement<

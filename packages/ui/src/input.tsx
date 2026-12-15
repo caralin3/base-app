@@ -71,7 +71,10 @@ export type InputControllerType<T extends FieldValues> = {
 interface ControlledInputProps<T extends FieldValues>
   extends NInputProps, InputControllerType<T> {}
 
-export const Input = React.forwardRef<NTextInput, NInputProps>((props, ref) => {
+export const Input = React.forwardRef<
+  React.ComponentRef<typeof NTextInput>,
+  NInputProps
+>((props, ref) => {
   const {
     containerStyles,
     label,

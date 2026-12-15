@@ -152,7 +152,11 @@ const AssessmentSetup = () => {
           </Text>
         )}
         <Button label="Start" onPress={begin} />
-        <Button variant="outline" label="Cancel" onPress={router.back} />
+        <Button
+          variant="outline"
+          label="Cancel"
+          onPress={() => router.back()}
+        />
       </ScrollView>
     </Screen>
   );

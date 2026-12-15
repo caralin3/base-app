@@ -54,14 +54,21 @@ export const applyAttempt = (
 export const applyActivity = (
   activity: Record<string, DayActivity>,
   kind: ItemKind,
-  at: number
+  at: number,
+  score?: number
 ): Record<string, DayActivity> => {
   const key = dayKey(at);
   const day = activity[key] ?? emptyDay();
-  return {
-    ...activity,
-    [key]: { ...day, [kind]: day[kind] + 1, total: day.total + 1 },
+  const next: DayActivity = {
+    ...day,
+    [kind]: day[kind] + 1,
+    total: day.total + 1,
   };
+  if (score !== undefined) {
+    next.score = (day.score ?? 0) + score;
+    next.scored = (day.scored ?? 0) + 1;
+  }
+  return { ...activity, [key]: next };
 };
 
 export const recordAttempt = (
@@ -70,6 +77,6 @@ export const recordAttempt = (
 ): Pick<ProgressData, 'attempts' | 'activity'> => ({
   attempts: applyAttempt(data.attempts, input),
   activity: input.kind
-    ? applyActivity(data.activity, input.kind, input.at)
+    ? applyActivity(data.activity, input.kind, input.at, input.score)
     : data.activity,
 });

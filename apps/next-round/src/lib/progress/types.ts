@@ -84,7 +84,16 @@ export type SessionRecord = {
   at: number;
 };
 
-export type DayActivity = Record<ItemKind, number> & { total: number };
+export type DayActivity = Record<ItemKind, number> & {
+  total: number;
+  /** Sum of answer scores. Missing on days recorded before scores were kept. */
+  score?: number;
+  /** Answers counted in `score`. */
+  scored?: number;
+};
+
+/** Readiness for the target level at the end of a day's practice. */
+export type ReadinessPoint = { level: Level; score: number };
 
 export type Prefs = {
   onboarded: boolean;
@@ -117,6 +126,8 @@ export type ProgressData = {
   sessions: SessionRecord[];
   /** Answers per local day (`YYYY-MM-DD`), by item kind. */
   activity: Record<string, DayActivity>;
+  /** Readiness per local day (`YYYY-MM-DD`), saved as the user practices. */
+  readinessHistory: Record<string, ReadinessPoint>;
 };
 
 export const HISTORY_LIMIT = 10;

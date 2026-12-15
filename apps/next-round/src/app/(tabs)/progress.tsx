@@ -10,6 +10,7 @@ import {
 
 import { Card } from '@/components/card';
 import { AreaRow, percent, statusColor } from '@/components/focus/area-row';
+import { TrendsSection } from '@/components/progress/trends-section';
 import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
 import { areaLabel } from '@/lib/progress/areas';
@@ -54,6 +55,7 @@ export default function ProgressScreen() {
   const attempts = useProgress((s) => s.attempts);
   const coding = useProgress((s) => s.coding);
   const activity = useProgress((s) => s.activity);
+  const readinessHistory = useProgress((s) => s.readinessHistory);
   const sessions = useProgress((s) => s.sessions);
   const prefs = useProgress((s) => s.prefs);
   const updatePrefs = useProgress((s) => s.updatePrefs);
@@ -122,6 +124,14 @@ export default function ProgressScreen() {
             <Total value={totals.activeDays} label="Active days" />
           </View>
         </Card>
+
+        <TrendsSection
+          activity={activity}
+          readinessHistory={readinessHistory}
+          targetLevel={prefs.targetLevel}
+          dailyGoal={prefs.dailyGoal}
+          now={now}
+        />
 
         <View className="gap-2">
           <Text weight="bold">
@@ -282,9 +292,9 @@ const Total = ({ value, label }: { value: number; label: string }) => (
 );
 
 const Bar = ({ value }: { value: number }) => (
-  <View className="h-2 overflow-hidden rounded-full bg-border dark:bg-border-dark">
+  <View className="bg-border dark:bg-border-dark h-2 overflow-hidden rounded-full">
     <View
-      className="h-full rounded-full bg-primary dark:bg-primary-dark"
+      className="bg-primary dark:bg-primary-dark h-full rounded-full"
       style={{ width: `${Math.round(Math.min(1, value) * 100)}%` }}
     />
   </View>
@@ -364,7 +374,7 @@ const GridCellView = ({
       accessibilityLabel={label}
       disabled={cell.items === 0}
       onPress={() => onPress(cell.area)}
-      className="h-11 flex-1 items-center justify-center rounded-lg border border-border dark:border-border-dark"
+      className="border-border dark:border-border-dark h-11 flex-1 items-center justify-center rounded-lg border"
       style={
         color
           ? { backgroundColor: `${color}26`, borderColor: color }

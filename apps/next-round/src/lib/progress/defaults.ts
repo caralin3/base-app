@@ -28,4 +28,5 @@ export const createInitialProgress = (): ProgressData => ({
   coding: {},
   sessions: [],
   activity: {},
+  readinessHistory: {},
 });

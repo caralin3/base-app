@@ -1,10 +1,11 @@
 import type { ContentIndex } from '@/lib/content/content-index';
 import { type Level, type Topic } from '@/lib/types/content';
+import { dayKey } from '@/lib/utils/dates';
 
 import { cellArea, itemTags, tagArea } from './areas';
 import { type AreaStat, rankStruggles } from './focus-areas';
 import { nextLevel } from './level-mix';
-import type { Attempt } from './types';
+import type { Attempt, ProgressData } from './types';
 
 /** Readiness at which the app suggests aiming one level higher. */
 export const LEVEL_UP_AT = 0.8;
@@ -78,4 +79,22 @@ export const readinessGaps = ({
   return rankStruggles(stats).filter(
     (s) => areas.has(s.id) && s.status === 'needs-work'
   );
+};
+
+/**
+ * Saves today's readiness to the history. A later snapshot on the same day
+ * replaces the earlier one, so each day keeps its end-of-day value.
+ */
+export const snapshotReadiness = (
+  data: Pick<ProgressData, 'attempts' | 'prefs' | 'readinessHistory'>,
+  content: ContentIndex,
+  at: number
+): ProgressData['readinessHistory'] => {
+  const { score, level } = computeReadiness({
+    content,
+    attempts: data.attempts,
+    targetLevel: data.prefs.targetLevel,
+    topics: data.prefs.topics,
+  });
+  return { ...data.readinessHistory, [dayKey(at)]: { level, score } };
 };

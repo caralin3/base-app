@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import { persist, type PersistStorage } from 'zustand/middleware';
 
+import type { ContentIndex } from '@/lib/content/content-index';
 import type { ItemKind } from '@/lib/types/content';
 import { uid } from '@/lib/utils/random';
 
 import type { AreaId } from './areas';
 import { createInitialProgress } from './defaults';
+import { snapshotReadiness } from './readiness';
 import { type AttemptInput, recordAttempt } from './record';
 import type { ProgressRepository, StoredProgress } from './repository';
 import { scoreCardRating } from './signals';
@@ -92,26 +94,54 @@ const NOOP_CODING: CodingRecord = {
   viewedSolution: false,
 };
 
-export const createProgressStore = (repo: ProgressRepository) => {
+export type ProgressStoreOptions = {
+  /** When given, readiness is saved per day as the user practices. */
+  content?: ContentIndex;
+};
+
+export const createProgressStore = (
+  repo: ProgressRepository,
+  { content }: ProgressStoreOptions = {}
+) => {
+  /** Adds today's readiness point to a state update, if content is known. */
+  const withReadiness = <T extends Partial<ProgressData>>(
+    s: ProgressData,
+    patch: T,
+    at: number
+  ): T | (T & Pick<ProgressData, 'readinessHistory'>) =>
+    content
+      ? {
+          ...patch,
+          readinessHistory: snapshotReadiness({ ...s, ...patch }, content, at),
+        }
+      : patch;
+
   const store = create<ProgressState>()(
     persist(
       (set, get) => ({
         ...createInitialProgress(),
         hydrated: false,
 
-        recordAttempt: (input) => set((s) => recordAttempt(s, input)),
+        recordAttempt: (input) =>
+          set((s) => withReadiness(s, recordAttempt(s, input), input.at)),
 
         rateCard: (itemId, rating, at = Date.now(), kind = 'flashcard') => {
           const card = rateCard(get().srs[itemId], rating, at);
-          set((s) => ({
-            srs: { ...s.srs, [itemId]: card },
-            ...recordAttempt(s, {
-              key: itemId,
-              kind,
-              at,
-              ...scoreCardRating(rating),
-            }),
-          }));
+          set((s) =>
+            withReadiness(
+              s,
+              {
+                srs: { ...s.srs, [itemId]: card },
+                ...recordAttempt(s, {
+                  key: itemId,
+                  kind,
+                  at,
+                  ...scoreCardRating(rating),
+                }),
+              },
+              at
+            )
+          );
         },
 
         toggleBookmark: (itemId) =>
@@ -202,7 +232,15 @@ export const createProgressStore = (repo: ProgressRepository) => {
           })),
 
         updatePrefs: (patch) =>
-          set((s) => ({ prefs: { ...s.prefs, ...patch } })),
+          set((s) => {
+            const next = { prefs: { ...s.prefs, ...patch } };
+            // A new target or topic mix changes what readiness measures.
+            const changesReadiness =
+              ('targetLevel' in patch &&
+                patch.targetLevel !== s.prefs.targetLevel) ||
+              ('topics' in patch && patch.topics !== s.prefs.topics);
+            return changesReadiness ? withReadiness(s, next, Date.now()) : next;
+          }),
 
         toggleFocusPin: (area) =>
           set((s) => ({

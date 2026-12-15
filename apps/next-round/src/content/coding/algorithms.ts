@@ -1011,4 +1011,1166 @@ function cheapestCost(n, roads, from, to) {
       space: 'O(V + E)',
     },
   },
+  {
+    id: 'al-code-merge-sorted',
+    topic: 'algorithms',
+    level: 'beginner',
+    tags: ['sorting-searching', 'arrays-strings'],
+    title: 'Merge two sorted timelines',
+    description: [
+      {
+        type: 'p',
+        text: 'Two calendars each list event times in ascending order. The app shows them as one combined timeline.',
+      },
+      {
+        type: 'p',
+        text: 'Write `mergeSorted(a, b)` that returns one ascending array with every time from both. Do it in one pass, without calling `sort`.',
+      },
+    ],
+    examples: [
+      { input: 'a = [1, 4, 9], b = [2, 3, 10]', output: '[1, 2, 3, 4, 9, 10]' },
+      { input: 'a = [], b = [5]', output: '[5]' },
+    ],
+    constraints: [
+      '0 ≤ a.length, b.length ≤ 10⁵',
+      'a and b are sorted ascending',
+    ],
+    functionName: 'mergeSorted',
+    starter: {
+      javascript: `/**
+ * @param {number[]} a
+ * @param {number[]} b
+ * @return {number[]}
+ */
+function mergeSorted(a, b) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function mergeSorted(a: number[], b: number[]): number[] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      {
+        args: [
+          [1, 4, 9],
+          [2, 3, 10],
+        ],
+        expected: [1, 2, 3, 4, 9, 10],
+      },
+      { args: [[], [5]], expected: [5] },
+      { args: [[1, 1], [1]], expected: [1, 1, 1], hidden: true },
+      { args: [[], []], expected: [], hidden: true },
+      {
+        args: [
+          [5, 6, 7],
+          [1, 2],
+        ],
+        expected: [1, 2, 5, 6, 7],
+        hidden: true,
+      },
+      { args: [[3], []], expected: [3], hidden: true },
+    ],
+    hints: [
+      'The smallest remaining time is always at the front of one of the two arrays.',
+      'Keep one index into each array, and move forward whichever one you take from.',
+      'When one array runs out, copy the rest of the other.',
+    ],
+    pattern: 'two-pointers',
+    patternDistractors: ['binary-search', 'stack', 'sliding-window'],
+    complexityOptions: {
+      time: ['O(n + m)', 'O((n + m) log(n + m))', 'O(n · m)', 'O(log(n + m))'],
+      space: ['O(1)', 'O(log n)', 'O(n + m)', 'O(n · m)'],
+    },
+    solution: {
+      typescript: `function mergeSorted(a: number[], b: number[]): number[] {
+  const out: number[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] <= b[j]) out.push(a[i++]);
+    else out.push(b[j++]);
+  }
+  while (i < a.length) out.push(a[i++]);
+  while (j < b.length) out.push(b[j++]);
+  return out;
+}
+`,
+      approach:
+        'Walk both arrays with one pointer each. Take the smaller front value, advance that pointer, and copy the leftovers once one array is done.',
+      explanation:
+        'Every value is looked at and copied once, so the work is linear in the total length. This merge step is the heart of merge sort.',
+      time: 'O(n + m)',
+      space: 'O(n + m)',
+    },
+  },
+  {
+    id: 'al-code-first-failing-build',
+    topic: 'algorithms',
+    level: 'beginner',
+    tags: ['sorting-searching'],
+    title: 'First failing build',
+    description: [
+      {
+        type: 'p',
+        text: 'A project’s builds are listed oldest first. Every build passed until a bad change landed, and every build since has failed. Each build is `true` (passed) or `false` (failed).',
+      },
+      {
+        type: 'p',
+        text: 'Write `firstFailing(builds)` that returns the index of the first failing build, or `-1` if none failed. Checking a build is slow, so use O(log n) checks.',
+      },
+    ],
+    examples: [
+      { input: 'builds = [true, true, true, false, false]', output: '3' },
+      { input: 'builds = [true, true]', output: '-1' },
+    ],
+    constraints: [
+      '0 ≤ builds.length ≤ 10⁶',
+      'All true values come before all false values',
+    ],
+    functionName: 'firstFailing',
+    starter: {
+      javascript: `/**
+ * @param {boolean[]} builds
+ * @return {number}
+ */
+function firstFailing(builds) {
+  // Your code here
+  return -1;
+}
+`,
+      typescript: `function firstFailing(builds: boolean[]): number {
+  // Your code here
+  return -1;
+}
+`,
+    },
+    tests: [
+      { args: [[true, true, true, false, false]], expected: 3 },
+      { args: [[true, true]], expected: -1 },
+      { args: [[false, false]], expected: 0, hidden: true },
+      { args: [[]], expected: -1, hidden: true },
+      { args: [[true, false]], expected: 1, hidden: true },
+      {
+        args: [[true, true, true, true, true, true, false]],
+        expected: 6,
+        hidden: true,
+      },
+    ],
+    hints: [
+      'Checking the builds one by one is O(n). The list is “sorted” from passing to failing.',
+      'Look at the middle build. Its result tells you which half holds the first failure.',
+      'Keep a range [lo, hi) that must contain the answer, and stop when it is empty.',
+    ],
+    pattern: 'binary-search',
+    patternDistractors: ['two-pointers', 'sliding-window', 'hash-map'],
+    complexityOptions: {
+      time: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function firstFailing(builds: boolean[]): number {
+  let lo = 0;
+  let hi = builds.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (builds[mid]) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo === builds.length ? -1 : lo;
+}
+`,
+      approach:
+        'Binary search for the boundary. If the middle build passed, the first failure is to its right. If it failed, it is the middle or to its left.',
+      explanation:
+        'Each step halves the range, so about log₂(n) builds are checked. When the loop ends, `lo` is the first failing index, or the length if every build passed. This is the same search as `git bisect`.',
+      time: 'O(log n)',
+      space: 'O(1)',
+    },
+  },
+  {
+    id: 'al-code-shortest-run-reaching',
+    topic: 'algorithms',
+    level: 'mid',
+    tags: ['arrays-strings'],
+    title: 'Shortest run that hits the goal',
+    description: [
+      {
+        type: 'p',
+        text: 'A shop records daily sales, all positive. Management asks: what is the fewest consecutive days whose sales add up to at least the goal?',
+      },
+      {
+        type: 'p',
+        text: 'Write `shortestRun(sales, goal)` that returns that number of days, or `0` if no run reaches the goal.',
+      },
+    ],
+    examples: [
+      {
+        input: 'sales = [2, 3, 1, 2, 4, 3], goal = 7',
+        output: '2',
+        explanation: 'The run [4, 3] adds up to 7.',
+      },
+      { input: 'sales = [1, 1, 1], goal = 5', output: '0' },
+    ],
+    constraints: [
+      '0 ≤ sales.length ≤ 10⁵',
+      '1 ≤ sales[i] ≤ 10⁴',
+      '1 ≤ goal ≤ 10⁹',
+    ],
+    functionName: 'shortestRun',
+    starter: {
+      javascript: `/**
+ * @param {number[]} sales
+ * @param {number} goal
+ * @return {number}
+ */
+function shortestRun(sales, goal) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function shortestRun(sales: number[], goal: number): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [[2, 3, 1, 2, 4, 3], 7], expected: 2 },
+      { args: [[1, 1, 1], 5], expected: 0 },
+      { args: [[1, 4, 4], 4], expected: 1, hidden: true },
+      { args: [[1, 2, 3, 4, 5], 11], expected: 3, hidden: true },
+      {
+        args: [[5, 1, 3, 5, 10, 7, 4, 9, 2, 8], 15],
+        expected: 2,
+        hidden: true,
+      },
+      { args: [[], 3], expected: 0, hidden: true },
+    ],
+    hints: [
+      'Checking every run is O(n²). All sales are positive, which helps.',
+      'Grow a window to the right until it reaches the goal.',
+      'Once it does, shrink it from the left as long as it still reaches the goal, recording the length each time.',
+    ],
+    pattern: 'sliding-window',
+    patternDistractors: ['binary-search', 'stack', 'backtracking'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n²)', 'O(n³)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function shortestRun(sales: number[], goal: number): number {
+  let best = Infinity;
+  let sum = 0;
+  let start = 0;
+  for (let end = 0; end < sales.length; end++) {
+    sum += sales[end];
+    while (sum >= goal) {
+      best = Math.min(best, end - start + 1);
+      sum -= sales[start++];
+    }
+  }
+  return best === Infinity ? 0 : best;
+}
+`,
+      approach:
+        'Keep a window [start, end] and its sum. Extend `end` one day at a time. While the sum reaches the goal, record the length and drop days from the start.',
+      explanation:
+        'Because sales are positive, adding a day only raises the sum and dropping one only lowers it, so the window never needs to move backward. Each index enters and leaves once, so the scan is linear.',
+      time: 'O(n)',
+      space: 'O(1)',
+    },
+  },
+  {
+    id: 'al-code-outage-spread',
+    topic: 'algorithms',
+    level: 'mid',
+    tags: ['graphs'],
+    title: 'How fast an outage spreads',
+    description: [
+      {
+        type: 'p',
+        text: 'A data center is a grid of racks: `0` is an empty slot, `1` is a healthy server, and `2` is a server that is down. Each minute, every healthy server next to a down server (up, down, left or right) also goes down.',
+      },
+      {
+        type: 'p',
+        text: 'Write `minutesUntilAllDown(grid)` that returns the minutes until no healthy server is left. Return `0` if none are healthy at the start, and `-1` if some can never be reached.',
+      },
+    ],
+    examples: [
+      { input: 'grid = [[2, 1, 1], [1, 1, 0], [0, 1, 1]]', output: '4' },
+      {
+        input: 'grid = [[2, 1, 1], [0, 1, 1], [1, 0, 1]]',
+        output: '-1',
+        explanation:
+          'The server in the bottom-left corner has no neighbors that can go down.',
+      },
+    ],
+    constraints: ['1 ≤ rows, cols ≤ 100', 'Each cell is 0, 1 or 2'],
+    functionName: 'minutesUntilAllDown',
+    starter: {
+      javascript: `/**
+ * @param {number[][]} grid
+ * @return {number}
+ */
+function minutesUntilAllDown(grid) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function minutesUntilAllDown(grid: number[][]): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      {
+        args: [
+          [
+            [2, 1, 1],
+            [1, 1, 0],
+            [0, 1, 1],
+          ],
+        ],
+        expected: 4,
+      },
+      {
+        args: [
+          [
+            [2, 1, 1],
+            [0, 1, 1],
+            [1, 0, 1],
+          ],
+        ],
+        expected: -1,
+      },
+      { args: [[[0, 2]]], expected: 0, hidden: true },
+      { args: [[[1]]], expected: -1, hidden: true },
+      { args: [[[2, 1, 1, 1]]], expected: 3, hidden: true },
+      {
+        args: [
+          [
+            [1, 2, 1],
+            [1, 1, 1],
+          ],
+        ],
+        expected: 2,
+        hidden: true,
+      },
+      {
+        args: [
+          [
+            [2, 0, 2],
+            [1, 0, 1],
+          ],
+        ],
+        expected: 1,
+        hidden: true,
+      },
+    ],
+    hints: [
+      'All the down servers spread at the same time. Start from all of them at once.',
+      'Process the spread minute by minute, one layer at a time, like ripples.',
+      'Use a queue of down servers. Each round of the queue is one minute. At the end, check whether any healthy server is left.',
+    ],
+    pattern: 'bfs',
+    patternDistractors: ['dfs', 'dynamic-programming', 'binary-search'],
+    complexityOptions: {
+      time: ['O(r · c)', 'O((r · c)²)', 'O(r + c)', 'O(r · c · log(r · c))'],
+      space: ['O(1)', 'O(r + c)', 'O(r · c)', 'O((r · c)²)'],
+    },
+    solution: {
+      typescript: `function minutesUntilAllDown(grid: number[][]): number {
+  const g = grid.map((row) => [...row]);
+  let queue: number[][] = [];
+  let healthy = 0;
+  g.forEach((row, r) =>
+    row.forEach((cell, c) => {
+      if (cell === 2) queue.push([r, c]);
+      else if (cell === 1) healthy++;
+    })
+  );
+  let minutes = 0;
+  const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  while (queue.length > 0 && healthy > 0) {
+    const next: number[][] = [];
+    for (const [r, c] of queue) {
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr;
+        const nc = c + dc;
+        if (g[nr]?.[nc] === 1) {
+          g[nr][nc] = 2;
+          healthy--;
+          next.push([nr, nc]);
+        }
+      }
+    }
+    queue = next;
+    minutes++;
+  }
+  return healthy === 0 ? minutes : -1;
+}
+`,
+      approach:
+        'Run a breadth-first search that starts from every down server at once. Each layer of the search is one minute. Count healthy servers as they go down, and return -1 if any remain.',
+      explanation:
+        'Multi-source BFS reaches each server at its shortest distance from any down server, which is exactly the minute it goes down. Each cell is queued at most once and checks four neighbors, so the work is linear in the grid size.',
+      time: 'O(r · c)',
+      space: 'O(r · c)',
+    },
+  },
+  {
+    id: 'al-code-rotated-search',
+    topic: 'algorithms',
+    level: 'mid',
+    tags: ['sorting-searching'],
+    title: 'Search a rotated schedule',
+    description: [
+      {
+        type: 'p',
+        text: 'A list of distinct ticket numbers was sorted ascending, then rotated: some prefix was moved to the end. For example, [0, 1, 2, 4, 5, 6, 7] may have become [4, 5, 6, 7, 0, 1, 2].',
+      },
+      {
+        type: 'p',
+        text: 'Write `findInRotated(nums, target)` that returns the index of `target`, or `-1` if it is missing, in O(log n) time.',
+      },
+    ],
+    examples: [
+      { input: 'nums = [4, 5, 6, 7, 0, 1, 2], target = 0', output: '4' },
+      { input: 'nums = [4, 5, 6, 7, 0, 1, 2], target = 3', output: '-1' },
+    ],
+    constraints: ['1 ≤ nums.length ≤ 10⁵', 'All values are distinct'],
+    functionName: 'findInRotated',
+    starter: {
+      javascript: `/**
+ * @param {number[]} nums
+ * @param {number} target
+ * @return {number}
+ */
+function findInRotated(nums, target) {
+  // Your code here
+  return -1;
+}
+`,
+      typescript: `function findInRotated(nums: number[], target: number): number {
+  // Your code here
+  return -1;
+}
+`,
+    },
+    tests: [
+      { args: [[4, 5, 6, 7, 0, 1, 2], 0], expected: 4 },
+      { args: [[4, 5, 6, 7, 0, 1, 2], 3], expected: -1 },
+      { args: [[1], 0], expected: -1, hidden: true },
+      { args: [[1], 1], expected: 0, hidden: true },
+      { args: [[5, 1, 3], 5], expected: 0, hidden: true },
+      { args: [[3, 4, 5, 1, 2], 2], expected: 4, hidden: true },
+      { args: [[6, 7, 1, 2, 3, 4, 5], 6], expected: 0, hidden: true },
+      { args: [[1, 2, 3, 4, 5], 4], expected: 3, hidden: true },
+    ],
+    hints: [
+      'Split the range at the middle. At least one of the two halves is still sorted.',
+      'Compare the ends of a half to tell whether it is the sorted one.',
+      'If the target lies within the sorted half’s range, search there. Otherwise search the other half.',
+    ],
+    pattern: 'binary-search',
+    patternDistractors: ['two-pointers', 'sliding-window', 'hash-map'],
+    complexityOptions: {
+      time: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function findInRotated(nums: number[], target: number): number {
+  let lo = 0;
+  let hi = nums.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (nums[mid] === target) return mid;
+    if (nums[lo] <= nums[mid]) {
+      if (nums[lo] <= target && target < nums[mid]) hi = mid - 1;
+      else lo = mid + 1;
+    } else {
+      if (nums[mid] < target && target <= nums[hi]) lo = mid + 1;
+      else hi = mid - 1;
+    }
+  }
+  return -1;
+}
+`,
+      approach:
+        'Binary search, but at each step work out which half is sorted by comparing its ends. Search the sorted half if the target fits in its range, otherwise the other half.',
+      explanation:
+        'The rotation point lies in at most one half, so the other half is in order and its first and last values bound everything in it. Each step still discards half the range, so the search is logarithmic.',
+      time: 'O(log n)',
+      space: 'O(1)',
+    },
+  },
+  {
+    id: 'al-code-non-adjacent-shifts',
+    topic: 'algorithms',
+    level: 'mid',
+    tags: ['arrays-strings'],
+    title: 'Best non-adjacent shifts',
+    description: [
+      {
+        type: 'p',
+        text: 'A contractor can take shifts that pay the given bonuses, in order. They need rest, so they can never work two shifts in a row.',
+      },
+      {
+        type: 'p',
+        text: 'Write `maxBonus(bonuses)` that returns the largest total bonus they can earn.',
+      },
+    ],
+    examples: [
+      {
+        input: 'bonuses = [2, 7, 9, 3, 1]',
+        output: '12',
+        explanation: 'Take shifts 0, 2 and 4: 2 + 9 + 1.',
+      },
+      { input: 'bonuses = [1, 2, 3, 1]', output: '4' },
+    ],
+    constraints: ['0 ≤ bonuses.length ≤ 10⁵', '0 ≤ bonuses[i] ≤ 10⁴'],
+    functionName: 'maxBonus',
+    starter: {
+      javascript: `/**
+ * @param {number[]} bonuses
+ * @return {number}
+ */
+function maxBonus(bonuses) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function maxBonus(bonuses: number[]): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [[2, 7, 9, 3, 1]], expected: 12 },
+      { args: [[1, 2, 3, 1]], expected: 4 },
+      { args: [[]], expected: 0, hidden: true },
+      { args: [[5]], expected: 5, hidden: true },
+      { args: [[2, 1, 1, 2]], expected: 4, hidden: true },
+      { args: [[10, 1, 1, 10, 1]], expected: 20, hidden: true },
+    ],
+    hints: [
+      'Always taking the biggest bonus fails: [2, 1, 1, 2] is best as 2 + 2.',
+      'For each shift, the best total either skips it, or takes it plus the best total from two shifts back.',
+      'You only need the best totals for the previous two shifts, not a whole table.',
+    ],
+    pattern: 'dynamic-programming',
+    patternDistractors: ['sliding-window', 'two-pointers', 'backtracking'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function maxBonus(bonuses: number[]): number {
+  let skipPrev = 0;
+  let bestPrev = 0;
+  for (const b of bonuses) {
+    const best = Math.max(bestPrev, skipPrev + b);
+    skipPrev = bestPrev;
+    bestPrev = best;
+  }
+  return bestPrev;
+}
+`,
+      approach:
+        'Let best(i) be the most you can earn from the first i shifts. Then best(i) = max(best(i − 1), best(i − 2) + bonus[i]). Keep only the last two values.',
+      explanation:
+        'Every plan either skips shift i, so it earns best(i − 1), or takes it, which forbids shift i − 1 and earns best(i − 2) + bonus[i]. Trying all subsets is O(2ⁿ). This recurrence reuses answers and is linear with two variables.',
+      time: 'O(n)',
+      space: 'O(1)',
+    },
+  },
+  {
+    id: 'al-code-split-hashtag',
+    topic: 'algorithms',
+    level: 'senior',
+    tags: ['arrays-strings', 'hash-tables'],
+    title: 'Split a hashtag into words',
+    description: [
+      {
+        type: 'p',
+        text: 'A social app wants to read hashtags like `#ilovecode` aloud. A hashtag can be read only if it splits completely into words from a dictionary, and words may be reused.',
+      },
+      {
+        type: 'p',
+        text: 'Write `canSplit(text, words)` that returns `true` if `text` can be split that way. An empty text counts as split.',
+      },
+    ],
+    examples: [
+      {
+        input: 'text = "ilovecode", words = ["i", "love", "code"]',
+        output: 'true',
+      },
+      {
+        input:
+          'text = "catsandog", words = ["cats", "dog", "sand", "and", "cat"]',
+        output: 'false',
+        explanation:
+          '"cats" + "and" leaves "og", and "cat" + "sand" leaves "og" too.',
+      },
+    ],
+    constraints: ['0 ≤ text.length ≤ 300', '1 ≤ words.length ≤ 1000'],
+    functionName: 'canSplit',
+    starter: {
+      javascript: `/**
+ * @param {string} text
+ * @param {string[]} words
+ * @return {boolean}
+ */
+function canSplit(text, words) {
+  // Your code here
+  return false;
+}
+`,
+      typescript: `function canSplit(text: string, words: string[]): boolean {
+  // Your code here
+  return false;
+}
+`,
+    },
+    tests: [
+      { args: ['ilovecode', ['i', 'love', 'code']], expected: true },
+      {
+        args: ['catsandog', ['cats', 'dog', 'sand', 'and', 'cat']],
+        expected: false,
+      },
+      { args: ['', ['a']], expected: true, hidden: true },
+      { args: ['aaaaaaa', ['aaaa', 'aaa']], expected: true, hidden: true },
+      {
+        args: ['applepenapple', ['apple', 'pen']],
+        expected: true,
+        hidden: true,
+      },
+      { args: ['cars', ['car', 'ca', 'rs']], expected: true, hidden: true },
+      { args: ['ab', ['a']], expected: false, hidden: true },
+    ],
+    hints: [
+      'Trying every way to split the text is exponential, and the same suffixes get checked again and again.',
+      'Ask a smaller question: can the first i characters be split?',
+      'Prefix i can be split if some earlier prefix j can be, and text[j..i) is a dictionary word.',
+    ],
+    pattern: 'dynamic-programming',
+    patternDistractors: ['two-pointers', 'sliding-window', 'stack'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n³)', 'O(2ⁿ)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function canSplit(text: string, words: string[]): boolean {
+  const dict = new Set(words);
+  const ok: boolean[] = new Array(text.length + 1).fill(false);
+  ok[0] = true;
+  for (let i = 1; i <= text.length; i++) {
+    for (let j = 0; j < i; j++) {
+      if (ok[j] && dict.has(text.slice(j, i))) {
+        ok[i] = true;
+        break;
+      }
+    }
+  }
+  return ok[text.length];
+}
+`,
+      approach:
+        'Let ok[i] say whether the first i characters can be split. ok[0] is true. For each i, look for an earlier j with ok[j] true and text[j..i) in the dictionary.',
+      explanation:
+        'There are about n² pairs (j, i), and each slice and set lookup costs up to O(n), giving O(n³) in the worst case. Limiting j to within the longest word’s length of i makes it much faster in practice. Without the table, plain recursion re-checks the same suffixes exponentially often.',
+      time: 'O(n³)',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'al-code-keyword-snippet',
+    topic: 'algorithms',
+    level: 'senior',
+    tags: ['arrays-strings', 'hash-tables'],
+    title: 'Shortest snippet with every letter',
+    description: [
+      {
+        type: 'p',
+        text: 'A search page highlights the shortest snippet of a document that contains all the characters of a query, counting repeats: a query of "aab" needs two a’s and a b.',
+      },
+      {
+        type: 'p',
+        text: 'Write `shortestSnippet(text, query)` that returns that snippet. If several have the same length, return the leftmost. Return an empty string if no snippet works.',
+      },
+    ],
+    examples: [
+      { input: 'text = "ADOBECODEBANC", query = "ABC"', output: '"BANC"' },
+      { input: 'text = "a", query = "aa"', output: '""' },
+    ],
+    constraints: [
+      '0 ≤ text.length, query.length ≤ 10⁵',
+      'Characters are case-sensitive',
+    ],
+    functionName: 'shortestSnippet',
+    starter: {
+      javascript: `/**
+ * @param {string} text
+ * @param {string} query
+ * @return {string}
+ */
+function shortestSnippet(text, query) {
+  // Your code here
+  return '';
+}
+`,
+      typescript: `function shortestSnippet(text: string, query: string): string {
+  // Your code here
+  return '';
+}
+`,
+    },
+    tests: [
+      { args: ['ADOBECODEBANC', 'ABC'], expected: 'BANC' },
+      { args: ['a', 'aa'], expected: '' },
+      { args: ['a', 'a'], expected: 'a', hidden: true },
+      { args: ['ab', 'b'], expected: 'b', hidden: true },
+      { args: ['aaflslflsldkalskaaa', 'aaa'], expected: 'aaa', hidden: true },
+      { args: ['xyzyx', 'xz'], expected: 'xyz', hidden: true },
+      { args: ['abc', ''], expected: '', hidden: true },
+    ],
+    hints: [
+      'Checking every snippet is O(n²) or worse. Try a window that grows and shrinks.',
+      'Count how many of each character the query needs, and how many are still missing.',
+      'Grow the right edge until nothing is missing, then shrink the left edge as far as possible, recording the shortest window.',
+    ],
+    pattern: 'sliding-window',
+    patternDistractors: ['binary-search', 'stack', 'dynamic-programming'],
+    complexityOptions: {
+      time: ['O(n + m)', 'O(n · m)', 'O(n²)', 'O(n² · m)'],
+      space: ['O(1)', 'O(m)', 'O(n · m)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function shortestSnippet(text: string, query: string): string {
+  if (query.length === 0) return '';
+  const need = new Map<string, number>();
+  for (const ch of query) need.set(ch, (need.get(ch) ?? 0) + 1);
+  let missing = query.length;
+  let bestStart = 0;
+  let bestLen = Infinity;
+  let start = 0;
+  for (let end = 0; end < text.length; end++) {
+    const ch = text[end];
+    if (need.has(ch)) {
+      if (need.get(ch)! > 0) missing--;
+      need.set(ch, need.get(ch)! - 1);
+    }
+    while (missing === 0) {
+      if (end - start + 1 < bestLen) {
+        bestLen = end - start + 1;
+        bestStart = start;
+      }
+      const out = text[start++];
+      if (need.has(out)) {
+        need.set(out, need.get(out)! + 1);
+        if (need.get(out)! > 0) missing++;
+      }
+    }
+  }
+  return bestLen === Infinity ? '' : text.slice(bestStart, bestStart + bestLen);
+}
+`,
+      approach:
+        'Keep a count of what the query still needs. Extend the window to the right. Once nothing is missing, shrink it from the left while recording the shortest valid window, until a needed character drops out.',
+      explanation:
+        'Counts can go negative when the window holds extra copies, so `missing` only changes when a needed copy is gained or lost. Each index enters and leaves the window once, and recording only strictly shorter windows keeps the leftmost on ties.',
+      time: 'O(n + m)',
+      space: 'O(m)',
+    },
+  },
+  {
+    id: 'al-code-trapped-rain',
+    topic: 'algorithms',
+    level: 'senior',
+    tags: ['arrays-strings'],
+    title: 'Rain trapped on a rooftop',
+    description: [
+      {
+        type: 'p',
+        text: 'A rooftop is a row of blocks, each 1 unit wide, with the given heights. After heavy rain, water pools in the dips between taller blocks.',
+      },
+      {
+        type: 'p',
+        text: 'Write `trappedRain(heights)` that returns the total units of water held. Aim for O(n) time and O(1) extra space.',
+      },
+    ],
+    examples: [
+      { input: 'heights = [0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]', output: '6' },
+      { input: 'heights = [4, 2, 0, 3, 2, 5]', output: '9' },
+    ],
+    constraints: ['0 ≤ heights.length ≤ 10⁵', '0 ≤ heights[i] ≤ 10⁵'],
+    functionName: 'trappedRain',
+    starter: {
+      javascript: `/**
+ * @param {number[]} heights
+ * @return {number}
+ */
+function trappedRain(heights) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function trappedRain(heights: number[]): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [[0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1]], expected: 6 },
+      { args: [[4, 2, 0, 3, 2, 5]], expected: 9 },
+      { args: [[]], expected: 0, hidden: true },
+      { args: [[3]], expected: 0, hidden: true },
+      { args: [[2, 0, 2]], expected: 2, hidden: true },
+      { args: [[5, 4, 3, 2, 1]], expected: 0, hidden: true },
+      { args: [[1, 0, 3, 0, 1]], expected: 2, hidden: true },
+    ],
+    hints: [
+      'Water above a block rises to the lower of the tallest block on its left and the tallest on its right.',
+      'You could precompute both maxima in two arrays. Can you avoid the extra arrays?',
+      'Move inward from both ends. The side with the lower max is limited by that max, so settle it and move it in.',
+    ],
+    pattern: 'two-pointers',
+    patternDistractors: ['binary-search', 'sliding-window', 'bfs'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n²)', 'O(n³)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function trappedRain(heights: number[]): number {
+  let left = 0;
+  let right = heights.length - 1;
+  let leftMax = 0;
+  let rightMax = 0;
+  let water = 0;
+  while (left < right) {
+    if (heights[left] < heights[right]) {
+      leftMax = Math.max(leftMax, heights[left]);
+      water += leftMax - heights[left];
+      left++;
+    } else {
+      rightMax = Math.max(rightMax, heights[right]);
+      water += rightMax - heights[right];
+      right--;
+    }
+  }
+  return water;
+}
+`,
+      approach:
+        'Use pointers at both ends and track the tallest block seen from each side. Always move the side whose current block is lower, adding the water above it, which is its side’s max minus its height.',
+      explanation:
+        'When the left block is lower than the right one, something at least that tall exists on the right, so the left max alone decides the water there. The same holds in mirror for the right. Each block is settled once with a few variables.',
+      time: 'O(n)',
+      space: 'O(1)',
+    },
+  },
+  {
+    id: 'al-code-guard-placements',
+    topic: 'algorithms',
+    level: 'senior',
+    tags: ['arrays-strings'],
+    title: 'Place guards with clear sight lines',
+    description: [
+      {
+        type: 'p',
+        text: 'A museum floor is an n × n grid. You must place n guards so that no two share a row, a column or a diagonal, so none blocks another’s view.',
+      },
+      {
+        type: 'p',
+        text: 'Write `countPlacements(n)` that returns how many different placements exist.',
+      },
+    ],
+    examples: [
+      { input: 'n = 4', output: '2' },
+      { input: 'n = 1', output: '1' },
+    ],
+    constraints: ['1 ≤ n ≤ 9'],
+    functionName: 'countPlacements',
+    starter: {
+      javascript: `/**
+ * @param {number} n
+ * @return {number}
+ */
+function countPlacements(n) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function countPlacements(n: number): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [4], expected: 2 },
+      { args: [1], expected: 1 },
+      { args: [2], expected: 0, hidden: true },
+      { args: [3], expected: 0, hidden: true },
+      { args: [5], expected: 10, hidden: true },
+      { args: [6], expected: 4, hidden: true },
+      { args: [8], expected: 92, hidden: true },
+    ],
+    hints: [
+      'Every row holds exactly one guard, so place them one row at a time.',
+      'Before placing a guard, check that its column and both diagonals are free. If no square works, undo the last choice.',
+      'Squares on one diagonal share row − col, and on the other share row + col. Track used ones in sets.',
+    ],
+    pattern: 'backtracking',
+    patternDistractors: ['dynamic-programming', 'bfs', 'top-k'],
+    complexityOptions: {
+      time: ['O(n²)', 'O(n³)', 'O(2ⁿ)', 'O(n!)'],
+      space: ['O(1)', 'O(n)', 'O(n²)', 'O(n!)'],
+    },
+    solution: {
+      typescript: `function countPlacements(n: number): number {
+  const cols = new Set<number>();
+  const diag = new Set<number>();
+  const anti = new Set<number>();
+  const place = (row: number): number => {
+    if (row === n) return 1;
+    let count = 0;
+    for (let col = 0; col < n; col++) {
+      if (cols.has(col) || diag.has(row - col) || anti.has(row + col)) continue;
+      cols.add(col);
+      diag.add(row - col);
+      anti.add(row + col);
+      count += place(row + 1);
+      cols.delete(col);
+      diag.delete(row - col);
+      anti.delete(row + col);
+    }
+    return count;
+  };
+  return place(0);
+}
+`,
+      approach:
+        'Backtrack row by row. Try each column that is not attacked, mark its column and diagonals as used, recurse into the next row, then unmark. Count each time all n rows are filled.',
+      explanation:
+        'Placing one guard per row and skipping attacked columns prunes most of the n^n raw choices. The search is bounded by about n! orderings, and the sets make each safety check O(1). The recursion is n deep.',
+      time: 'O(n!)',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'al-code-window-peaks',
+    topic: 'algorithms',
+    level: 'staff',
+    tags: ['arrays-strings', 'stacks-queues'],
+    title: 'Peak load in every window',
+    description: [
+      {
+        type: 'p',
+        text: 'An autoscaler looks at server load per second. For every window of `k` consecutive seconds, it needs the peak load.',
+      },
+      {
+        type: 'p',
+        text: 'Write `windowPeaks(load, k)` that returns the maximum of each window, from left to right. Aim for O(n) in total, no matter how large k is.',
+      },
+    ],
+    examples: [
+      {
+        input: 'load = [1, 3, -1, -3, 5, 3, 6, 7], k = 3',
+        output: '[3, 3, 5, 5, 6, 7]',
+      },
+      { input: 'load = [1], k = 1', output: '[1]' },
+    ],
+    constraints: ['1 ≤ k ≤ load.length ≤ 10⁵'],
+    functionName: 'windowPeaks',
+    starter: {
+      javascript: `/**
+ * @param {number[]} load
+ * @param {number} k
+ * @return {number[]}
+ */
+function windowPeaks(load, k) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function windowPeaks(load: number[], k: number): number[] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      { args: [[1, 3, -1, -3, 5, 3, 6, 7], 3], expected: [3, 3, 5, 5, 6, 7] },
+      { args: [[1], 1], expected: [1] },
+      { args: [[9, 8, 7, 6], 2], expected: [9, 8, 7], hidden: true },
+      { args: [[1, 2, 3, 4], 4], expected: [4], hidden: true },
+      { args: [[4, 2, 12, 3], 1], expected: [4, 2, 12, 3], hidden: true },
+      { args: [[2, 2, 2, 1, 1], 2], expected: [2, 2, 2, 1], hidden: true },
+    ],
+    hints: [
+      'Rescanning each window is O(n · k). A heap gets O(n log k). You can do better.',
+      'If a newer value is at least as big as an older one, the older one can never be a peak again.',
+      'Keep a deque of indexes with decreasing values. Drop smaller values from the back, expired indexes from the front, and read the peak at the front.',
+    ],
+    pattern: 'sliding-window',
+    patternDistractors: ['binary-search', 'union-find', 'dfs'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log k)', 'O(n · k)', 'O(n²)'],
+      space: ['O(1)', 'O(k)', 'O(n · k)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function windowPeaks(load: number[], k: number): number[] {
+  const deque: number[] = [];
+  let head = 0;
+  const out: number[] = [];
+  for (let i = 0; i < load.length; i++) {
+    while (deque.length > head && load[deque[deque.length - 1]] <= load[i]) deque.pop();
+    deque.push(i);
+    if (deque[head] <= i - k) head++;
+    if (i >= k - 1) out.push(load[deque[head]]);
+  }
+  return out;
+}
+`,
+      approach:
+        'Slide the window and keep a deque of indexes whose values decrease from front to back. A new value removes every smaller value from the back. The front leaves once it falls out of the window, and it is always the current peak.',
+      explanation:
+        'A value that is smaller than a newer one can never be a window’s max again, so removing it loses nothing. Every index is pushed and removed at most once, so the total work is O(n). The deque holds at most k indexes from the current window.',
+      time: 'O(n)',
+      space: 'O(k)',
+    },
+  },
+  {
+    id: 'al-code-code-ladder',
+    topic: 'algorithms',
+    level: 'staff',
+    tags: ['graphs', 'arrays-strings'],
+    title: 'Shortest chain of approved codes',
+    description: [
+      {
+        type: 'p',
+        text: 'A product code may only change one letter at a time, and every code along the way must be in the approved list. The start code does not need to be approved.',
+      },
+      {
+        type: 'p',
+        text: 'Write `shortestChain(start, end, approved)` that returns the number of codes in the shortest chain from `start` to `end`, counting both. Return `0` if there is no chain.',
+      },
+    ],
+    examples: [
+      {
+        input:
+          'start = "hit", end = "cog", approved = ["hot", "dot", "dog", "lot", "log", "cog"]',
+        output: '5',
+        explanation: 'hit → hot → dot → dog → cog.',
+      },
+      {
+        input:
+          'start = "hit", end = "cog", approved = ["hot", "dot", "dog", "lot", "log"]',
+        output: '0',
+      },
+    ],
+    constraints: [
+      '1 ≤ code length ≤ 10',
+      '1 ≤ approved.length ≤ 5000',
+      'Codes use lowercase letters, all the same length, and start ≠ end',
+    ],
+    functionName: 'shortestChain',
+    starter: {
+      javascript: `/**
+ * @param {string} start
+ * @param {string} end
+ * @param {string[]} approved
+ * @return {number}
+ */
+function shortestChain(start, end, approved) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function shortestChain(start: string, end: string, approved: string[]): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      {
+        args: ['hit', 'cog', ['hot', 'dot', 'dog', 'lot', 'log', 'cog']],
+        expected: 5,
+      },
+      {
+        args: ['hit', 'cog', ['hot', 'dot', 'dog', 'lot', 'log']],
+        expected: 0,
+      },
+      { args: ['a', 'c', ['a', 'b', 'c']], expected: 2, hidden: true },
+      {
+        args: [
+          'red',
+          'tax',
+          ['ted', 'tex', 'red', 'tax', 'tad', 'den', 'rex', 'pee'],
+        ],
+        expected: 4,
+        hidden: true,
+      },
+      {
+        args: ['lost', 'cost', ['most', 'fist', 'lost', 'cost', 'fish']],
+        expected: 2,
+        hidden: true,
+      },
+      { args: ['hot', 'dog', ['hot', 'dog']], expected: 0, hidden: true },
+    ],
+    hints: [
+      'Treat each code as a node, with edges between codes that differ by one letter. You want the shortest path.',
+      'In an unweighted graph, the shortest path comes from a search that explores level by level.',
+      'Generate neighbors by changing each position to every letter a–z and checking a set of approved codes. Remove codes from the set once visited.',
+    ],
+    pattern: 'bfs',
+    patternDistractors: ['dfs', 'dynamic-programming', 'binary-search'],
+    complexityOptions: {
+      time: ['O(n · L²)', 'O(n² · L)', 'O(L!)', 'O(2ⁿ)'],
+      space: ['O(1)', 'O(L)', 'O(n · L)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function shortestChain(start: string, end: string, approved: string[]): number {
+  const unvisited = new Set(approved);
+  if (!unvisited.has(end)) return 0;
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  let level: string[] = [start];
+  let length = 1;
+  while (level.length > 0) {
+    const next: string[] = [];
+    for (const code of level) {
+      if (code === end) return length;
+      for (let i = 0; i < code.length; i++) {
+        for (const ch of letters) {
+          const candidate = code.slice(0, i) + ch + code.slice(i + 1);
+          if (unvisited.has(candidate)) {
+            unvisited.delete(candidate);
+            next.push(candidate);
+          }
+        }
+      }
+    }
+    level = next;
+    length++;
+  }
+  return 0;
+}
+`,
+      approach:
+        'Breadth-first search from the start code. For each code, try every one-letter change and keep the ones that are approved and unvisited. The level at which the end code appears is the chain length.',
+      explanation:
+        'BFS explores chains in order of length, so the first time it reaches the end code is via a shortest chain. Each of the n codes is expanded once, trying 26 · L candidates that each cost O(L) to build and hash. Comparing every pair of codes would be O(n² · L).',
+      time: 'O(n · L²)',
+      space: 'O(n · L)',
+    },
+  },
 ]);

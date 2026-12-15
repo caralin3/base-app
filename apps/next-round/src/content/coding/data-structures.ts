@@ -1116,4 +1116,882 @@ function canFinishAll(n, deps) {
       space: 'O(n + e)',
     },
   },
+  {
+    id: 'ds-code-same-letters',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['hash-tables', 'arrays-strings'],
+    title: 'Same letters, new order',
+    description: [
+      {
+        type: 'p',
+        text: 'A word game accepts a guess when it uses exactly the same letters as the target word, each as many times, in any order.',
+      },
+      {
+        type: 'p',
+        text: 'Write `sameLetters(a, b)` that returns `true` if `b` is a rearrangement of `a`, and `false` otherwise. Letters are case-sensitive.',
+      },
+    ],
+    examples: [
+      { input: 'a = "listen", b = "silent"', output: 'true' },
+      {
+        input: 'a = "rat", b = "car"',
+        output: 'false',
+        explanation: '"rat" has a t and "car" has a c.',
+      },
+    ],
+    constraints: ['0 ≤ a.length, b.length ≤ 10⁵'],
+    functionName: 'sameLetters',
+    starter: {
+      javascript: `/**
+ * @param {string} a
+ * @param {string} b
+ * @return {boolean}
+ */
+function sameLetters(a, b) {
+  // Your code here
+  return false;
+}
+`,
+      typescript: `function sameLetters(a: string, b: string): boolean {
+  // Your code here
+  return false;
+}
+`,
+    },
+    tests: [
+      { args: ['listen', 'silent'], expected: true },
+      { args: ['rat', 'car'], expected: false },
+      { args: ['', ''], expected: true, hidden: true },
+      { args: ['aab', 'abb'], expected: false, hidden: true },
+      { args: ['abc', 'abcd'], expected: false, hidden: true },
+      { args: ['dusty', 'study'], expected: true, hidden: true },
+      { args: ['Ab', 'ab'], expected: false, hidden: true },
+    ],
+    hints: [
+      'If the lengths differ, the answer is already known.',
+      'Sorting both strings works, but you can do better than O(n log n).',
+      'Count each letter of `a` in a map, then count down with the letters of `b`.',
+    ],
+    pattern: 'hash-map',
+    patternDistractors: ['two-pointers', 'binary-search', 'stack'],
+    complexityOptions: {
+      time: ['O(1)', 'O(n)', 'O(n log n)', 'O(n²)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function sameLetters(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  const counts = new Map<string, number>();
+  for (const ch of a) counts.set(ch, (counts.get(ch) ?? 0) + 1);
+  for (const ch of b) {
+    const left = counts.get(ch) ?? 0;
+    if (left === 0) return false;
+    counts.set(ch, left - 1);
+  }
+  return true;
+}
+`,
+      approach:
+        'Count the letters of `a`, then use up those counts with the letters of `b`. Any letter that runs out means the words differ.',
+      explanation:
+        'With equal lengths, if no count ever goes below zero then every count ends at exactly zero, so the letters match. Each string is read once, and the map holds at most one entry per distinct letter.',
+      time: 'O(n)',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'ds-code-most-common-word',
+    topic: 'data-structures',
+    level: 'beginner',
+    tags: ['hash-tables'],
+    title: 'Most common search term',
+    description: [
+      {
+        type: 'p',
+        text: 'A search box logs every term users type. The team wants the term searched most often.',
+      },
+      {
+        type: 'p',
+        text: 'Write `mostCommon(terms)` that returns the most frequent term. If several terms tie, return the one that appears first in the list. Return an empty string for an empty list.',
+      },
+    ],
+    examples: [
+      { input: 'terms = ["red", "blue", "red"]', output: '"red"' },
+      {
+        input: 'terms = ["a", "b", "b", "a"]',
+        output: '"a"',
+        explanation: 'Both appear twice, and "a" appears first.',
+      },
+    ],
+    constraints: ['0 ≤ terms.length ≤ 10⁵'],
+    functionName: 'mostCommon',
+    starter: {
+      javascript: `/**
+ * @param {string[]} terms
+ * @return {string}
+ */
+function mostCommon(terms) {
+  // Your code here
+  return '';
+}
+`,
+      typescript: `function mostCommon(terms: string[]): string {
+  // Your code here
+  return '';
+}
+`,
+    },
+    tests: [
+      { args: [['red', 'blue', 'red']], expected: 'red' },
+      { args: [['a', 'b', 'b', 'a']], expected: 'a' },
+      { args: [[]], expected: '', hidden: true },
+      { args: [['x']], expected: 'x', hidden: true },
+      { args: [['c', 'b', 'b', 'c', 'c']], expected: 'c', hidden: true },
+      {
+        args: [['dog', 'cat', 'cat', 'dog', 'bird']],
+        expected: 'dog',
+        hidden: true,
+      },
+    ],
+    hints: [
+      'Count how many times each term appears.',
+      'A JavaScript `Map` remembers the order in which keys were first added.',
+      'Walk the counts in that order and only replace the best term when a count is strictly larger.',
+    ],
+    pattern: 'hash-map',
+    patternDistractors: ['sliding-window', 'stack', 'binary-search'],
+    complexityOptions: {
+      time: ['O(1)', 'O(n)', 'O(n log n)', 'O(n²)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function mostCommon(terms: string[]): string {
+  const counts = new Map<string, number>();
+  for (const t of terms) counts.set(t, (counts.get(t) ?? 0) + 1);
+  let best = '';
+  let bestCount = 0;
+  for (const [term, count] of counts) {
+    if (count > bestCount) {
+      best = term;
+      bestCount = count;
+    }
+  }
+  return best;
+}
+`,
+      approach:
+        'Count every term in a map, then pick the term with the highest count, walking the map in first-appearance order.',
+      explanation:
+        'A `Map` iterates keys in insertion order, which is the order of first appearance. Replacing the best only on a strictly larger count keeps the earliest term on ties. Counting is one pass, and the second pass is over distinct terms only.',
+      time: 'O(n)',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'ds-code-group-same-letters',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['hash-tables', 'arrays-strings'],
+    title: 'Group words with the same letters',
+    description: [
+      {
+        type: 'p',
+        text: 'A puzzle editor wants to see which words in a list are rearrangements of each other.',
+      },
+      {
+        type: 'p',
+        text: 'Write `groupSameLetters(words)` that groups the words so that each group holds words made of exactly the same letters. Return the groups in any order, with the words in each group in any order.',
+      },
+    ],
+    examples: [
+      {
+        input: 'words = ["eat", "tea", "tan", "ate", "nat", "bat"]',
+        output: '[["eat", "tea", "ate"], ["tan", "nat"], ["bat"]]',
+      },
+      { input: 'words = ["a"]', output: '[["a"]]' },
+    ],
+    constraints: [
+      '0 ≤ words.length ≤ 10⁴',
+      '0 ≤ words[i].length ≤ 100',
+      'Words use lowercase letters',
+    ],
+    functionName: 'groupSameLetters',
+    starter: {
+      javascript: `/**
+ * @param {string[]} words
+ * @return {string[][]}
+ */
+function groupSameLetters(words) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function groupSameLetters(words: string[]): string[][] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      {
+        args: [['eat', 'tea', 'tan', 'ate', 'nat', 'bat']],
+        expected: [['eat', 'tea', 'ate'], ['tan', 'nat'], ['bat']],
+      },
+      { args: [['a']], expected: [['a']] },
+      { args: [[]], expected: [], hidden: true },
+      {
+        args: [['ab', 'ba', 'abc', 'cab', 'bca', 'xyz']],
+        expected: [['ab', 'ba'], ['abc', 'cab', 'bca'], ['xyz']],
+        hidden: true,
+      },
+      { args: [['', '']], expected: [['', '']], hidden: true },
+      { args: [['abc', 'def']], expected: [['abc'], ['def']], hidden: true },
+    ],
+    compare: 'unordered',
+    hints: [
+      'Two words belong together when they have the same letters. What single value could stand for “these letters”?',
+      'Sorting a word’s letters gives the same key for every rearrangement.',
+      'Use that key in a map from key to the list of words.',
+    ],
+    pattern: 'hash-map',
+    patternDistractors: ['two-pointers', 'sliding-window', 'union-find'],
+    complexityOptions: {
+      time: ['O(n log n)', 'O(n · k log k)', 'O(n² · k)', 'O(2ⁿ)'],
+      space: ['O(1)', 'O(k)', 'O(n · k)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function groupSameLetters(words: string[]): string[][] {
+  const groups = new Map<string, string[]>();
+  for (const word of words) {
+    const key = [...word].sort().join('');
+    const group = groups.get(key);
+    if (group) group.push(word);
+    else groups.set(key, [word]);
+  }
+  return [...groups.values()];
+}
+`,
+      approach:
+        'Give each word a key made of its letters in sorted order. Words with the same key are rearrangements of each other, so collect them in a map by key.',
+      explanation:
+        'Sorting each word of length k costs O(k log k), for n words. The map holds every word once. For long words over a small alphabet, a key made of 26 letter counts avoids the sort and makes each key O(k).',
+      time: 'O(n · k log k)',
+      space: 'O(n · k)',
+    },
+  },
+  {
+    id: 'ds-code-kth-highest',
+    topic: 'data-structures',
+    level: 'mid',
+    tags: ['heaps'],
+    title: 'K-th highest score',
+    description: [
+      {
+        type: 'p',
+        text: 'A leaderboard needs the score of the player in k-th place. Duplicate scores each take a place.',
+      },
+      {
+        type: 'p',
+        text: 'Write `kthHighest(scores, k)` that returns the k-th largest value in `scores`. Try to do better than sorting everything when k is small.',
+      },
+    ],
+    examples: [
+      { input: 'scores = [3, 2, 1, 5, 6, 4], k = 2', output: '5' },
+      {
+        input: 'scores = [3, 2, 3, 1, 2, 4, 5, 5, 6], k = 4',
+        output: '4',
+        explanation: 'From the top: 6, 5, 5, 4.',
+      },
+    ],
+    constraints: ['1 ≤ k ≤ scores.length ≤ 10⁵'],
+    functionName: 'kthHighest',
+    starter: {
+      javascript: `/**
+ * @param {number[]} scores
+ * @param {number} k
+ * @return {number}
+ */
+function kthHighest(scores, k) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function kthHighest(scores: number[], k: number): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [[3, 2, 1, 5, 6, 4], 2], expected: 5 },
+      { args: [[3, 2, 3, 1, 2, 4, 5, 5, 6], 4], expected: 4 },
+      { args: [[7], 1], expected: 7, hidden: true },
+      { args: [[1, 2, 3, 4, 5], 5], expected: 1, hidden: true },
+      { args: [[-1, -1, -2], 2], expected: -1, hidden: true },
+      { args: [[9, 8, 7, 6], 1], expected: 9, hidden: true },
+    ],
+    hints: [
+      'You only ever need to remember the k largest values seen so far.',
+      'Keep them in a min-heap of size k, so the smallest of them is on top.',
+      'When the heap grows past k, pop its top. At the end the top is the answer.',
+    ],
+    pattern: 'top-k',
+    patternDistractors: ['binary-search', 'sliding-window', 'union-find'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log k)', 'O(n · k)', 'O(n²)'],
+      space: ['O(1)', 'O(k)', 'O(n)', 'O(n log n)'],
+    },
+    solution: {
+      typescript: `function kthHighest(scores: number[], k: number): number {
+  const heap: number[] = [];
+  const swap = (i: number, j: number) => {
+    [heap[i], heap[j]] = [heap[j], heap[i]];
+  };
+  const push = (v: number) => {
+    heap.push(v);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (heap[p] <= heap[i]) break;
+      swap(i, p);
+      i = p;
+    }
+  };
+  const pop = () => {
+    const last = heap.pop()!;
+    if (heap.length === 0) return;
+    heap[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1;
+      const r = l + 1;
+      let m = i;
+      if (l < heap.length && heap[l] < heap[m]) m = l;
+      if (r < heap.length && heap[r] < heap[m]) m = r;
+      if (m === i) break;
+      swap(i, m);
+      i = m;
+    }
+  };
+  for (const s of scores) {
+    push(s);
+    if (heap.length > k) pop();
+  }
+  return heap[0];
+}
+`,
+      approach:
+        'Keep a min-heap holding the k largest scores seen so far. Push each score, and pop the smallest whenever the heap holds more than k. The top is then the k-th largest.',
+      explanation:
+        'Each push or pop on a heap of size k costs O(log k), and there are n of each at most. That beats sorting when k is much smaller than n. Quickselect is another option, O(n) on average.',
+      time: 'O(n log k)',
+      space: 'O(k)',
+    },
+  },
+  {
+    id: 'ds-code-extra-cable',
+    topic: 'data-structures',
+    level: 'senior',
+    tags: ['graphs'],
+    title: 'Find the extra cable',
+    description: [
+      {
+        type: 'p',
+        text: 'An office network of `n` computers, labeled 1 to `n`, was wired as a tree: every computer connected, with no loops. Then one extra cable was added, which created exactly one loop.',
+      },
+      {
+        type: 'p',
+        text: 'Write `extraCable(n, cables)` that returns a cable that can be removed to leave a tree again. Each cable is `[a, b]`. If several cables would work, return the one that appears last in the list.',
+      },
+    ],
+    examples: [
+      { input: 'n = 3, cables = [[1, 2], [1, 3], [2, 3]]', output: '[2, 3]' },
+      {
+        input: 'n = 5, cables = [[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]]',
+        output: '[1, 4]',
+        explanation:
+          'The loop is 1–2–3–4–1, and [1, 4] is its last cable in the list.',
+      },
+    ],
+    constraints: [
+      '3 ≤ n ≤ 1000',
+      'cables.length = n',
+      'No cable is listed twice',
+    ],
+    functionName: 'extraCable',
+    starter: {
+      javascript: `/**
+ * @param {number} n
+ * @param {number[][]} cables
+ * @return {number[]}
+ */
+function extraCable(n, cables) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function extraCable(n: number, cables: number[][]): number[] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      {
+        args: [
+          3,
+          [
+            [1, 2],
+            [1, 3],
+            [2, 3],
+          ],
+        ],
+        expected: [2, 3],
+      },
+      {
+        args: [
+          5,
+          [
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [1, 4],
+            [1, 5],
+          ],
+        ],
+        expected: [1, 4],
+      },
+      {
+        args: [
+          4,
+          [
+            [1, 2],
+            [2, 3],
+            [3, 4],
+            [4, 1],
+          ],
+        ],
+        expected: [4, 1],
+        hidden: true,
+      },
+      {
+        args: [
+          4,
+          [
+            [1, 2],
+            [1, 3],
+            [1, 4],
+            [3, 4],
+          ],
+        ],
+        expected: [3, 4],
+        hidden: true,
+      },
+      {
+        args: [
+          5,
+          [
+            [2, 3],
+            [5, 2],
+            [1, 5],
+            [4, 2],
+            [4, 1],
+          ],
+        ],
+        expected: [4, 1],
+        hidden: true,
+      },
+      {
+        args: [
+          3,
+          [
+            [2, 3],
+            [1, 2],
+            [1, 3],
+          ],
+        ],
+        expected: [1, 3],
+        hidden: true,
+      },
+    ],
+    hints: [
+      'Add the cables one by one. Which cable is the first one that connects two computers that were already connected?',
+      'You need a fast way to ask “are a and b already in the same group?” and to merge groups.',
+      'Union-find does both in nearly O(1). The first cable whose ends share a root is the answer.',
+    ],
+    pattern: 'union-find',
+    patternDistractors: ['top-k', 'sliding-window', 'binary-search'],
+    complexityOptions: {
+      time: ['O(n · α(n))', 'O(n log n)', 'O(n²)', 'O(2ⁿ)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function extraCable(n: number, cables: number[][]): number[] {
+  const parent = Array.from({ length: n + 1 }, (_, i) => i);
+  const find = (x: number): number => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]];
+      x = parent[x];
+    }
+    return x;
+  };
+  for (const [a, b] of cables) {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra === rb) return [a, b];
+    parent[ra] = rb;
+  }
+  return [];
+}
+`,
+      approach:
+        'Add cables in order with union-find. The first cable whose two ends already share a root closes the loop, so it is the one to remove.',
+      explanation:
+        'Only one loop exists, and the cable that closes it while adding in order is the loop’s last cable in the list, which is exactly what the rule asks for. Path compression keeps `find` nearly constant, written α(n).',
+      time: 'O(n · α(n))',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'ds-code-merge-server-logs',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['heaps', 'sorting-searching'],
+    title: 'Merge sorted logs from many servers',
+    description: [
+      {
+        type: 'p',
+        text: 'Each server writes log timestamps in sorted order. To build one timeline, the logs of all k servers must be merged.',
+      },
+      {
+        type: 'p',
+        text: 'Write `mergeLogs(logs)` that takes an array of sorted arrays and returns one sorted array with every timestamp. Aim for O(N log k), where N is the total number of timestamps.',
+      },
+    ],
+    examples: [
+      {
+        input: 'logs = [[1, 4, 5], [1, 3, 4], [2, 6]]',
+        output: '[1, 1, 2, 3, 4, 4, 5, 6]',
+      },
+      { input: 'logs = []', output: '[]' },
+    ],
+    constraints: [
+      '0 ≤ k ≤ 10⁴',
+      '0 ≤ N ≤ 10⁵',
+      'Each inner array is sorted ascending',
+    ],
+    functionName: 'mergeLogs',
+    starter: {
+      javascript: `/**
+ * @param {number[][]} logs
+ * @return {number[]}
+ */
+function mergeLogs(logs) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function mergeLogs(logs: number[][]): number[] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      {
+        args: [
+          [
+            [1, 4, 5],
+            [1, 3, 4],
+            [2, 6],
+          ],
+        ],
+        expected: [1, 1, 2, 3, 4, 4, 5, 6],
+      },
+      { args: [[]], expected: [] },
+      { args: [[[], []]], expected: [], hidden: true },
+      { args: [[[5], [1], [3]]], expected: [1, 3, 5], hidden: true },
+      { args: [[[1, 2, 3]]], expected: [1, 2, 3], hidden: true },
+      { args: [[[2, 2], [1, 2], []]], expected: [1, 2, 2, 2], hidden: true },
+    ],
+    hints: [
+      'The next timestamp in the output is always the smallest of the k current fronts.',
+      'Finding the smallest of k values every step is O(k). A structure can do it in O(log k).',
+      'Keep a min-heap of [value, server, position]. Pop the smallest, output it, and push that server’s next value.',
+    ],
+    pattern: 'top-k',
+    patternDistractors: ['binary-search', 'union-find', 'sliding-window'],
+    complexityOptions: {
+      time: ['O(N log k)', 'O(N · k)', 'O(N log N)', 'O(k²)'],
+      space: ['O(1)', 'O(k)', 'O(N · k)', 'O(k²)'],
+    },
+    solution: {
+      typescript: `function mergeLogs(logs: number[][]): number[] {
+  type Entry = [number, number, number];
+  const heap: Entry[] = [];
+  const less = (a: Entry, b: Entry) => a[0] < b[0];
+  const push = (e: Entry) => {
+    heap.push(e);
+    let i = heap.length - 1;
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (!less(heap[i], heap[p])) break;
+      [heap[i], heap[p]] = [heap[p], heap[i]];
+      i = p;
+    }
+  };
+  const pop = (): Entry => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length > 0) {
+      heap[0] = last;
+      let i = 0;
+      for (;;) {
+        const l = 2 * i + 1;
+        const r = l + 1;
+        let m = i;
+        if (l < heap.length && less(heap[l], heap[m])) m = l;
+        if (r < heap.length && less(heap[r], heap[m])) m = r;
+        if (m === i) break;
+        [heap[i], heap[m]] = [heap[m], heap[i]];
+        i = m;
+      }
+    }
+    return top;
+  };
+  logs.forEach((log, i) => {
+    if (log.length > 0) push([log[0], i, 0]);
+  });
+  const out: number[] = [];
+  while (heap.length > 0) {
+    const [value, list, index] = pop();
+    out.push(value);
+    if (index + 1 < logs[list].length) push([logs[list][index + 1], list, index + 1]);
+  }
+  return out;
+}
+`,
+      approach:
+        'Put the first timestamp of each server in a min-heap. Repeatedly pop the smallest, add it to the output, and push the next timestamp from the same server.',
+      explanation:
+        'The heap never holds more than k entries, so each of the N pops and pushes costs O(log k). Space is O(k) for the heap, not counting the output. Concatenating and sorting is O(N log N), which is worse when k is much smaller than N.',
+      time: 'O(N log k)',
+      space: 'O(k)',
+    },
+  },
+  {
+    id: 'ds-code-running-median',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['heaps'],
+    title: 'Running median latency',
+    description: [
+      {
+        type: 'p',
+        text: 'A monitoring tool shows the median request latency so far, updated after every request.',
+      },
+      {
+        type: 'p',
+        text: 'Write `runningMedians(latencies)` that returns an array where item i is the median of the first i + 1 latencies. For an even count, the median is the average of the two middle values. Each update should cost O(log n).',
+      },
+    ],
+    examples: [
+      {
+        input: 'latencies = [5, 15, 1, 3]',
+        output: '[5, 10, 5, 4]',
+        explanation:
+          'Sorted prefixes: [5], [5, 15], [1, 5, 15], [1, 3, 5, 15].',
+      },
+      { input: 'latencies = [2]', output: '[2]' },
+    ],
+    constraints: ['0 ≤ latencies.length ≤ 10⁵'],
+    functionName: 'runningMedians',
+    starter: {
+      javascript: `/**
+ * @param {number[]} latencies
+ * @return {number[]}
+ */
+function runningMedians(latencies) {
+  // Your code here
+  return [];
+}
+`,
+      typescript: `function runningMedians(latencies: number[]): number[] {
+  // Your code here
+  return [];
+}
+`,
+    },
+    tests: [
+      { args: [[5, 15, 1, 3]], expected: [5, 10, 5, 4] },
+      { args: [[2]], expected: [2] },
+      { args: [[]], expected: [], hidden: true },
+      { args: [[1, 2, 3, 4, 5]], expected: [1, 1.5, 2, 2.5, 3], hidden: true },
+      { args: [[-1, -2, -3]], expected: [-1, -1.5, -2], hidden: true },
+      { args: [[4, 4, 4, 1]], expected: [4, 4, 4, 4], hidden: true },
+      {
+        args: [[10, 1, 9, 2, 8]],
+        expected: [10, 5.5, 9, 5.5, 8],
+        hidden: true,
+      },
+    ],
+    compare: 'float',
+    hints: [
+      'Re-sorting after every value is O(n log n) per update. You only need the middle.',
+      'Split the values into a lower half and an upper half. The median sits at the edge between them.',
+      'Keep the lower half in a max-heap and the upper half in a min-heap, with sizes that differ by at most one.',
+    ],
+    pattern: 'top-k',
+    patternDistractors: ['binary-search', 'two-pointers', 'sliding-window'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n²)', 'O(n² log n)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function runningMedians(latencies: number[]): number[] {
+  const makeHeap = (before: (a: number, b: number) => boolean) => {
+    const h: number[] = [];
+    return {
+      size: () => h.length,
+      top: () => h[0],
+      push(v: number) {
+        h.push(v);
+        let i = h.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (!before(h[i], h[p])) break;
+          [h[i], h[p]] = [h[p], h[i]];
+          i = p;
+        }
+      },
+      pop(): number {
+        const top = h[0];
+        const last = h.pop()!;
+        if (h.length > 0) {
+          h[0] = last;
+          let i = 0;
+          for (;;) {
+            const l = 2 * i + 1;
+            const r = l + 1;
+            let m = i;
+            if (l < h.length && before(h[l], h[m])) m = l;
+            if (r < h.length && before(h[r], h[m])) m = r;
+            if (m === i) break;
+            [h[i], h[m]] = [h[m], h[i]];
+            i = m;
+          }
+        }
+        return top;
+      },
+    };
+  };
+  const lower = makeHeap((a, b) => a > b);
+  const upper = makeHeap((a, b) => a < b);
+  const out: number[] = [];
+  for (const v of latencies) {
+    if (lower.size() === 0 || v <= lower.top()) lower.push(v);
+    else upper.push(v);
+    if (lower.size() > upper.size() + 1) upper.push(lower.pop());
+    else if (upper.size() > lower.size()) lower.push(upper.pop());
+    out.push(lower.size() > upper.size() ? lower.top() : (lower.top() + upper.top()) / 2);
+  }
+  return out;
+}
+`,
+      approach:
+        'Keep the smaller half in a max-heap and the larger half in a min-heap. Add each value to the right half, then rebalance so the lower half has the same size or one more. The median is read from the tops.',
+      explanation:
+        'Every value in the lower heap is at most every value in the upper heap, so the two tops are the middle values. Each insert does a constant number of heap operations, O(log n) each, giving O(n log n) for the whole stream.',
+      time: 'O(n log n)',
+      space: 'O(n)',
+    },
+  },
+  {
+    id: 'ds-code-largest-billboard',
+    topic: 'data-structures',
+    level: 'staff',
+    tags: ['stacks-queues', 'arrays-strings'],
+    title: 'Largest billboard on a skyline',
+    description: [
+      {
+        type: 'p',
+        text: 'A row of buildings, each 1 unit wide, has the given heights. A rectangular billboard must be painted flat across the faces of neighboring buildings, so it can be no taller than the shortest building it covers.',
+      },
+      {
+        type: 'p',
+        text: 'Write `largestBillboard(heights)` that returns the largest billboard area possible.',
+      },
+    ],
+    examples: [
+      {
+        input: 'heights = [2, 1, 5, 6, 2, 3]',
+        output: '10',
+        explanation: 'Height 5 across the buildings of height 5 and 6.',
+      },
+      { input: 'heights = [2, 4]', output: '4' },
+    ],
+    constraints: ['0 ≤ heights.length ≤ 10⁵', '0 ≤ heights[i] ≤ 10⁴'],
+    functionName: 'largestBillboard',
+    starter: {
+      javascript: `/**
+ * @param {number[]} heights
+ * @return {number}
+ */
+function largestBillboard(heights) {
+  // Your code here
+  return 0;
+}
+`,
+      typescript: `function largestBillboard(heights: number[]): number {
+  // Your code here
+  return 0;
+}
+`,
+    },
+    tests: [
+      { args: [[2, 1, 5, 6, 2, 3]], expected: 10 },
+      { args: [[2, 4]], expected: 4 },
+      { args: [[]], expected: 0, hidden: true },
+      { args: [[6]], expected: 6, hidden: true },
+      { args: [[1, 1, 1, 1]], expected: 4, hidden: true },
+      { args: [[4, 2, 0, 3, 2, 5]], expected: 6, hidden: true },
+      { args: [[2, 1, 2]], expected: 3, hidden: true },
+      { args: [[1, 2, 3, 4, 5]], expected: 9, hidden: true },
+    ],
+    hints: [
+      'For each building, the widest billboard at exactly its height stretches until a shorter building on each side.',
+      'Finding those shorter neighbors one by one is O(n²). Can you find them all in one pass?',
+      'Keep a stack of indexes with rising heights. When a shorter building arrives, pop: the popped building’s billboard ends here, and starts just after the new stack top.',
+    ],
+    pattern: 'stack',
+    patternDistractors: ['two-pointers', 'binary-search', 'sliding-window'],
+    complexityOptions: {
+      time: ['O(n)', 'O(n log n)', 'O(n²)', 'O(n³)'],
+      space: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+    },
+    solution: {
+      typescript: `function largestBillboard(heights: number[]): number {
+  const stack: number[] = [];
+  let best = 0;
+  for (let i = 0; i <= heights.length; i++) {
+    const h = i === heights.length ? 0 : heights[i];
+    while (stack.length > 0 && heights[stack[stack.length - 1]] >= h) {
+      const height = heights[stack.pop()!];
+      const left = stack.length > 0 ? stack[stack.length - 1] + 1 : 0;
+      best = Math.max(best, height * (i - left));
+    }
+    stack.push(i);
+  }
+  return best;
+}
+`,
+      approach:
+        'Scan left to right with a stack of indexes whose heights rise. When a building is not taller than the top, pop it: its billboard spans from just after the new top to just before the current index. A height-0 sentinel at the end flushes the stack.',
+      explanation:
+        'Each index is pushed and popped once, so the scan is linear. When a bar is popped, the current index is the first shorter bar to its right, and the bar below it on the stack is the nearest shorter bar to its left, which fixes the widest billboard at that height.',
+      time: 'O(n)',
+      space: 'O(n)',
+    },
+  },
 ]);

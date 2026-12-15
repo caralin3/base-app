@@ -162,25 +162,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The browser, because the API’s response did not allow that origin',
+        text: 'The browser, since the response did not allow that origin',
         explanation:
           'The server answered; the browser refused to hand the response to your script.',
       },
       {
         id: 'b',
-        text: 'The API server’s firewall',
+        text: 'The API server’s firewall, which rejected the foreign origin',
         explanation:
           'A firewall would block the request, not cause a CORS error.',
       },
       {
         id: 'c',
-        text: 'Your own web server',
+        text: 'Your own web server, which refused the outgoing cross-origin call',
         explanation:
           'Your server is not involved in a request the browser sends elsewhere.',
       },
       {
         id: 'd',
-        text: 'The DNS resolver',
+        text: 'The DNS resolver, which would not resolve the other domain',
         explanation: 'DNS only turns the name into an address.',
       },
     ],
@@ -199,25 +199,26 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The server cannot easily revoke a token it does not store, so it stays valid until it expires',
+        text: 'The server cannot revoke a token it does not store until it expires',
         explanation:
           'Use short-lived access tokens with refresh tokens that can be revoked, or a denylist.',
       },
       {
         id: 'b',
-        text: 'JWTs can be decrypted by anyone',
+        text: 'JWTs can be decoded by anyone, exposing the user’s password',
         explanation:
-          'They are usually signed, not encrypted; reading them is not the issue here.',
+          'They are usually signed, not encrypted, but they never hold the password; reading them is not the issue here.',
       },
       {
         id: 'c',
-        text: 'The signature can be forged',
+        text: 'The thief can forge a new signature for any user they choose',
         explanation: 'Not without the signing key.',
       },
       {
         id: 'd',
-        text: 'JWTs only work over HTTP/2',
-        explanation: 'They work over any transport.',
+        text: 'JWTs are tied to the laptop’s IP, so they stop working anyway',
+        explanation:
+          'Plain JWTs are not tied to a device or address; they work from anywhere.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -235,24 +236,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Wait until “Saved” appears, with a timeout, instead of sleeping a fixed time',
+        text: 'Wait until “Saved” appears, with a timeout, instead of sleeping',
         explanation:
           'The test then waits exactly as long as needed and fails only if it never appears.',
       },
       {
         id: 'b',
-        text: 'Increase the sleep to 5 seconds',
+        text: 'Increase the sleep to 5 seconds to cover slow CI runners',
         explanation: 'Slower and still flaky on a bad day.',
       },
       {
         id: 'c',
-        text: 'Retry the test 3 times in CI',
+        text: 'Retry the test up to 3 times in CI before reporting a failure',
         explanation: 'Hides the flakiness instead of fixing it.',
       },
       {
         id: 'd',
-        text: 'Delete the test',
-        explanation: 'You lose coverage of a real user flow.',
+        text: 'Delete the test, since the save is covered by unit tests',
+        explanation:
+          'Unit tests do not cover the real user flow end to end, so you lose that coverage.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -313,18 +315,18 @@ export const fullstackMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'Items shift between pages as new ones arrive, causing duplicates or gaps',
+        text: 'New items shift later pages, causing duplicates or gaps',
         explanation:
           'Page 2 is computed after inserts, so its window has moved.',
       },
       {
         id: 'c',
-        text: 'OFFSET is not supported in SQL',
+        text: 'OFFSET is non-standard SQL, so it breaks on other databases',
         explanation: 'It is widely supported.',
       },
       {
         id: 'd',
-        text: 'Page sizes cannot be changed',
+        text: 'Clients cannot change the page size once they start paging',
         explanation: 'They can; that is not the problem.',
       },
     ],
@@ -343,25 +345,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Ship it behind a feature flag, roll out to a small percentage, watch error and conversion metrics, then widen',
+        text: 'Behind a feature flag, rolled out gradually while watching metrics',
         explanation:
-          'Problems hit few users and the flag turns the change off without a deploy.',
+          'Problems hit few users, error and conversion metrics show them early, and the flag turns the change off without a deploy.',
       },
       {
         id: 'b',
-        text: 'Release it to everyone on Friday evening',
+        text: 'Release it to everyone on Friday evening, when traffic is lowest',
         explanation:
           'Low traffic hides problems, and fewer people are around to respond.',
       },
       {
         id: 'c',
-        text: 'Keep it on a long-lived branch until it is perfect',
+        text: 'Keep it on a long-lived branch until it is perfect, then merge',
         explanation:
           'Merge conflicts grow and nothing is learned from real traffic.',
       },
       {
         id: 'd',
-        text: 'Rely on the QA environment alone',
+        text: 'Test it fully in the QA environment, then release it to everyone',
         explanation: 'Production data and traffic always find new cases.',
       },
     ],
@@ -380,23 +382,23 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Read from the primary for that user for a short time after they write, or until the replica catches up',
+        text: 'Read from the primary for a user briefly after they write',
         explanation:
-          'Only recent writers pay the primary cost, and they always see their own changes.',
+          'Only recent writers pay the primary cost, until the replica catches up, and they always see their own changes.',
       },
       {
         id: 'b',
-        text: 'Send all reads to the primary',
+        text: 'Send all reads to the primary until replication lag is fixed',
         explanation: 'Correct, but gives up the scaling replicas provide.',
       },
       {
         id: 'c',
-        text: 'Add more replicas',
+        text: 'Add more replicas so each one stays closer to the primary',
         explanation: 'More replicas do not make replication instant.',
       },
       {
         id: 'd',
-        text: 'Tell users to refresh',
+        text: 'Show a banner telling users to refresh after they save',
         explanation: 'That pushes the bug onto users.',
       },
     ],
@@ -415,25 +417,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Draw clear module boundaries inside the monolith, and extract a service only when one has a concrete need',
+        text: 'Draw module boundaries in the monolith; extract services only when needed',
         explanation:
           'A modular monolith gets most of the structure without network and deployment overhead.',
       },
       {
         id: 'b',
-        text: 'Split everything now before it gets harder',
+        text: 'Split everything now, before the codebase grows and it gets harder',
         explanation:
           'Boundaries guessed too early are expensive to move once they are network calls.',
       },
       {
         id: 'c',
-        text: 'Rewrite the monolith from scratch',
+        text: 'Rewrite the monolith from scratch as services, feature by feature',
         explanation:
           'Rewrites stall feature work and rarely fix the real problem.',
       },
       {
         id: 'd',
-        text: 'Give every developer their own service',
+        text: 'Give every developer ownership of their own service or two',
         explanation:
           'Services should follow business capabilities, not headcount.',
       },
@@ -452,7 +454,7 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Encryption, so others on the network cannot read the traffic',
+        text: 'Encryption, so others on the network cannot read it',
         explanation: 'TLS encrypts the request and the response.',
       },
       {
@@ -521,7 +523,7 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'In a config file committed to the repository',
+        text: 'In a config file committed to the repository, next to the code',
         explanation:
           'Everyone with repo access, and its history, gets the password.',
       },
@@ -532,14 +534,15 @@ export const fullstackMcqs = defineMcqs([
       },
       {
         id: 'c',
-        text: 'Hard-coded, but in a private repository',
+        text: 'Hard-coded in the source, but in a private repository',
         explanation:
           'Private repos get cloned, forked and leaked. The secret lives in history forever.',
       },
       {
         id: 'd',
-        text: 'In a code comment so the team can find it',
-        explanation: 'That is the same as committing it.',
+        text: 'In a team wiki page so on-call engineers can find it',
+        explanation:
+          'Wikis are widely readable, and not built for rotation or auditing.',
       },
     ],
     correctChoiceIds: ['b'],
@@ -557,22 +560,24 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Call the real API with a real card',
-        explanation: 'Slow, costs money, and fails whenever the network does.',
+        text: 'Call the real API in a sandbox with a test card',
+        explanation:
+          'Fine for an integration test, but slow and network-dependent for a unit test.',
       },
       {
         id: 'b',
-        text: 'Replace the API client with a fake or mock that returns set responses',
+        text: 'Replace the API client with a fake that returns set responses',
         explanation: 'The test checks your logic, quickly and repeatably.',
       },
       {
         id: 'c',
-        text: 'Skip testing `chargeOrder`',
-        explanation: 'Payment logic is exactly what needs tests.',
+        text: 'Skip it; payment code is tested by the provider',
+        explanation:
+          'The provider tests its API, not your logic around it. Payment logic is exactly what needs tests.',
       },
       {
         id: 'd',
-        text: 'Test it only by hand before releases',
+        text: 'Test it only by hand against staging before releases',
         explanation:
           'Manual checks are slow and miss regressions between releases.',
       },
@@ -607,7 +612,7 @@ export const fullstackMcqs = defineMcqs([
       },
       {
         id: 'd',
-        text: 'The user’s id, base64-encoded',
+        text: 'The user’s id and an expiry time, base64-encoded',
         explanation: 'Anyone can encode an id, so that is not a secret.',
       },
     ],
@@ -661,23 +666,24 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Inject a clock, or use fake timers, so the test sets the date',
+        text: 'Inject a clock or use fake timers so the test sets the date',
         explanation: 'The test controls time and becomes deterministic.',
       },
       {
         id: 'b',
-        text: 'Skip the test on Mondays',
+        text: 'Skip the test on Mondays with a date check in the setup',
         explanation: 'That hides the bug, which may be real date logic.',
       },
       {
         id: 'c',
-        text: 'Retry the test 3 times',
+        text: 'Retry the test 3 times when it fails on Mondays',
         explanation: 'It fails every time on Mondays, so retrying cannot help.',
       },
       {
         id: 'd',
-        text: 'Run CI in a different time zone',
-        explanation: 'It just moves the failure to another day.',
+        text: 'Run CI in UTC so dates do not depend on the runner',
+        explanation:
+          'The time zone is not the cause; it fails because the real date changes.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -695,25 +701,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'A leaked access token is useful only briefly, and the server can refuse to refresh revoked sessions',
+        text: 'Leaked access tokens expire fast, and revoked sessions cannot refresh',
         explanation:
           'Short expiry plus a revocable refresh gives control without frequent logins.',
       },
       {
         id: 'b',
-        text: 'Refresh tokens make requests faster',
+        text: 'Refresh tokens let each API request skip the signature check',
         explanation:
-          'They are only used to get new access tokens, not on each request.',
+          'Refresh tokens are only used to get new access tokens, not sent on each request.',
       },
       {
         id: 'c',
-        text: 'Access tokens cannot hold user data',
+        text: 'Access tokens are too small to hold user claims for long',
         explanation:
-          'They often carry claims. That is not the reason for the split.',
+          'They often carry claims. Size is not the reason for the split.',
       },
       {
         id: 'd',
-        text: 'It removes the need for HTTPS',
+        text: 'Short tokens remove the need to send them over HTTPS',
         explanation: 'Every token must still travel over HTTPS.',
       },
     ],
@@ -732,25 +738,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The client sends an idempotency key per checkout, and the server stores it with a unique constraint',
+        text: 'Send an idempotency key per checkout, kept unique on the server',
         explanation:
           'Duplicates are caught on the server, whatever the client does.',
       },
       {
         id: 'b',
-        text: 'Disable the button after the first click',
+        text: 'Disable the Pay button after the first click until a response',
         explanation:
           'Good for UX, but retries, double taps on slow devices and replays still get through.',
       },
       {
         id: 'c',
-        text: 'Debounce the click handler by 300 ms',
+        text: 'Debounce the click handler by 300 ms so double clicks merge',
         explanation:
           'A slower second click or a network retry still creates a duplicate.',
       },
       {
         id: 'd',
-        text: 'Ask users not to double-click',
+        text: 'Show a warning not to double-click next to the Pay button',
         explanation: 'That does not fix anything.',
       },
     ],
@@ -811,18 +817,19 @@ export const fullstackMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: '`localStorage`',
-        explanation: 'Any XSS can read it and send it away.',
+        text: '`localStorage`, encrypted with a key in the bundle',
+        explanation: 'Any XSS can read it and the key, then send both away.',
       },
       {
         id: 'c',
-        text: 'A global JavaScript variable',
-        explanation: 'Still readable by injected scripts, and lost on reload.',
+        text: 'A JavaScript variable inside a closure, never on `window`',
+        explanation:
+          'Injected scripts run in the same page and can call the code that reads it, and it is lost on reload.',
       },
       {
         id: 'd',
-        text: 'The URL query string',
-        explanation: 'URLs end up in logs, history and Referer headers.',
+        text: '`sessionStorage`, so it is cleared when the tab closes',
+        explanation: 'Any XSS can still read it while the tab is open.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -840,23 +847,23 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Compare the canary’s error rate and latency against the current version, and roll back automatically if worse',
+        text: 'Compare canary errors and latency to the current version, auto-rolling back',
         explanation: 'Same time window, same traffic mix, clear thresholds.',
       },
       {
         id: 'b',
-        text: 'Continue if nobody complains within an hour',
+        text: 'Continue if no user complaints or alerts come in within an hour',
         explanation:
           'Users rarely report problems, and 5% of traffic hides many.',
       },
       {
         id: 'c',
-        text: 'Check that the pods started',
+        text: 'Check that the canary pods started and pass their health checks',
         explanation: 'Starting is not the same as working.',
       },
       {
         id: 'd',
-        text: 'Compare against last week’s metrics',
+        text: 'Compare the canary against last week’s metrics for the same hour',
         explanation:
           'Traffic changes week to week, so the comparison is noisy.',
       },
@@ -876,26 +883,27 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'A saga: a series of local transactions, with compensating actions to undo earlier steps on failure',
+        text: 'A saga: local transactions, with compensating actions on failure',
         explanation:
           'Each service commits locally, and failures are undone explicitly.',
       },
       {
         id: 'b',
-        text: 'A two-phase commit across all three databases',
+        text: 'A two-phase commit coordinated across all three databases',
         explanation:
           'It blocks when the coordinator fails, and many stores and queues do not support it.',
       },
       {
         id: 'c',
-        text: 'One shared database for all three services',
+        text: 'One shared database for all three services, in one transaction',
         explanation:
           'That couples the services tightly and gives up their independence.',
       },
       {
         id: 'd',
-        text: 'Call all three and hope they succeed',
-        explanation: 'Partial failures leave charges with no shipment.',
+        text: 'Call all three in order and retry any call that fails',
+        explanation:
+          'Some failures are permanent, so retries still leave charges with no shipment.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -913,22 +921,22 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Per-tenant quotas and rate limits, with heavy jobs moved to separate queues and worker pools',
+        text: 'Per-tenant quotas and rate limits, with heavy jobs on separate workers',
         explanation: 'One tenant’s load can no longer starve the others.',
       },
       {
         id: 'b',
-        text: 'Scale up the shared database',
+        text: 'Scale up the shared database so it absorbs the large tenant’s load',
         explanation: 'Helps until the large tenant grows again.',
       },
       {
         id: 'c',
-        text: 'Ask the customer to run reports at night',
+        text: 'Ask the customer to schedule their reports outside business hours',
         explanation: 'Fragile, and not enforced.',
       },
       {
         id: 'd',
-        text: 'Give every tenant a dedicated server',
+        text: 'Give every tenant a dedicated server and database of their own',
         explanation: 'Costly and hard to run for thousands of small tenants.',
       },
     ],
@@ -947,24 +955,25 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Add the new shape alongside the old, version it, track who uses the old one, and remove it after a deprecation window',
+        text: 'Add the new shape alongside the old, version it, and deprecate the old',
         explanation:
-          'Additive change first, removal only once usage is near zero.',
+          'Additive change first; track who still uses the old shape, and remove it after a deprecation window, once usage is near zero.',
       },
       {
         id: 'b',
-        text: 'Change it and announce it in the changelog',
+        text: 'Change it in place and announce it in the changelog and newsletter',
         explanation:
           'Many integrations will break without anyone reading the changelog.',
       },
       {
         id: 'c',
-        text: 'Never change the API',
-        explanation: 'APIs must evolve. The skill is changing them safely.',
+        text: 'Change it in place but keep accepting the old shape in requests',
+        explanation:
+          'The field is in the response, so existing integrations still receive the new shape and break.',
       },
       {
         id: 'd',
-        text: 'Make the change only for new API keys',
+        text: 'Make the change only for API keys created after the release',
         explanation:
           'Behavior tied to key age is confusing and hard to support.',
       },
@@ -983,24 +992,24 @@ export const fullstackMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Systemic causes and owned, tracked action items, written blamelessly',
+        text: 'Systemic causes and tracked action items, written blamelessly',
         explanation: 'The goal is to stop the whole class of failure.',
       },
       {
         id: 'b',
-        text: 'Finding who made the mistake',
+        text: 'Finding who made the mistake so it is handled fairly',
         explanation:
           'Blame makes people hide information, so the real causes stay.',
       },
       {
         id: 'c',
-        text: 'A timeline only',
+        text: 'A precise timeline of events, from first alert to recovery',
         explanation:
           'A timeline is the start. Without action items nothing changes.',
       },
       {
         id: 'd',
-        text: 'Promising it will never happen again',
+        text: 'A public promise to customers that it will never happen again',
         explanation: 'Promises are not changes to the system.',
       },
     ],

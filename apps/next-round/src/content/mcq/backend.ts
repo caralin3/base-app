@@ -122,24 +122,24 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Parameterized queries, so input is sent separately from the SQL text',
+        text: 'Parameterized queries that send input separately from the SQL',
         explanation:
           'The database never parses the input as SQL, whatever it contains.',
       },
       {
         id: 'b',
-        text: 'Removing quote characters from the input',
+        text: 'Strip or escape quote characters from every input before querying',
         explanation:
           'Blocklists miss encodings and edge cases, and break legitimate input like O’Brien.',
       },
       {
         id: 'c',
-        text: 'Checking input length',
+        text: 'Validate input length and reject anything unusually long',
         explanation: 'A short string can still be malicious.',
       },
       {
         id: 'd',
-        text: 'Using HTTPS',
+        text: 'Serve the API over HTTPS so requests cannot be tampered with',
         explanation:
           'HTTPS protects data in transit; it does nothing about how the server builds queries.',
       },
@@ -158,23 +158,23 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Each row has a value for it, and no two rows share that value',
+        text: 'Each row has a non-null value for it, unique across the table',
         explanation:
           'A primary key is unique and not null, so it identifies exactly one row.',
       },
       {
         id: 'b',
-        text: 'Rows are stored in insertion order',
+        text: 'Rows are stored on disk in the order they were inserted',
         explanation: 'Physical order is not part of the guarantee.',
       },
       {
         id: 'c',
-        text: 'The column is an auto-incrementing number',
+        text: 'The column is an auto-incrementing integer assigned by the database',
         explanation: 'Keys can be UUIDs, text or several columns.',
       },
       {
         id: 'd',
-        text: 'Other tables must reference it',
+        text: 'Other tables must reference it through a foreign key',
         explanation: 'References are optional foreign keys elsewhere.',
       },
     ],
@@ -194,25 +194,25 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Make the change atomic: `UPDATE items SET stock = stock - 1 WHERE id = $1`',
+        text: 'Decrement in one statement: `SET stock = stock - 1`',
         explanation:
           'The database applies each decrement to the current value, so none is lost.',
       },
       {
         id: 'b',
-        text: 'Add a retry when the update fails',
+        text: 'Wrap both queries in a retry loop that re-runs them if the update fails',
         explanation:
           'Nothing fails here; both updates succeed and one overwrites the other.',
       },
       {
         id: 'c',
-        text: 'Cache `stock` in memory',
+        text: 'Cache `stock` in memory so both requests see the same value',
         explanation:
           'With several server instances, caches make the race worse.',
       },
       {
         id: 'd',
-        text: 'Add an index on `items.id`',
+        text: 'Add an index on `items.id` so the second read sees the first write',
         explanation:
           'An index speeds up lookups but does not order concurrent writes.',
       },
@@ -231,13 +231,13 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'It may store the response, but must check with the server before reusing it',
+        text: 'It may store the response but must revalidate before reusing it',
         explanation:
           'A cheap revalidation (often a 304) still beats downloading the body again.',
       },
       {
         id: 'b',
-        text: 'It must never store the response',
+        text: 'It must never store the response, in memory or on disk',
         explanation: 'That is `no-store`.',
       },
       {
@@ -247,7 +247,7 @@ export const backendMcqs = defineMcqs([
       },
       {
         id: 'd',
-        text: 'Only CDNs may cache it',
+        text: 'Only shared caches such as CDNs may store the response',
         explanation: 'That is closer to `private` vs `public` and `s-maxage`.',
       },
     ],
@@ -303,24 +303,24 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'With a slow, salted password hash such as Argon2id, bcrypt or scrypt',
+        text: 'A slow, salted hash such as Argon2id or bcrypt',
         explanation:
           'Unique salts defeat precomputed tables, and the cost factor slows down guessing.',
       },
       {
         id: 'b',
-        text: 'SHA-256 of the password',
+        text: 'A SHA-256 hash of the password with a per-user salt',
         explanation:
-          'Fast hashes let attackers try billions of guesses per second.',
+          'SHA-256 is fast even with a salt, so attackers can still try billions of guesses per second.',
       },
       {
         id: 'c',
-        text: 'AES-encrypted with a key on the server',
+        text: 'AES-encrypted, with the key kept on the server',
         explanation: 'Anyone who gets the key gets every password back.',
       },
       {
         id: 'd',
-        text: 'Plain text in a restricted table',
+        text: 'Plain text in a table only the auth service can read',
         explanation: 'One leak or misused query exposes every password.',
       },
     ],
@@ -339,25 +339,25 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Store each event id under a unique constraint in the same transaction as the credit, and skip ids already seen',
+        text: 'Record each event id under a unique constraint in the credit’s transaction',
         explanation:
-          'The consumer becomes idempotent: a repeat delivery finds its id and does nothing.',
+          'The consumer becomes idempotent: a repeat delivery hits the constraint, finds its id already seen and does nothing.',
       },
       {
         id: 'b',
-        text: 'Ask the provider for exactly-once delivery',
+        text: 'Ask the provider to enable exactly-once delivery for the webhook endpoint',
         explanation:
           'Over an unreliable network, exactly-once delivery is not something a sender can promise.',
       },
       {
         id: 'c',
-        text: 'Ignore webhooks that arrive within a second of another',
+        text: 'Ignore webhooks that arrive within a second of an identical one',
         explanation:
           'Retries can come minutes later, and distinct events can arrive close together.',
       },
       {
         id: 'd',
-        text: 'Keep seen ids in each server’s memory',
+        text: 'Keep a set of seen event ids in each server’s memory and skip repeats',
         explanation:
           'Memory is lost on restart and not shared between instances.',
       },
@@ -421,17 +421,17 @@ export const backendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'The limit is exactly 100 per minute',
+        text: 'The limit holds at exactly 100 requests per minute per client',
         explanation: 'Only if every request went to the same instance.',
       },
       {
         id: 'c',
-        text: 'Clients are blocked after 5 requests',
+        text: 'Clients are blocked after 5 requests, since 100 is split 20 ways',
         explanation: 'Nothing divides the limit across instances.',
       },
       {
         id: 'd',
-        text: 'The load balancer merges the counters',
+        text: 'The load balancer merges the counters into a single shared limit',
         explanation: 'A plain load balancer does not see application counters.',
       },
     ],
@@ -454,19 +454,21 @@ export const backendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: '`SELECT customer_id, COUNT(*) FROM orders;`',
+        text: '`SELECT customer_id, COUNT(*) FROM orders ORDER BY customer_id;`',
         explanation:
-          'Without GROUP BY, COUNT(*) collapses the whole table into one row, and most databases reject the extra column.',
+          'ORDER BY only sorts. Without GROUP BY, COUNT(*) collapses the whole table into one row, and most databases reject the extra column.',
       },
       {
         id: 'c',
-        text: '`SELECT COUNT(customer_id) FROM orders;`',
-        explanation: 'That counts every order in the table, not per customer.',
+        text: '`SELECT COUNT(DISTINCT customer_id) FROM orders;`',
+        explanation:
+          'That counts how many customers have ordered, not the orders per customer.',
       },
       {
         id: 'd',
-        text: '`SELECT DISTINCT customer_id FROM orders;`',
-        explanation: 'That lists customers who ordered, without any counts.',
+        text: '`SELECT DISTINCT customer_id, COUNT(*) FROM orders;`',
+        explanation:
+          'DISTINCT does not group. COUNT(*) still collapses the table into one row, and most databases reject the extra column.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -521,7 +523,7 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Hashing is one-way, while encryption can be reversed with a key',
+        text: 'Hashing is one-way; encryption can be reversed with a key',
         explanation: 'You cannot get the input back from a good hash.',
       },
       {
@@ -628,12 +630,12 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The app reads from the database, writes the result to the cache, and returns it',
+        text: 'The app reads the database, fills the cache, then returns the value',
         explanation: 'The app fills the cache lazily as data is requested.',
       },
       {
         id: 'b',
-        text: 'The cache fetches from the database by itself',
+        text: 'The cache loads the value from the database on the app’s behalf',
         explanation:
           'That is read-through caching, where the cache knows about the database.',
       },
@@ -670,8 +672,9 @@ export const backendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'About 5 s. Run them concurrently with `Promise.all`, with a concurrency limit if needed',
-        explanation: 'The calls are independent, so they can overlap.',
+        text: 'About 5 s. Run them concurrently with `Promise.all`',
+        explanation:
+          'The calls are independent, so they can overlap. Add a concurrency limit if 100 at once is too many for the downstream service.',
       },
       {
         id: 'c',
@@ -736,22 +739,23 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The function on the column hides it from the index. Index `LOWER(email)` or store emails normalized',
-        explanation: 'The index holds raw `email` values, not lowercased ones.',
+        text: '`LOWER(email)` hides the column from the index; index the expression',
+        explanation:
+          'The index holds raw `email` values, not lowercased ones. Index `LOWER(email)`, or store emails already normalized.',
       },
       {
         id: 'b',
-        text: 'Parameters like `$1` cannot use indexes',
+        text: 'Bound parameters like `$1` stop the planner from using indexes',
         explanation: 'Bound parameters use indexes normally.',
       },
       {
         id: 'c',
-        text: 'Indexes do not work on text columns',
+        text: 'B-tree indexes do not apply to text columns; it needs a hash index',
         explanation: 'B-tree indexes work fine on text.',
       },
       {
         id: 'd',
-        text: 'The table needs `VACUUM` first',
+        text: 'The table needs `VACUUM ANALYZE` before the index is used',
         explanation:
           'Maintenance does not make the planner use an index for a different expression.',
       },
@@ -771,7 +775,7 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Let one request rebuild the value while the others wait or get the stale value',
+        text: 'Let one request rebuild it while others wait or get the stale value',
         explanation:
           'Request coalescing (a lock or single-flight) means one rebuild, not 2,000.',
       },
@@ -783,12 +787,12 @@ export const backendMcqs = defineMcqs([
       },
       {
         id: 'c',
-        text: 'Shorten the TTL',
+        text: 'Shorten the TTL so the value never gets very stale',
         explanation: 'More frequent expiry means more stampedes, not fewer.',
       },
       {
         id: 'd',
-        text: 'Add more application servers',
+        text: 'Add more application servers to absorb the burst of requests',
         explanation:
           'More servers send even more concurrent queries to the database.',
       },
@@ -808,25 +812,25 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'SSRF. Resolve the host and block private and link-local addresses, ideally from an isolated fetcher',
+        text: 'SSRF. Block private and link-local addresses after resolving the host',
         explanation:
-          'The server must not reach internal addresses on a user’s behalf.',
+          'The server must not reach internal addresses on a user’s behalf. Fetching from an isolated service limits the damage further.',
       },
       {
         id: 'b',
-        text: 'XSS. Escape the preview HTML',
+        text: 'XSS. Escape the fetched preview HTML before rendering it',
         explanation:
           'Escaping matters for display, but the danger here is what the server can reach.',
       },
       {
         id: 'c',
-        text: 'CSRF. Add a CSRF token to the form',
+        text: 'CSRF. Require a CSRF token on the form that posts the link',
         explanation:
           'The attacker is a real user posting a link, so a token does not help.',
       },
       {
         id: 'd',
-        text: 'SQL injection. Use parameterized queries',
+        text: 'SQL injection. Store the posted URL with a parameterized query',
         explanation: 'No SQL is involved in fetching a URL.',
       },
     ],
@@ -845,23 +849,24 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Write the event to an outbox table in the same transaction, and have a relay publish it',
-        explanation: 'The order and its event commit together.',
+        text: 'Write the event to an outbox table in the order’s transaction',
+        explanation:
+          'The order and its event commit together, and a relay publishes the event afterward.',
       },
       {
         id: 'b',
-        text: 'Publish the event first, then save the order',
+        text: 'Publish the event first, and save the order once the queue confirms',
         explanation:
           'A crash now leaves an event for an order that does not exist.',
       },
       {
         id: 'c',
-        text: 'Wrap both steps in a try/catch',
+        text: 'Wrap both steps in a try/catch that republishes on failure',
         explanation: 'A crash kills the process, so the catch never runs.',
       },
       {
         id: 'd',
-        text: 'Use a faster queue',
+        text: 'Switch to a faster queue so the gap between the steps is tiny',
         explanation:
           'Speed does not close the gap between two separate systems.',
       },
@@ -881,22 +886,23 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Retries multiply up to 4⁴ = 256× load on the database. Retry at one layer, with backoff, jitter and a retry budget',
-        explanation: 'Each layer’s retries multiply those of the layer above.',
+        text: 'Retries multiply to 4⁴ = 256× load. Retry at one layer, with a budget',
+        explanation:
+          'Each layer’s retries multiply those of the layer above. Retry at a single layer, with backoff, jitter and a retry budget.',
       },
       {
         id: 'b',
-        text: 'Load rises 12× at most, which is acceptable',
+        text: 'Load rises at most 12×, three retries per layer, which is acceptable',
         explanation: 'Retries multiply across layers rather than add up.',
       },
       {
         id: 'c',
-        text: 'Nothing happens, because retries only fire on errors',
+        text: 'Nothing changes, because retries only fire on errors, not on slow calls',
         explanation: 'Slow calls time out, and timeouts trigger retries.',
       },
       {
         id: 'd',
-        text: 'Increase retries to 5 so requests succeed more often',
+        text: 'Raise retries to 5 at each layer so more requests eventually succeed',
         explanation: 'That makes the overload worse.',
       },
     ],
@@ -915,19 +921,19 @@ export const backendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Add the new column, write to both, backfill in batches, switch reads, then drop the old column',
+        text: 'Add the new column, dual-write, backfill, switch reads, drop the old one',
         explanation:
           'Every step is backward compatible and can be rolled back.',
       },
       {
         id: 'b',
-        text: '`ALTER TABLE … RENAME COLUMN` during low traffic',
+        text: '`ALTER TABLE … RENAME COLUMN` during the lowest-traffic window',
         explanation:
           'Running code still uses the old name and breaks the moment the rename lands.',
       },
       {
         id: 'c',
-        text: 'Copy the table to a new one, then swap names',
+        text: 'Copy the table to a new one with the new name, then swap names',
         explanation:
           'Writes that land during the copy are lost unless you add dual writes anyway.',
       },

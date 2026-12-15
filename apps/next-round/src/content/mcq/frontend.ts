@@ -156,7 +156,7 @@ export const frontendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: "The literal type `'idle'`",
+        text: "`'idle'`",
         explanation:
           'A `const` can never change, so TypeScript keeps the exact value as its type.',
       },
@@ -268,19 +268,21 @@ export const frontendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: '`unknown` validates the value at runtime',
+        text: '`unknown` makes TypeScript validate the parsed value at runtime',
         explanation:
           'Types are erased at runtime. Nothing is checked unless you write the check.',
       },
       {
         id: 'c',
-        text: '`unknown` is faster to compile',
-        explanation: 'Compile speed is not the difference that matters here.',
+        text: '`unknown` is erased earlier, so the compiler checks the file faster',
+        explanation:
+          'Both are erased the same way; the choice makes no difference to compile speed.',
       },
       {
         id: 'd',
-        text: '`any` cannot hold objects',
-        explanation: '`any` can hold anything; that is the problem.',
+        text: '`any` cannot hold the nested objects and arrays `JSON.parse` returns',
+        explanation:
+          '`any` can hold anything, nested objects included; that is the problem.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -336,25 +338,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: '`onSelect` is a new function on every render, so the props never compare equal',
+        text: '`onSelect` is a new function each render, so props never compare equal',
         explanation:
           '`memo` compares props with `Object.is`, and a fresh arrow function is never equal to the last one.',
       },
       {
         id: 'b',
-        text: '`memo` does not work inside `map`',
+        text: '`memo` is ignored for components rendered inside an array from `map`',
         explanation:
           'Where the element is created has no effect on memoization.',
       },
       {
         id: 'c',
-        text: 'The `key` changes every render',
+        text: 'The `key` is recreated on every render, so React remounts each row',
         explanation:
           'The key is a stable `item.id`, so React keeps the same component.',
       },
       {
         id: 'd',
-        text: '`memo` only skips renders for components without props',
+        text: '`memo` only skips renders for components that receive no props',
         explanation:
           '`memo` skips renders whenever the props are shallowly equal.',
       },
@@ -374,24 +376,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Render the text into a container with `aria-live="polite"` that is already in the page',
+        text: 'Render the text into an `aria-live="polite"` region already in the page',
         explanation:
           'Screen readers watch live regions and read changes to them when the user is idle.',
       },
       {
         id: 'b',
-        text: 'Call `focus()` on the toast',
-        explanation: 'That pulls the user away from where they were working.',
+        text: 'Move focus to the toast with `focus()`, then back to the form when it closes',
+        explanation:
+          'That still moves focus, pulling the user away from where they were working.',
       },
       {
         id: 'c',
-        text: 'Give the toast `role="button"`',
+        text: 'Give the toast `role="button"` so screen readers notice it when it appears',
         explanation:
           'A button role misdescribes the element and is not announced on appearance.',
       },
       {
         id: 'd',
-        text: 'Mount a new element with `aria-live` at the same time as the text',
+        text: 'Mount a new element with `aria-live="polite"` together with the text',
         explanation:
           'Many screen readers only announce changes to a live region that existed beforehand.',
       },
@@ -447,25 +450,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Pre-render pages and regenerate each one in the background on a short interval or when its product changes',
+        text: 'Pre-render pages and regenerate each one when its product changes',
         explanation:
-          'Pages are served as static HTML from the edge and stay fresh enough for slow-changing data.',
+          'Pages are served as static HTML from the edge and regenerated in the background, so they stay fresh enough for slow-changing data.',
       },
       {
         id: 'b',
-        text: 'Client-side rendering only',
+        text: 'Client-side rendering, with a skeleton while the product data loads',
         explanation:
           'Crawlers and users wait for JavaScript before seeing content; poor for SEO and first load.',
       },
       {
         id: 'c',
-        text: 'Server-render every request with no caching',
+        text: 'Server-render every request from the database, with no caching layer',
         explanation:
           'Correct and fresh, but pays full render cost on every hit for data that rarely changes.',
       },
       {
         id: 'd',
-        text: 'Build all 200,000 pages at deploy time only',
+        text: 'Build all 200,000 pages as static HTML at deploy time only',
         explanation:
           'Builds become very slow and prices go stale until the next deploy.',
       },
@@ -485,25 +488,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Build semantics and keyboard support into shared components, and add automated checks to CI plus regular manual testing',
+        text: 'Build accessibility into shared components, with automated CI checks and manual testing',
         explanation:
           'Teams get accessible behavior by default, and regressions are caught before release.',
       },
       {
         id: 'b',
-        text: 'Install a third-party accessibility overlay script',
+        text: 'Install a third-party overlay script that patches accessibility issues across every app',
         explanation:
           'Overlays cannot fix broken semantics reliably and often interfere with assistive tech.',
       },
       {
         id: 'c',
-        text: 'Run one large audit a year and file the findings as tickets',
+        text: 'Run one large audit a year and file every finding as a ticket for the owning team',
         explanation:
           'Bugs ship and pile up between audits; the cause is never addressed.',
       },
       {
         id: 'd',
-        text: 'Rely on automated scanners alone',
+        text: 'Add automated scanners to each team’s CI and treat a clean scan as the bar',
         explanation:
           'Scanners catch only part of the issues; focus order and screen reader flow need a human.',
       },
@@ -523,25 +526,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Several autonomous teams need to build, test and deploy their parts on independent schedules',
+        text: 'Several autonomous teams need to deploy their parts on independent schedules',
         explanation:
           'Micro-frontends trade some runtime cost for organizational independence.',
       },
       {
         id: 'b',
-        text: 'It always makes pages load faster',
+        text: 'Smaller bundles per page always make the app load faster for users',
         explanation:
           'It usually adds overhead: duplicated dependencies and extra requests.',
       },
       {
         id: 'c',
-        text: 'It removes the need for a shared design system',
+        text: 'It removes the need for a shared design system across the product',
         explanation:
           'Without one, the product looks and behaves inconsistently.',
       },
       {
         id: 'd',
-        text: 'A small team wants a cleaner folder structure',
+        text: 'A small team wants a cleaner folder structure and clearer code ownership',
         explanation:
           'Modules within one app solve that without the operational cost.',
       },
@@ -561,25 +564,25 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'The cast trusts unchecked data; validate it at the boundary with a schema and derive the type from it',
+        text: 'The cast trusts unchecked data; validate it with a schema and derive the type',
         explanation:
           'A schema library such as zod checks the shape at runtime and gives you the static type for free.',
       },
       {
         id: 'b',
-        text: '`as` is slower than a type annotation',
+        text: '`as` adds a runtime conversion that is slower than a type annotation',
         explanation:
-          'Both are erased at compile time; neither has a runtime cost.',
+          '`as` is erased at compile time, like an annotation; neither has a runtime cost.',
       },
       {
         id: 'c',
-        text: 'TypeScript checks the JSON at runtime, so there is no risk',
+        text: 'None: TypeScript checks the parsed JSON against the type at runtime',
         explanation:
           'Types are erased. If the API changes, the mismatch surfaces later as a confusing bug.',
       },
       {
         id: 'd',
-        text: 'Use `any` instead so the compiler stops complaining',
+        text: 'The compiler may reject the cast; use `any` so it stops complaining',
         explanation: 'That hides the problem further instead of fixing it.',
       },
     ],
@@ -822,19 +825,19 @@ export const frontendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: '`setCount` is asynchronous and never finishes',
+        text: '`setCount` is asynchronous, so the update never finishes in time',
         explanation:
           'The button shows the new count, so the update does finish.',
       },
       {
         id: 'c',
-        text: '`setInterval` copies its callback on every tick',
+        text: '`setInterval` copies its callback, and the copy resets `count` each tick',
         explanation:
-          'It reuses the same function, which is exactly the problem.',
+          'It reuses the same function, which is exactly the problem; nothing resets `count`.',
       },
       {
         id: 'd',
-        text: 'State cannot be read inside `useEffect`',
+        text: 'State cannot be read inside `useEffect`, so it falls back to 0',
         explanation:
           'It can. Effects see the values from the render they were created in.',
       },
@@ -932,19 +935,19 @@ export const frontendMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'Add `loading="lazy"` to every image',
+        text: 'Add `loading="lazy"` so offscreen images load after the text',
         explanation:
           'Lazy loading delays images. It does not reserve their space.',
       },
       {
         id: 'c',
-        text: 'Compress the images further',
+        text: 'Compress the images further so they finish loading sooner',
         explanation:
           'Smaller files load sooner but still shift the layout when they do.',
       },
       {
         id: 'd',
-        text: 'Hide the article until all images load',
+        text: 'Hide the article until every image has finished loading',
         explanation: 'That hurts load time badly and only hides the symptom.',
       },
     ],
@@ -963,7 +966,7 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: '`number`',
+        text: '`number | undefined`',
         explanation: 'The array also holds a string, so T must include string.',
       },
       {
@@ -974,15 +977,15 @@ export const frontendMcqs = defineMcqs([
       },
       {
         id: 'c',
-        text: '`[number, string]`',
+        text: '`[number, string] | undefined`',
         explanation:
           'Array literals are inferred as arrays, not tuples, unless you use `as const`.',
       },
       {
         id: 'd',
-        text: '`unknown`',
+        text: '`string | number`',
         explanation:
-          'TypeScript finds a best common type here, so it does not fall back to unknown.',
+          'The return type is declared as `T | undefined`, so `undefined` stays in the type.',
       },
     ],
     correctChoiceIds: ['b'],
@@ -1034,26 +1037,27 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Release a major version with a codemod, keep the old API deprecated for a while, and track adoption',
+        text: 'Ship a major version with a codemod, deprecate the old API, and track adoption',
         explanation:
           'Teams can upgrade on their own schedule, with tooling and visibility.',
       },
       {
         id: 'b',
-        text: 'Change it in a minor version so everyone gets it quickly',
+        text: 'Change it in a minor version so every app picks it up on the next install',
         explanation:
           'Breaking changes in a minor release break apps without warning.',
       },
       {
         id: 'c',
-        text: 'Fork `Button` into `Button2` forever',
+        text: 'Add a separate `Button2` component and keep both APIs supported forever',
         explanation:
           'Two permanent APIs double the maintenance and split the design.',
       },
       {
         id: 'd',
-        text: 'Ask every team to pin the old version indefinitely',
-        explanation: 'That freezes them out of all future fixes too.',
+        text: 'Ask every team to pin the old version until they have time to migrate',
+        explanation:
+          'Without a deadline or tooling, pins last indefinitely and freeze teams out of future fixes.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -1071,23 +1075,23 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Per-route size budgets checked in CI, with an owner for each budget',
+        text: 'Per-route size budgets checked in CI, each with an owner',
         explanation: 'The check runs on every change, before regressions ship.',
       },
       {
         id: 'b',
-        text: 'A quarterly cleanup sprint',
+        text: 'A quarterly cleanup sprint to remove unused code and dependencies',
         explanation:
           'That fixes growth after users have already felt it, and it keeps coming back.',
       },
       {
         id: 'c',
-        text: 'Turn on more aggressive minification',
+        text: 'Turn on more aggressive minification and tree shaking in the build',
         explanation: 'A one-time gain that does nothing about future growth.',
       },
       {
         id: 'd',
-        text: 'Ask reviewers to watch for large imports',
+        text: 'Ask code reviewers to flag large new imports in every pull request',
         explanation:
           'Manual review misses most size changes, which come from transitive dependencies.',
       },
@@ -1107,23 +1111,23 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Move server data to a query cache with keys and invalidation, and keep the global store for client-only state',
+        text: 'Move server data into a query cache with keys and invalidation',
         explanation:
-          'Server data gets caching, refetching and invalidation in one place.',
+          'Server data gets caching, refetching and invalidation in one place, and the global store keeps only client state.',
       },
       {
         id: 'b',
-        text: 'Refetch everything on every navigation',
+        text: 'Refetch all API data on every navigation so it is never stale',
         explanation: 'That trades stale bugs for slow pages and heavy load.',
       },
       {
         id: 'c',
-        text: 'Add more actions to the global store',
+        text: 'Add more actions and selectors to the global store to keep it in sync',
         explanation: 'More hand-written sync code makes the problem worse.',
       },
       {
         id: 'd',
-        text: 'Put API data in each component’s local state',
+        text: 'Move API data into each component’s local state, fetched on mount',
         explanation:
           'Then the same data is fetched and stored many times and drifts apart.',
       },
@@ -1143,23 +1147,24 @@ export const frontendMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Project references with incremental builds, and only checking packages affected by the change',
+        text: 'Project references with incremental builds, checking only affected packages',
         explanation: 'Unchanged packages reuse their declaration output.',
       },
       {
         id: 'b',
-        text: 'Turn off `strict` mode',
+        text: 'Turn off `strict` mode in the shared base tsconfig for every package',
         explanation: 'That weakens type safety and barely changes check time.',
       },
       {
         id: 'c',
-        text: 'Use `skipLibCheck: false`',
-        explanation: 'That checks more files, which is slower.',
+        text: 'Set `skipLibCheck: false` so library types are checked once up front',
+        explanation:
+          'That checks more declaration files, which makes it slower.',
       },
       {
         id: 'd',
-        text: 'Replace `tsc` with a transpiler that strips types',
-        explanation: 'Fast, but it does not typecheck at all.',
+        text: 'Replace `tsc` in CI with a faster transpiler such as esbuild or swc',
+        explanation: 'Fast, but they strip types without typechecking at all.',
       },
     ],
     correctChoiceIds: ['a'],

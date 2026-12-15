@@ -46,13 +46,13 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Keep a min-heap of size k; replace the top when a bigger number arrives',
+        text: 'Keep a min-heap of size k, evicting its top for bigger numbers',
         explanation:
           'Each number costs at most one O(log k) heap operation, and the heap never holds more than k items.',
       },
       {
         id: 'b',
-        text: 'Push everything into a max-heap, then pop k times',
+        text: 'Push every number into a max-heap, then pop it k times at the end',
         explanation: 'That stores all n numbers, so memory is O(n).',
       },
       {
@@ -62,9 +62,9 @@ export const dataStructuresMcqs = defineMcqs([
       },
       {
         id: 'd',
-        text: 'Keep a sorted array of size k and insert into it',
+        text: 'Keep a sorted array of size k and binary-search where each goes',
         explanation:
-          'Inserting into a sorted array shifts up to k items, so it is O(n·k).',
+          'Finding the spot is O(log k), but inserting shifts up to k items, so it is O(n·k).',
       },
     ],
     correctChoiceIds: ['a'],
@@ -293,26 +293,26 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Each insert degrades to O(n), so parsing takes O(n²); runtimes use a secret random hash seed',
+        text: 'Inserts degrade to O(n), so O(n²) total; runtimes use a random hash seed',
         explanation:
           'Without knowing the seed, attackers cannot predict which keys collide.',
       },
       {
         id: 'b',
-        text: 'The table throws an error; runtimes cap the number of keys',
+        text: 'Inserts fail once a bucket is full; runtimes cap the number of keys',
         explanation:
           'Collisions are handled, just slowly. Key caps help, but are not the main defense.',
       },
       {
         id: 'c',
-        text: 'Memory use explodes; runtimes compress keys',
+        text: 'Memory use explodes from chaining; runtimes compress long key names',
         explanation: 'Memory stays linear; the cost is time.',
       },
       {
         id: 'd',
-        text: 'Nothing; lookups stay O(1) regardless of collisions',
+        text: 'Nothing much; lookups stay O(1) because tables resize as they grow',
         explanation:
-          'O(1) is an average that assumes keys spread across buckets.',
+          'Resizing does not separate keys with identical hashes. O(1) is an average that assumes keys spread across buckets.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -401,23 +401,24 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Consistent hashing, so adding a node moves only about 1/n of the keys',
+        text: 'Consistent hashing, so a new node takes only about 1/n of keys',
         explanation:
           'Keys and nodes share a ring; a new node only takes keys from its neighbors.',
       },
       {
         id: 'b',
-        text: 'Use a better hash function',
+        text: 'Switch to a stronger hash function that spreads keys more evenly',
         explanation: 'The modulo, not the hash, causes the reshuffle.',
       },
       {
         id: 'c',
-        text: 'Never add nodes',
-        explanation: 'The cluster still has to grow and lose nodes.',
+        text: 'Add nodes only at night, when cache traffic is at its lowest',
+        explanation:
+          'The same keys still move, so the database takes the hit whenever it happens.',
       },
       {
         id: 'd',
-        text: 'Double the TTL',
+        text: 'Double the TTL so cached values survive the resize longer',
         explanation: 'Keys are on the wrong nodes, however long they live.',
       },
     ],
@@ -470,18 +471,19 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Elements sit next to each other in memory, so the address is computed from i directly',
+        text: 'Elements are contiguous, so the address is computed from i directly',
         explanation: 'start + i × size gives the address in one step.',
       },
       {
         id: 'b',
-        text: 'The array is searched with binary search',
+        text: 'The runtime finds the element with a binary search over the indexes',
         explanation: 'Indexing does not compare values at all.',
       },
       {
         id: 'c',
-        text: 'Arrays cache the last element read',
-        explanation: 'Any index is O(1), not only recently read ones.',
+        text: 'Arrays keep a lookup table from each index to its element',
+        explanation:
+          'No table is needed; the address comes from arithmetic on the index.',
       },
       {
         id: 'd',
@@ -573,23 +575,24 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Move one pointer by 1 and another by 2. If they ever meet, there is a cycle',
+        text: 'Move pointers at speeds 1 and 2; if they ever meet, there is a cycle',
         explanation: 'Floyd’s fast/slow pointers.',
       },
       {
         id: 'b',
-        text: 'Store every visited node in a set',
+        text: 'Store every visited node in a set and stop on a repeat',
         explanation: 'That works, but uses O(n) space.',
       },
       {
         id: 'c',
-        text: 'Count nodes until the count passes 1,000',
+        text: 'Count nodes and report a cycle once the count passes 1,000',
         explanation: 'A long list without a cycle would be reported wrongly.',
       },
       {
         id: 'd',
-        text: 'Reverse the list and compare',
-        explanation: 'Reversing a list with a cycle never finishes cleanly.',
+        text: 'Walk the list until you reach a node whose `next` is null',
+        explanation:
+          'That never finishes when there is a cycle, so it can only confirm there is none.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -681,18 +684,18 @@ export const dataStructuresMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'When the graph has millions of nodes and few edges',
+        text: 'When the graph has millions of nodes but only a few edges each',
         explanation: 'A matrix would need n² cells, almost all empty.',
       },
       {
         id: 'c',
-        text: 'When you often iterate over a node’s neighbors',
+        text: 'When you often iterate over every neighbor of each node',
         explanation:
           'A matrix scans the whole row, O(n), even for few neighbors.',
       },
       {
         id: 'd',
-        text: 'Never, lists are always better',
+        text: 'Never; lists are always better in both time and space',
         explanation:
           'Dense graphs and some algorithms, such as Floyd–Warshall, suit matrices.',
       },
@@ -746,25 +749,25 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'A hash map from key to node, plus a doubly linked list in recency order',
+        text: 'A hash map to nodes plus a doubly linked list in recency order',
         explanation:
           'The map finds the node, and the list moves or evicts it in O(1).',
       },
       {
         id: 'b',
-        text: 'An array sorted by last-used time',
+        text: 'An array of keys sorted by last-used time, with binary search',
         explanation: 'Moving an item to the end is O(n).',
       },
       {
         id: 'c',
-        text: 'A min-heap keyed by last-used time',
-        explanation: 'Updating a key’s time is O(log n), not O(1).',
+        text: 'A min-heap keyed by last-used time, plus a hash map to entries',
+        explanation: 'Updating a key’s time in the heap is O(log n), not O(1).',
       },
       {
         id: 'd',
-        text: 'A hash map alone',
+        text: 'A hash map alone, storing a last-used timestamp per key',
         explanation:
-          'A plain map cannot find the least recently used key quickly.',
+          'Finding the least recently used key means scanning every timestamp, which is O(n).',
       },
     ],
     correctChoiceIds: ['a'],
@@ -787,18 +790,18 @@ export const dataStructuresMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'An array, sorted after every insert',
-        explanation: 'O(n log n) per insert, or O(n) with insertion sort.',
+        text: 'An array kept sorted, using insertion sort after each number',
+        explanation: 'Insertion shifts elements, so each insert is O(n).',
       },
       {
         id: 'c',
-        text: 'A hash map of counts',
+        text: 'A hash map of counts, scanned for the middle value',
         explanation:
           'A hash map has no order, so the middle cannot be found quickly.',
       },
       {
         id: 'd',
-        text: 'One min-heap',
+        text: 'One min-heap holding every number seen so far',
         explanation: 'A single heap only exposes its smallest value.',
       },
     ],
@@ -817,22 +820,22 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Reaching a visited node from another branch is not a cycle. You must track nodes on the current path',
+        text: 'A visited node seen from another branch is not a cycle; track the current path',
         explanation: 'Only an edge back to the current path is a cycle.',
       },
       {
         id: 'b',
-        text: 'DFS cannot detect cycles in directed graphs',
+        text: 'DFS cannot detect cycles in directed graphs, only in undirected ones',
         explanation: 'It can, with three states per node.',
       },
       {
         id: 'c',
-        text: 'A `visited` set uses too much memory',
+        text: 'A `visited` set grows too large on deep dependency graphs',
         explanation: 'Memory is not the issue. The answers would be wrong.',
       },
       {
         id: 'd',
-        text: 'Directed graphs need BFS',
+        text: 'Directed graphs need BFS, which visits each node exactly once',
         explanation:
           'BFS can detect cycles too (Kahn’s algorithm), but DFS works fine.',
       },
@@ -852,24 +855,24 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'High fanout makes the tree shallow, so a lookup reads only a few disk pages',
+        text: 'High fanout keeps the tree shallow, so lookups read few disk pages',
         explanation:
           'Hundreds of keys per node means 3–4 levels for billions of rows.',
       },
       {
         id: 'b',
-        text: 'B-trees have better big-O lookup',
+        text: 'B-trees have a better big-O lookup time than balanced BSTs',
         explanation:
           'Both are O(log n). The difference is the base of the log and the I/O pattern.',
       },
       {
         id: 'c',
-        text: 'Binary trees cannot be stored on disk',
+        text: 'Binary search trees cannot be serialized to disk pages',
         explanation: 'They can, but each level would cost another disk read.',
       },
       {
         id: 'd',
-        text: 'B-trees never need rebalancing',
+        text: 'B-trees never need rebalancing as rows are inserted',
         explanation: 'They split and merge nodes to stay balanced.',
       },
     ],
@@ -888,19 +891,19 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'A count-min sketch for approximate counts, plus a small heap of the current top terms',
+        text: 'A count-min sketch for approximate counts, plus a small top-k heap',
         explanation:
           'Fixed memory, and errors only overcount, by a bounded amount.',
       },
       {
         id: 'b',
-        text: 'An exact hash map of every term',
+        text: 'An exact hash map of every term, cleared each minute',
         explanation:
           'Memory grows with the number of distinct terms, which is unbounded.',
       },
       {
         id: 'c',
-        text: 'Sort the whole stream each minute',
+        text: 'Sort the whole minute’s stream and count runs of equal terms',
         explanation: 'Far too slow and memory hungry at this volume.',
       },
       {
@@ -925,12 +928,12 @@ export const dataStructuresMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'CRDTs: data types whose concurrent edits always merge to the same result',
+        text: 'CRDTs, whose concurrent edits always merge to the same result',
         explanation: 'Any order of merges converges.',
       },
       {
         id: 'b',
-        text: 'Last write wins on the whole note',
+        text: 'Last write wins on the whole note, by device timestamp',
         explanation:
           'Concurrent edits on two devices would silently lose one side.',
       },
@@ -941,7 +944,7 @@ export const dataStructuresMcqs = defineMcqs([
       },
       {
         id: 'd',
-        text: 'Ask users to resolve every conflict by hand',
+        text: 'Ask users to resolve every conflict by hand on sync',
         explanation: 'Frequent prompts make offline editing painful.',
       },
     ],
@@ -965,18 +968,18 @@ export const dataStructuresMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'A B-tree on latitude alone',
+        text: 'A B-tree on latitude, filtered by longitude in the query',
         explanation:
           'Many drivers share a latitude band thousands of miles wide.',
       },
       {
         id: 'c',
-        text: 'Scan every driver per request',
+        text: 'Scan every driver per request and sort them by distance',
         explanation: 'A million distance checks per request does not scale.',
       },
       {
         id: 'd',
-        text: 'A hash map from exact coordinates to driver',
+        text: 'A hash map from exact coordinates to the driver there',
         explanation: 'Exact matches are useless for “nearby” queries.',
       },
     ],

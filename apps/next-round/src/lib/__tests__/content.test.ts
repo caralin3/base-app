@@ -26,21 +26,29 @@ describe('bundled content', () => {
   const patterns = Object.keys(PATTERNS);
 
   describe('coverage', () => {
-    const cells = TOPICS.flatMap((topic) => LEVELS.map((level) => [topic, level] as const));
+    const cells = TOPICS.flatMap((topic) =>
+      LEVELS.map((level) => [topic, level] as const)
+    );
 
-    it.each(cells)('%s · %s has at least 3 questions and a flashcard', (topic, level) => {
-      const inCell = (i: { topic: string; level: string }) =>
-        i.topic === topic && i.level === level;
-      expect(mcqs.filter(inCell).length).toBeGreaterThanOrEqual(3);
-      expect(flashcards.filter(inCell).length).toBeGreaterThanOrEqual(1);
-    });
+    it.each(cells)(
+      '%s · %s has at least 3 questions and a flashcard',
+      (topic, level) => {
+        const inCell = (i: { topic: string; level: string }) =>
+          i.topic === topic && i.level === level;
+        expect(mcqs.filter(inCell).length).toBeGreaterThanOrEqual(3);
+        expect(flashcards.filter(inCell).length).toBeGreaterThanOrEqual(1);
+      }
+    );
 
-    it.each(LEVELS)('has TypeScript questions and flashcards at %s level', (level) => {
-      const ts = (i: { tags: string[]; level: string }) =>
-        i.tags.includes('typescript') && i.level === level;
-      expect(mcqs.filter(ts).length).toBeGreaterThanOrEqual(1);
-      expect(flashcards.filter(ts).length).toBeGreaterThanOrEqual(1);
-    });
+    it.each(LEVELS)(
+      'has TypeScript questions and flashcards at %s level',
+      (level) => {
+        const ts = (i: { tags: string[]; level: string }) =>
+          i.tags.includes('typescript') && i.level === level;
+        expect(mcqs.filter(ts).length).toBeGreaterThanOrEqual(1);
+        expect(flashcards.filter(ts).length).toBeGreaterThanOrEqual(1);
+      }
+    );
 
     it('uses every pattern in at least one coding or pseudocode item', () => {
       const used = new Set(
@@ -67,6 +75,22 @@ describe('bundled content', () => {
       expect(new Set(ids).size).toBe(ids.length);
       expect(q.choices.filter((c) => !c.explanation?.trim())).toEqual([]);
       expect(q.correctChoiceIds.length).toBeLessThan(q.choices.length);
+    });
+
+    it('does not give away the answer by being the longest choice', () => {
+      const length = (c: { text: string }) => plain(c.text).length;
+      const longestWrong = Math.max(
+        ...q.choices
+          .filter((c) => !q.correctChoiceIds.includes(c.id))
+          .map(length)
+      );
+      const standsOut = q.choices
+        .filter((c) => q.correctChoiceIds.includes(c.id))
+        .filter(
+          (c) => length(c) > longestWrong * 1.3 && length(c) - longestWrong > 10
+        )
+        .map((c) => c.text);
+      expect(standsOut).toEqual([]);
     });
 
     it('has a hint that does not give away a correct choice', () => {
@@ -102,7 +126,12 @@ describe('bundled content', () => {
     });
 
     it('has a reference solution that passes every test', () => {
-      const r = run(js(p.solution.typescript, 'typescript'), p.functionName, p.tests, p.compare);
+      const r = run(
+        js(p.solution.typescript, 'typescript'),
+        p.functionName,
+        p.tests,
+        p.compare
+      );
       expect(r.error).toBeUndefined();
       expect(r.results.filter((t) => !t.passed)).toEqual([]);
     });
@@ -110,7 +139,12 @@ describe('bundled content', () => {
     it.each(['typescript', 'javascript'] as const)(
       'has %s starter code that compiles and fails a test',
       (language) => {
-        const r = run(js(p.starter[language], language), p.functionName, p.tests, p.compare);
+        const r = run(
+          js(p.starter[language], language),
+          p.functionName,
+          p.tests,
+          p.compare
+        );
         expect(r.error).toBeUndefined();
         expect(r.ok).toBe(false);
       }
@@ -120,7 +154,9 @@ describe('bundled content', () => {
       expect(patterns).toContain(p.pattern);
       expect(p.patternDistractors).not.toContain(p.pattern);
       expect(new Set(p.patternDistractors).size).toBe(3);
-      expect(p.patternDistractors.filter((d) => !patterns.includes(d))).toEqual([]);
+      expect(p.patternDistractors.filter((d) => !patterns.includes(d))).toEqual(
+        []
+      );
     });
 
     it('has exactly one correct option in each complexity drill', () => {
@@ -140,9 +176,9 @@ describe('bundled content', () => {
   });
 
   describe.each(
-    PRACTICE_ITEMS.filter((i): i is PseudocodeItem => i.kind === 'pseudocode').map(
-      (p) => [p.id, p] as const
-    )
+    PRACTICE_ITEMS.filter(
+      (i): i is PseudocodeItem => i.kind === 'pseudocode'
+    ).map((p) => [p.id, p] as const)
   )('%s', (_, p) => {
     it('matches the pseudocode schema', () => {
       expect(() => pseudocodeSchema.parse(p)).not.toThrow();
@@ -165,7 +201,9 @@ describe('bundled content', () => {
 
     it('never shuffles into an accepted order', () => {
       for (let seed = 1; seed <= 20; seed++) {
-        expect(isOrderCorrect(p, shuffledLines(p, seededRng(seed)))).toBe(false);
+        expect(isOrderCorrect(p, shuffledLines(p, seededRng(seed)))).toBe(
+          false
+        );
       }
     });
 
@@ -193,7 +231,10 @@ describe('bundled content', () => {
     };
     const orphans = PRACTICE_ITEMS.flatMap((i) =>
       Object.entries(parents)
-        .filter(([child, parent]) => i.tags.includes(child) && !i.tags.includes(parent))
+        .filter(
+          ([child, parent]) =>
+            i.tags.includes(child) && !i.tags.includes(parent)
+        )
         .map(([child]) => `${i.id}: ${child}`)
     );
     expect(orphans).toEqual([]);
@@ -213,18 +254,26 @@ describe('bundled content', () => {
       const tags = CONCEPT_NOTES.map((n) => n.tag);
       expect(new Set(tags).size).toBe(tags.length);
       expect(tags.filter((t) => !getTag(t))).toEqual([]);
-      expect(TAGS.map((t) => t.id).filter((t) => !tags.includes(t))).toEqual([]);
+      expect(TAGS.map((t) => t.id).filter((t) => !tags.includes(t))).toEqual(
+        []
+      );
       const noteIds = CONCEPT_NOTES.map((n) => n.id);
       expect(new Set(noteIds).size).toBe(noteIds.length);
     });
 
     it('links every note to at least one item', () => {
-      expect(CONCEPT_NOTES.filter((n) => n.relatedItemIds.length === 0).map((n) => n.tag)).toEqual([]);
+      expect(
+        CONCEPT_NOTES.filter((n) => n.relatedItemIds.length === 0).map(
+          (n) => n.tag
+        )
+      ).toEqual([]);
     });
 
     it('links only to items that exist', () => {
       const missing = CONCEPT_NOTES.flatMap((n) =>
-        n.relatedItemIds.filter((id) => !ids.has(id)).map((id) => `${n.tag}: ${id}`)
+        n.relatedItemIds
+          .filter((id) => !ids.has(id))
+          .map((id) => `${n.tag}: ${id}`)
       );
       expect(missing).toEqual([]);
     });

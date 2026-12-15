@@ -122,17 +122,17 @@ export const algorithmsMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'Its length is a power of two',
+        text: 'Its length is a power of two, so halves are equal',
         explanation: 'Any length works; the midpoint is rounded.',
       },
       {
         id: 'c',
-        text: 'It has no duplicates',
+        text: 'It has no duplicate values anywhere in it',
         explanation: 'Duplicates are fine; you may just find any one of them.',
       },
       {
         id: 'd',
-        text: 'It contains only numbers',
+        text: 'It holds only numbers, not strings or objects',
         explanation: 'Anything you can compare consistently works.',
       },
     ],
@@ -151,24 +151,25 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Greedy uses 3 coins (4 + 1 + 1); the minimum is 2 (3 + 3)',
+        text: 'Greedy uses 3 (4 + 1 + 1); the minimum is 2 (3 + 3)',
         explanation: 'Taking the 4 first leaves 2, which only 1s can fill.',
       },
       {
         id: 'b',
-        text: 'Both use 2 coins',
+        text: 'Both use 2 coins (3 + 3), since greedy skips the 4',
         explanation:
-          'Greedy takes 4 first and cannot reach 6 with one more coin.',
+          'Greedy takes the 4 first because it fits, and cannot reach 6 with one more coin.',
       },
       {
         id: 'c',
-        text: 'Both use 3 coins',
+        text: 'Both use 3 coins (4 + 1 + 1); no 2-coin sum makes 6',
         explanation: '3 + 3 makes 6 with 2 coins.',
       },
       {
         id: 'd',
-        text: 'Greedy uses 2 coins; the minimum is 3',
-        explanation: 'Greedy can never beat the true minimum.',
+        text: 'Greedy uses 2 coins (3 + 3); the minimum is 3 (4 + 1 + 1)',
+        explanation:
+          'Greedy can never beat the true minimum, and it takes the 4 first.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -289,25 +290,26 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Dynamic programming: memoize or tabulate the subproblem answers',
+        text: 'Dynamic programming: memoize or tabulate subproblem answers',
         explanation:
           'Each distinct subproblem is solved once, turning exponential time into polynomial.',
       },
       {
         id: 'b',
-        text: 'A greedy choice at each step',
+        text: 'A greedy choice at each step, taking the locally best option',
         explanation: 'Greedy works only when a local choice is provably safe.',
       },
       {
         id: 'c',
-        text: 'Binary search on the answer',
+        text: 'Binary search on the answer, testing each guess for feasibility',
         explanation:
           'That needs a monotonic yes/no test, which is not described.',
       },
       {
         id: 'd',
-        text: 'Sort the input first',
-        explanation: 'Sorting does not remove repeated work.',
+        text: 'Sort the input first so the recursion can prune branches',
+        explanation:
+          'Sorting may help pruning, but it does not remove repeated work.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -325,23 +327,26 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'External merge sort: sort chunks that fit in memory, write them out, then k-way merge the sorted runs',
-        explanation: 'Disk is read and written sequentially in a few passes.',
+        text: 'External merge sort: sort chunks in memory, then k-way merge them',
+        explanation:
+          'Sort chunks that fit in memory, write each out as a run, then merge the runs. Disk is read and written sequentially in a few passes.',
       },
       {
         id: 'b',
-        text: 'Load it all and use quicksort',
-        explanation: 'It does not fit; the OS would swap heavily.',
+        text: 'Memory-map the whole file and quicksort it in place',
+        explanation:
+          'It does not fit in RAM; the OS would page heavily on every partition step.',
       },
       {
         id: 'c',
-        text: 'Binary insertion into a file',
+        text: 'Binary-insert each line into a sorted output file on disk',
         explanation: 'Every insert would rewrite large parts of the file.',
       },
       {
         id: 'd',
-        text: 'Bubble sort in place on disk',
-        explanation: 'O(n²) passes over 500 GB would never finish.',
+        text: 'Split the file into 16 GB parts, sort each, and concatenate them',
+        explanation:
+          'Each part is sorted, but concatenating them does not sort the whole; the parts need merging.',
       },
     ],
     correctChoiceIds: ['a'],
@@ -394,24 +399,24 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Use heuristics or an optimization solver with a time limit, and measure the result against a lower bound',
+        text: 'Heuristics or a solver with a time limit, checked against a lower bound',
         explanation:
           'Good routes in minutes beat perfect routes that never finish.',
       },
       {
         id: 'b',
-        text: 'Try every ordering of stops for each van',
+        text: 'Try every ordering of stops for each van, in parallel on a cluster',
         explanation: '80! orderings is far beyond any computer.',
       },
       {
         id: 'c',
-        text: 'Run Dijkstra’s algorithm once per van',
+        text: 'Run Dijkstra’s algorithm once per van from the depot to each stop',
         explanation:
           'Dijkstra finds paths between points, not the best visiting order.',
       },
       {
         id: 'd',
-        text: 'Sort stops by distance from the depot',
+        text: 'Sort stops by distance from the depot and visit them in that order',
         explanation:
           'Simple, but often far from good; it ignores stops near each other.',
       },
@@ -742,24 +747,24 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Shrinking no longer always lowers the sum, so the window cannot decide which way to move',
+        text: 'Shrinking may raise the sum, so the window cannot decide how to move',
         explanation:
           'The window relies on the sum rising and falling predictably.',
       },
       {
         id: 'b',
-        text: 'Negative numbers overflow the sum',
+        text: 'Negative numbers can overflow the running sum of the window',
         explanation: 'Overflow is not the issue.',
       },
       {
         id: 'c',
-        text: 'Sliding windows only work on strings',
+        text: 'The left pointer can pass the right one and leave an empty window',
         explanation:
-          'They work on any sequence when the condition behaves predictably.',
+          'Implementations guard against that; the real problem is that the sum stops moving predictably.',
       },
       {
         id: 'd',
-        text: 'It does not fail, the window works the same',
+        text: 'It does not fail; the window works the same with any integers',
         explanation: 'With negatives it can skip the correct answer.',
       },
     ],
@@ -820,17 +825,17 @@ export const algorithmsMcqs = defineMcqs([
       },
       {
         id: 'b',
-        text: 'A stack',
+        text: 'A stack of visited nodes',
         explanation: 'A stack does not track which nodes are connected.',
       },
       {
         id: 'c',
-        text: 'A min-heap',
+        text: 'A min-heap of edge weights',
         explanation: 'A heap can order the edges, but it cannot detect cycles.',
       },
       {
         id: 'd',
-        text: 'A trie',
+        text: 'A trie of node labels',
         explanation: 'Tries index strings, not connectivity.',
       },
     ],
@@ -849,18 +854,20 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Average the 500 p99 values',
-        explanation: 'Percentiles do not average. The result can be far off.',
+        text: 'Average the 500 p99 values, weighted by each server’s traffic',
+        explanation:
+          'Percentiles do not average, even weighted. The result can be far off.',
       },
       {
         id: 'b',
-        text: 'Take the maximum p99',
+        text: 'Take the maximum of the 500 p99 values as a safe upper bound',
         explanation: 'That reports the worst server, not the fleet.',
       },
       {
         id: 'c',
-        text: 'Have servers send mergeable sketches (histograms, t-digest) and compute p99 from the merged data',
-        explanation: 'Sketches merge without losing the distribution.',
+        text: 'Merge per-server sketches, such as t-digests, and read p99 from them',
+        explanation:
+          'Mergeable sketches (histograms, t-digest) combine without losing the distribution.',
       },
       {
         id: 'd',
@@ -883,22 +890,24 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Load all of them into one hash set',
-        explanation: '1 TB does not fit in 32 GB.',
+        text: 'Load them all into one hash set, spilling to swap when RAM fills',
+        explanation:
+          '1 TB does not fit in 32 GB, and a hash set in swap is painfully slow.',
       },
       {
         id: 'b',
-        text: 'Hash-partition the URLs into files so duplicates land together, then dedupe each file in memory',
+        text: 'Hash-partition URLs into files so duplicates meet, then dedupe each',
         explanation: 'Each part fits in RAM, and parts can run in parallel.',
       },
       {
         id: 'c',
-        text: 'Compare every pair of URLs',
-        explanation: 'O(n²) on 10 billion items will never finish.',
+        text: 'Sort them all in memory and compare neighboring URLs',
+        explanation:
+          'An in-memory sort needs the whole 1 TB in RAM, which does not fit.',
       },
       {
         id: 'd',
-        text: 'Use a Bloom filter and trust its answers',
+        text: 'Use a Bloom filter and report every URL it has already seen',
         explanation:
           'False positives would report URLs as duplicates that are not.',
       },
@@ -918,12 +927,12 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'Each shard returns its own top 10, and a coordinator merges them with a heap',
+        text: 'Each shard returns its top 10, and a coordinator merges them',
         explanation: 'The global top 10 must be within the shards’ top 10s.',
       },
       {
         id: 'b',
-        text: 'Each shard returns its top 1',
+        text: 'Each shard returns its top 1, and the best 10 shards win',
         explanation: 'One shard may hold several of the best results.',
       },
       {
@@ -953,23 +962,24 @@ export const algorithmsMcqs = defineMcqs([
     choices: [
       {
         id: 'a',
-        text: 'A client can send 100 at 0:59 and 100 at 1:00, or 200 in two seconds. A sliding window or token bucket avoids this',
-        explanation: 'Fixed windows allow bursts at the boundary.',
+        text: 'Boundary bursts allow 200 in two seconds; use a sliding window',
+        explanation:
+          'Fixed windows allow bursts at the boundary: 100 at 0:59 and 100 at 1:00. A sliding window or token bucket avoids this.',
       },
       {
         id: 'b',
-        text: 'It uses too much memory per client',
+        text: 'It needs too much memory per client; use a token bucket instead',
         explanation:
           'A fixed window needs one counter per client, which is the cheapest option.',
       },
       {
         id: 'c',
-        text: 'It cannot limit by IP address',
+        text: 'It cannot limit by IP address; key it by API token instead',
         explanation: 'The key can be anything, including IP.',
       },
       {
         id: 'd',
-        text: 'There is no weakness',
+        text: 'There is no weakness; a fixed minute is the most accurate window',
         explanation: 'The boundary burst is a well-known flaw.',
       },
     ],

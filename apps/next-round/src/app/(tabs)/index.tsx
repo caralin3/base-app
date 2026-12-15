@@ -23,6 +23,7 @@ import { useLaunchers } from '@/components/session/use-launchers';
 import { bundledContentRepository } from '@/lib/content/repository';
 import { conceptTagFor } from '@/lib/library/concepts';
 import { topFocusAreas } from '@/lib/progress/focus-areas';
+import { describeMix, levelMix } from '@/lib/progress/level-mix';
 import { missedItemIds } from '@/lib/progress/missed';
 import { computeReadiness } from '@/lib/progress/readiness';
 import {
@@ -156,11 +157,6 @@ export default function PracticeScreen() {
     topics: prefs.topics,
   });
 
-  const mixLabel =
-    prefs.currentLevel === prefs.targetLevel
-      ? LEVEL_LABELS[prefs.currentLevel]
-      : `${LEVEL_LABELS[prefs.currentLevel]} → ${LEVEL_LABELS[prefs.targetLevel]}`;
-
   const available = useMemo(
     () =>
       filterItems(bundledContentRepository.index.items, {
@@ -179,6 +175,14 @@ export default function PracticeScreen() {
   // For the counts; sessions are rebuilt from saved progress when started.
   const input = builderInputFrom({ attempts, srs, prefs }, now);
   const deck = buildFlashcardDeck(input, deckFilter);
+  const mixCaption = describeMix(
+    levelMix({
+      currentLevel: prefs.currentLevel,
+      targetLevel: prefs.targetLevel,
+      topics: filter.topics,
+      stats: input.stats,
+    })
+  );
 
   const startFlashcards = () => {
     const { items } = buildFlashcardDeck(currentBuilderInput(), deckFilter);
@@ -340,7 +344,8 @@ export default function PracticeScreen() {
         <PracticeFilter
           value={filter}
           onChange={setFilter}
-          mixLabel={mixLabel}
+          mixLabel="Recommended"
+          mixCaption={mixCaption}
         />
         {available === 0 && (
           <Text variant="muted">

@@ -21,11 +21,14 @@ export const PracticeFilter = ({
   value,
   onChange,
   mixLabel,
+  mixCaption,
 }: {
   value: PracticeFilterValue;
   onChange: (value: PracticeFilterValue) => void;
-  /** Label for the level mix, e.g. "Mid-level → Senior". */
+  /** Label for the level mix, e.g. "Recommended". */
   mixLabel: string;
+  /** What the level mix covers; shown while the mix is selected. */
+  mixCaption?: string;
 }) => {
   const toggleTopic = (t: Topic) => {
     const topics = value.topics.includes(t)
@@ -72,6 +75,11 @@ export const PracticeFilter = ({
           ))}
         </View>
       </ScrollView>
+      {!value.level && mixCaption ? (
+        <Text size="sm" variant="muted">
+          {mixCaption}
+        </Text>
+      ) : null}
     </View>
   );
 };

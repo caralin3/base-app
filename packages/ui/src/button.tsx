@@ -94,7 +94,7 @@ interface Props extends ButtonVariants, Omit<PressableProps, 'disabled'> {
   textClassName?: string;
 }
 
-export const Button = React.forwardRef<View, Props>(
+export const Button = React.forwardRef<React.ComponentRef<typeof View>, Props>(
   (
     {
       label: text,

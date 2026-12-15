@@ -1,6 +1,6 @@
 import { Screen, ScrollView, useAppColors } from '@base-app/ui';
 import { useCallback } from 'react';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { RefreshControl } from 'react-native';
 
 import { PosterSection } from '@/components';
 import {

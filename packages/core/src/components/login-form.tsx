@@ -44,6 +44,7 @@ export const LoginForm = ({
   const { handleSubmit, control, formState } = useForm<FormType>({
     resolver: zodResolver(schema),
   });
+  const submit = handleSubmit(onSubmit);
 
   return (
     <KeyboardAvoidingView
@@ -95,7 +96,7 @@ export const LoginForm = ({
         <Button
           testID="login-button"
           label="Login"
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => submit()}
           size="lg"
         />
         <View className="items-center justify-center">

@@ -5,6 +5,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons';
 import { type SFSymbol, type SymbolWeight } from 'expo-symbols';
 import { type ComponentProps } from 'react';
 import {
+  type ColorValue,
   type OpaqueColorValue,
   type StyleProp,
   type TextStyle,
@@ -129,15 +130,18 @@ export function IconSymbol({
 }: {
   name: IconSymbolName;
   size?: number;
-  color: string | OpaqueColorValue;
+  color: ColorValue;
   style?: StyleProp<TextStyle>;
   type?: IconSymbolType;
   weight?: SymbolWeight;
 }) {
+  // @expo/vector-icons hasn't widened its color prop to RN 0.88's ColorValue yet.
+  const iconColor = color as string | OpaqueColorValue;
+
   if (type === 'community') {
     return (
       <MaterialCommunityIcons
-        color={color}
+        color={iconColor}
         size={size}
         name={COMMUNITY_MAPPING[name]}
         style={style}
@@ -147,7 +151,7 @@ export function IconSymbol({
 
   return (
     <MaterialIcons
-      color={color}
+      color={iconColor}
       size={size}
       name={MAPPING[name]}
       style={style}

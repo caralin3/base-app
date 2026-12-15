@@ -48,7 +48,7 @@ export function IconPopupMenu({
   triggerSize = 24,
 }: IconPopupMenuProps) {
   const colors = useAppColors();
-  const triggerRef = React.useRef<View>(null);
+  const triggerRef = React.useRef<React.ComponentRef<typeof View>>(null);
   const [visible, setVisible] = React.useState(false);
   const [anchor, setAnchor] = React.useState<Anchor | null>(null);
 

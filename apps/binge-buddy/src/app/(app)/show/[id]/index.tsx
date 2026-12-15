@@ -10,8 +10,7 @@ import {
 } from '@base-app/ui';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { RefreshControl } from 'react-native-gesture-handler';
+import { RefreshControl, StyleSheet } from 'react-native';
 
 import {
   EpisodesTabContent,
@@ -201,7 +200,7 @@ export default function Show() {
                 }
                 refreshControl={
                   <RefreshControl
-                    onRefresh={() => refetchFavoriteEpisodes()}
+                    onRefresh={() => void refetchFavoriteEpisodes()}
                     refreshing={isRefetchingFavoriteEpisodes}
                   />
                 }
@@ -230,7 +229,7 @@ export default function Show() {
                 isLoading={isLoadingSeason || isRefetchingFavoriteEpisodes}
                 refreshControl={
                   <RefreshControl
-                    onRefresh={() => refetchFavoriteEpisodes()}
+                    onRefresh={() => void refetchFavoriteEpisodes()}
                     refreshing={isRefetchingFavoriteEpisodes}
                   />
                 }

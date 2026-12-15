@@ -293,35 +293,34 @@ export const ScrollableHeader = ({
           <View style={{ flex: 1 }}>{children}</View>
 
           {/* Right buttons */}
-          {!backgroundImageUri && (
+          {!backgroundImageUri && !!right?.length && (
             <View style={{ flexDirection: 'row', gap: 16 }}>
-              {!!right?.length &&
-                right.map((rt, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={rt.onPress}
-                    disabled={rt.disabled}
-                    style={
-                      rt.icon.backgroundColor
-                        ? {
-                            alignItems: 'center',
-                            backgroundColor: rt.icon.backgroundColor,
-                            borderRadius: 999,
-                            height: 36,
-                            justifyContent: 'center',
-                            width: 36,
-                          }
-                        : undefined
-                    }
-                  >
-                    <IconSymbol
-                      size={28}
-                      name={rt.icon.name}
-                      color={rt.icon.color ?? colors.foreground}
-                      type={rt.icon.type}
-                    />
-                  </TouchableOpacity>
-                ))}
+              {right.map((rt, index) => (
+                <TouchableOpacity
+                  key={index}
+                  onPress={rt.onPress}
+                  disabled={rt.disabled}
+                  style={
+                    rt.icon.backgroundColor
+                      ? {
+                          alignItems: 'center',
+                          backgroundColor: rt.icon.backgroundColor,
+                          borderRadius: 999,
+                          height: 36,
+                          justifyContent: 'center',
+                          width: 36,
+                        }
+                      : undefined
+                  }
+                >
+                  <IconSymbol
+                    size={28}
+                    name={rt.icon.name}
+                    color={rt.icon.color ?? colors.foreground}
+                    type={rt.icon.type}
+                  />
+                </TouchableOpacity>
+              ))}
             </View>
           )}
         </View>

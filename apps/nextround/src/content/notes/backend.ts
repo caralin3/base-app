@@ -59,4 +59,79 @@ export const backendNotes = defineNotes([
     ],
     relatedItemIds: ['be-composite-index-order', 'be-card-n-plus-one'],
   },
+  {
+    tag: 'concurrency',
+    title: 'Concurrency: when requests overlap',
+    body: [
+      {
+        type: 'p',
+        text: 'A server handles many requests at once, often on several machines. Any sequence of read, decide, write on shared data can interleave with another request doing the same, and one update silently overwrites the other. This is a race condition.',
+      },
+      {
+        type: 'list',
+        items: [
+          'Atomic operations: let the database do the arithmetic (`SET n = n - 1`), or use a unique constraint.',
+          'Pessimistic locking: lock rows with `SELECT … FOR UPDATE` before changing them.',
+          'Optimistic locking: write only if a version number is unchanged, and retry otherwise.',
+          'Idempotency: make repeated operations harmless, so retries and duplicate messages are safe.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Locks bring their own failures. Take them in a consistent order to avoid deadlocks, keep transactions short, and add backpressure so a slow component makes callers wait or fail fast instead of piling up work.',
+      },
+    ],
+    keyPoints: [
+      'Read-then-write on shared data is a race unless made atomic.',
+      'Optimistic locking for low contention, pessimistic for hot rows.',
+      'Acquire locks in a fixed order to prevent deadlocks.',
+      'Assume messages can be delivered twice; make handlers idempotent.',
+    ],
+    relatedItemIds: [
+      'be-lost-update',
+      'be-non-repeatable-read',
+      'be-idempotency-keys',
+      'be-card-optimistic-locking',
+      'be-card-deadlock',
+      'be-card-backpressure',
+    ],
+  },
+  {
+    tag: 'security',
+    title: 'Web security essentials',
+    body: [
+      {
+        type: 'p',
+        text: 'Most real-world vulnerabilities come from a short list: untrusted input treated as code, missing authorization checks, secrets exposed to clients, and weak handling of passwords and sessions.',
+      },
+      {
+        type: 'list',
+        items: [
+          'Injection: use parameterized queries and never build SQL or shell commands from strings.',
+          'XSS: let the framework escape output; avoid inserting raw HTML; add a Content Security Policy.',
+          'CSRF: use `SameSite` cookies and tokens for state-changing requests, and never change state on GET.',
+          'Passwords: store them with a slow, salted hash such as Argon2id or bcrypt.',
+          'Secrets: keep them on the server; anything shipped to a browser or app is public.',
+        ],
+      },
+      {
+        type: 'p',
+        text: 'Check authorization on the server for every request, not just in the UI. Hiding a button does not stop someone from calling the API directly.',
+      },
+    ],
+    keyPoints: [
+      'Keep code and data separate: parameterize queries, escape output.',
+      'Authorize every request on the server.',
+      'Hash passwords slowly with a per-user salt.',
+      'Treat everything in the client as public.',
+    ],
+    relatedItemIds: [
+      'be-sql-injection',
+      'be-password-hashing',
+      'fs-secret-in-bundle',
+      'fs-oauth-pkce',
+      'ds-hash-flooding',
+      'be-card-csrf',
+    ],
+  },
 ]);

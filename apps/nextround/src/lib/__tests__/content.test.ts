@@ -1,5 +1,5 @@
 import { CONCEPT_NOTES, PRACTICE_ITEMS } from '@/content';
-import { getTag } from '@/content/tags';
+import { getTag, PATTERNS, TAGS } from '@/content/tags';
 import { loadHarness } from '@/lib/coding/harness';
 import { prepareCode } from '@/lib/coding/transpile';
 import { isOrderCorrect, shuffledLines } from '@/lib/pseudocode/parsons';
@@ -8,24 +8,75 @@ import {
   codingProblemSchema,
   conceptNoteSchema,
   flashcardSchema,
+  LEVELS,
+  type McqQuestion,
   mcqSchema,
   type PseudocodeItem,
   pseudocodeSchema,
+  TOPICS,
 } from '@/lib/types/content';
 import { seededRng } from '@/lib/utils/random';
 
-// Basic checks on the bundled bank. The full validation suite comes with
-// the seed content.
+/** Lowercased, without code backticks, for comparing prose. */
+const plain = (text: string) => text.replace(/`/g, '').toLowerCase().trim();
+
 describe('bundled content', () => {
-  const mcqs = PRACTICE_ITEMS.filter((i) => i.kind === 'mcq');
+  const mcqs = PRACTICE_ITEMS.filter((i): i is McqQuestion => i.kind === 'mcq');
+  const flashcards = PRACTICE_ITEMS.filter((i) => i.kind === 'flashcard');
+  const patterns = Object.keys(PATTERNS);
+
+  describe('coverage', () => {
+    const cells = TOPICS.flatMap((topic) => LEVELS.map((level) => [topic, level] as const));
+
+    it.each(cells)('%s · %s has at least 3 questions and a flashcard', (topic, level) => {
+      const inCell = (i: { topic: string; level: string }) =>
+        i.topic === topic && i.level === level;
+      expect(mcqs.filter(inCell).length).toBeGreaterThanOrEqual(3);
+      expect(flashcards.filter(inCell).length).toBeGreaterThanOrEqual(1);
+    });
+
+    it.each(LEVELS)('has TypeScript questions and flashcards at %s level', (level) => {
+      const ts = (i: { tags: string[]; level: string }) =>
+        i.tags.includes('typescript') && i.level === level;
+      expect(mcqs.filter(ts).length).toBeGreaterThanOrEqual(1);
+      expect(flashcards.filter(ts).length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('uses every pattern in at least one coding or pseudocode item', () => {
+      const used = new Set(
+        PRACTICE_ITEMS.flatMap((i) =>
+          i.kind === 'coding' || i.kind === 'pseudocode' ? [i.pattern] : []
+        )
+      );
+      expect(patterns.filter((p) => !used.has(p))).toEqual([]);
+    });
+  });
 
   it('has unique ids', () => {
     const ids = PRACTICE_ITEMS.map((i) => i.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(mcqs.map((q) => [q.id, q]))('%s matches the schema', (_, q) => {
-    expect(() => mcqSchema.parse(q)).not.toThrow();
+  describe.each(mcqs.map((q) => [q.id, q] as const))('%s', (_, q) => {
+    it('matches the schema', () => {
+      expect(() => mcqSchema.parse(q)).not.toThrow();
+    });
+
+    it('has unique choice ids and explains every choice', () => {
+      const ids = q.choices.map((c) => c.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      expect(q.choices.filter((c) => !c.explanation?.trim())).toEqual([]);
+      expect(q.correctChoiceIds.length).toBeLessThan(q.choices.length);
+    });
+
+    it('has a hint that does not give away a correct choice', () => {
+      const hint = plain(q.hint);
+      const leaked = q.choices
+        .filter((c) => q.correctChoiceIds.includes(c.id))
+        .map((c) => plain(c.text))
+        .filter((text) => text.length >= 3 && hint.includes(text));
+      expect(leaked).toEqual([]);
+    });
   });
 
   it.each(
@@ -65,10 +116,26 @@ describe('bundled content', () => {
       }
     );
 
-    it('keeps its pattern out of the distractors', () => {
+    it('has a known pattern, kept out of three distinct known distractors', () => {
+      expect(patterns).toContain(p.pattern);
       expect(p.patternDistractors).not.toContain(p.pattern);
-      expect(p.complexityOptions.time).toContain(p.solution.time);
-      expect(p.complexityOptions.space).toContain(p.solution.space);
+      expect(new Set(p.patternDistractors).size).toBe(3);
+      expect(p.patternDistractors.filter((d) => !patterns.includes(d))).toEqual([]);
+    });
+
+    it('has exactly one correct option in each complexity drill', () => {
+      for (const [options, answer] of [
+        [p.complexityOptions.time, p.solution.time],
+        [p.complexityOptions.space, p.solution.space],
+      ] as const) {
+        expect(new Set(options).size).toBe(options.length);
+        expect(options.filter((o) => o === answer)).toHaveLength(1);
+      }
+    });
+
+    it('has visible and hidden tests', () => {
+      expect(p.tests.some((t) => t.hidden)).toBe(true);
+      expect(p.tests.some((t) => !t.hidden)).toBe(true);
     });
   });
 
@@ -100,6 +167,10 @@ describe('bundled content', () => {
       for (let seed = 1; seed <= 20; seed++) {
         expect(isOrderCorrect(p, shuffledLines(p, seededRng(seed)))).toBe(false);
       }
+    });
+
+    it('uses a known pattern', () => {
+      expect(patterns).toContain(p.pattern);
     });
 
     it('keeps its own name out of the distractors', () => {
@@ -142,8 +213,13 @@ describe('bundled content', () => {
       const tags = CONCEPT_NOTES.map((n) => n.tag);
       expect(new Set(tags).size).toBe(tags.length);
       expect(tags.filter((t) => !getTag(t))).toEqual([]);
+      expect(TAGS.map((t) => t.id).filter((t) => !tags.includes(t))).toEqual([]);
       const noteIds = CONCEPT_NOTES.map((n) => n.id);
       expect(new Set(noteIds).size).toBe(noteIds.length);
+    });
+
+    it('links every note to at least one item', () => {
+      expect(CONCEPT_NOTES.filter((n) => n.relatedItemIds.length === 0).map((n) => n.tag)).toEqual([]);
     });
 
     it('links only to items that exist', () => {

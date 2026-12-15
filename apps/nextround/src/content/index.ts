@@ -17,6 +17,7 @@ import { backendNotes } from './notes/backend';
 import { dataStructuresNotes } from './notes/data-structures';
 import { frontendNotes } from './notes/frontend';
 import { fullstackNotes } from './notes/fullstack';
+import { patternNotes } from './notes/patterns';
 import { algorithmsPseudocode } from './pseudocode/algorithms';
 import { dataStructuresPseudocode } from './pseudocode/data-structures';
 
@@ -48,4 +49,5 @@ export const CONCEPT_NOTES: ConceptNote[] = [
   ...fullstackNotes,
   ...dataStructuresNotes,
   ...algorithmsNotes,
+  ...patternNotes,
 ];

@@ -27,6 +27,7 @@ export const patternTag = (pattern: string) => `pattern:${pattern}`;
 const subjectTags: TagInfo[] = [
   // Frontend
   { id: 'javascript', label: 'JavaScript fundamentals', topic: 'frontend' },
+  { id: 'typescript', label: 'TypeScript', topic: 'frontend' },
   { id: 'react', label: 'React', topic: 'frontend' },
   { id: 'html', label: 'HTML', topic: 'frontend' },
   { id: 'semantic-html', label: 'Semantic HTML', topic: 'frontend' },

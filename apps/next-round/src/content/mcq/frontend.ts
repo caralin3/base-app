@@ -1172,4 +1172,447 @@ export const frontendMcqs = defineMcqs([
       'With project references each package builds its own `.d.ts` output, and `tsc --build` skips packages whose inputs have not changed. Combined with affected-package detection in CI, most changes check a handful of packages instead of 200.',
     hint: 'Most changes touch only a few packages. How can the rest be skipped?',
   },
+  {
+    id: 'fe-srcset-pick',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['html', 'browser-performance'],
+    prompt:
+      'A phone has a 400px-wide viewport and a device pixel ratio of 2. Which file will the browser most likely download?',
+    code: '<img\n  src="hero-800.jpg"\n  srcset="hero-400.jpg 400w, hero-800.jpg 800w, hero-1600.jpg 1600w"\n  sizes="(max-width: 600px) 100vw, 50vw"\n  alt="..."\n/>',
+    choices: [
+      {
+        id: 'a',
+        text: '`hero-400.jpg`',
+        explanation:
+          'That matches the slot in CSS pixels but ignores the 2x screen.',
+      },
+      {
+        id: 'b',
+        text: '`hero-800.jpg`',
+        explanation:
+          'The slot is 400 CSS pixels at 2x, so it needs about 800 real pixels.',
+      },
+      {
+        id: 'c',
+        text: '`hero-1600.jpg`',
+        explanation:
+          'That would fit a 2x screen only if the slot were 800px wide.',
+      },
+      {
+        id: 'd',
+        text: 'All three, then the best one is shown',
+        explanation:
+          'The browser picks one candidate before it downloads anything.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '`sizes` says the image fills 100vw below 600px, so the slot is 400 CSS pixels. Multiplied by the pixel ratio of 2, the browser wants about 800 image pixels and picks the `800w` candidate. `src` is only the fallback for browsers without `srcset`.',
+    hint: 'Work out the slot width from `sizes`, then account for the screen density.',
+  },
+  {
+    id: 'fe-esm-live-binding',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript'],
+    prompt: 'What does `main.js` log?',
+    code: "// counter.js\nexport let count = 0;\nexport function increment() {\n  count++;\n}\n\n// main.js\nimport { count, increment } from './counter.js';\nincrement();\nconsole.log(count);",
+    choices: [
+      {
+        id: 'a',
+        text: '`0`',
+        explanation:
+          'That would be true if imports were copies, as with CommonJS `require`.',
+      },
+      {
+        id: 'b',
+        text: '`1`',
+        explanation:
+          'ES module imports are live views of the exported binding.',
+      },
+      {
+        id: 'c',
+        text: 'A `TypeError`',
+        explanation:
+          'Only assigning to `count` in `main.js` throws. Reading it is fine.',
+      },
+      {
+        id: 'd',
+        text: '`undefined`',
+        explanation: '`count` is initialized to 0 before `main.js` runs.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'An ES module import is a live, read-only binding to the variable in the exporting module, not a copy of its value. When `increment` changes `count`, every importer sees the new value. CommonJS copies the value at `require` time, which is why the two module systems can behave differently.',
+    hint: 'Is an imported name a copy of the value, or a view of the original variable?',
+  },
+  {
+    id: 'fe-json-stringify-drops',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript'],
+    prompt: 'What does this return?',
+    code: 'JSON.stringify({\n  a: undefined,\n  b: () => 1,\n  c: NaN,\n  d: new Date(0),\n});',
+    choices: [
+      {
+        id: 'a',
+        text: '`{"c":null,"d":"1970-01-01T00:00:00.000Z"}`',
+        explanation:
+          'Undefined and functions are dropped, NaN becomes null, and the Date uses `toJSON`.',
+      },
+      {
+        id: 'b',
+        text: '`{"a":null,"b":null,"c":null,"d":"1970-01-01T00:00:00.000Z"}`',
+        explanation:
+          'Only arrays turn undefined and functions into null. Objects drop those keys.',
+      },
+      {
+        id: 'c',
+        text: '`{"c":"NaN","d":{}}`',
+        explanation:
+          'NaN has no JSON form and becomes null, and a Date serializes as a string.',
+      },
+      {
+        id: 'd',
+        text: '`{"a":undefined,"c":NaN,"d":0}`',
+        explanation:
+          'JSON has no `undefined` or `NaN`, and a Date is not turned into a number.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'JSON has no `undefined`, functions or `NaN`. In an object, keys holding `undefined` or a function are left out, and `NaN` and `Infinity` become `null`. A `Date` has a `toJSON` method that returns its ISO string. Parsing it back gives a string, not a `Date`.',
+    hint: 'JSON has no way to write `undefined` or a function. What does it do with those keys?',
+  },
+  {
+    id: 'fe-undeclared-variable',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['javascript'],
+    prompt: 'Which line throws an error?',
+    code: 'let a;\nconsole.log(typeof a); // line 2\nconsole.log(typeof b); // line 3\nconsole.log(b);        // line 4',
+    choices: [
+      {
+        id: 'a',
+        text: 'Line 2',
+        explanation: '`a` is declared but unassigned, so it is `undefined`.',
+      },
+      {
+        id: 'b',
+        text: 'Line 3',
+        explanation: '`typeof` on an undeclared name returns `"undefined"`.',
+      },
+      {
+        id: 'c',
+        text: 'Line 4',
+        explanation: 'Reading an undeclared name throws a `ReferenceError`.',
+      },
+      {
+        id: 'd',
+        text: 'None of them',
+        explanation:
+          'Reading `b` directly is not allowed, since it never existed.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'An undefined variable exists but has no value yet, so it reads as `undefined`. An undeclared variable was never created, and reading it throws `ReferenceError: b is not defined`. `typeof` is the one exception: it returns `"undefined"` for undeclared names instead of throwing.',
+    hint: 'One of these names was never declared. Which operator is allowed to look at it safely?',
+  },
+  {
+    id: 'fe-dedupe-set',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['javascript'],
+    prompt: 'What does this return?',
+    code: "[...new Set([1, '1', 1, NaN, NaN])]",
+    choices: [
+      {
+        id: 'a',
+        text: "`[1, '1', NaN]`",
+        explanation:
+          'A Set treats NaN as equal to itself and 1 as different from `"1"`.',
+      },
+      {
+        id: 'b',
+        text: '`[1, NaN]`',
+        explanation:
+          'A Set does not convert types, so `1` and `"1"` both stay.',
+      },
+      {
+        id: 'c',
+        text: "`[1, '1', NaN, NaN]`",
+        explanation:
+          'That is what `===` would give, but a Set counts NaN as one value.',
+      },
+      {
+        id: 'd',
+        text: "`[1, '1']`",
+        explanation: 'NaN is a valid Set value, so it is kept once.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'A Set keeps one of each value using SameValueZero equality. It is like `===`, except that `NaN` equals `NaN`. It does no type conversion, so the number `1` and the string `"1"` are different values. Spreading the Set back into an array keeps first-seen order.',
+    hint: 'How does a Set compare `NaN` with `NaN`, and does it convert strings to numbers?',
+  },
+  {
+    id: 'fe-iife-private-state',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['javascript'],
+    prompt: 'What does wrapping this function in `( ... )()` achieve?',
+    code: 'const nextId = (() => {\n  let n = 0;\n  return () => ++n;\n})();\n\nnextId(); // 1\nnextId(); // 2',
+    choices: [
+      {
+        id: 'a',
+        text: 'It keeps `n` private to the returned function',
+        explanation:
+          'The outer function runs once, and only its closure can reach `n`.',
+      },
+      {
+        id: 'b',
+        text: 'It makes `nextId` run once, on page load',
+        explanation:
+          'The outer function runs once. `nextId` can be called any number of times.',
+      },
+      {
+        id: 'c',
+        text: 'It resets `n` to 0 before each call',
+        explanation: '`n` is created once, so it keeps counting up.',
+      },
+      {
+        id: 'd',
+        text: 'It lets the module export `n` as a global',
+        explanation:
+          '`n` is local to the outer function and never becomes global.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'This is an IIFE, an immediately invoked function expression. It runs once and returns the inner function, which closes over `n`. Nothing else can read or change `n`. Before ES modules and block-scoped `let`, IIFEs were the usual way to keep variables out of the global scope.',
+    hint: 'After the outer function returns, which code can still see `n`?',
+  },
+  {
+    id: 'fe-clickjacking-header',
+    topic: 'frontend',
+    level: 'senior',
+    tags: ['html', 'security'],
+    prompt:
+      'Another site loads your "Confirm transfer" page in an invisible iframe and tricks users into clicking it. Which response header stops this?',
+    choices: [
+      {
+        id: 'a',
+        text: "`Content-Security-Policy: frame-ancestors 'self'`",
+        explanation:
+          'It tells the browser which sites may embed the page in a frame.',
+      },
+      {
+        id: 'b',
+        text: '`Strict-Transport-Security: max-age=31536000`',
+        explanation:
+          'HSTS forces HTTPS. It says nothing about who may frame the page.',
+      },
+      {
+        id: 'c',
+        text: '`X-Content-Type-Options: nosniff`',
+        explanation: 'It stops MIME sniffing of responses, not framing.',
+      },
+      {
+        id: 'd',
+        text: '`Access-Control-Allow-Origin: https://you.com`',
+        explanation:
+          'CORS controls which origins can read responses with `fetch`, not framing.',
+      },
+    ],
+    correctChoiceIds: ['a'],
+    explanation:
+      'This attack is clickjacking: your real page sits under a decoy, and the user clicks it without knowing. `frame-ancestors` in CSP tells the browser which origins may put the page in a frame, so other sites get a blank frame. The older `X-Frame-Options: DENY` does the same, and many sites send both.',
+    hint: 'The fix is about who is allowed to put your page inside a frame.',
+  },
+  {
+    id: 'fe-httponly-cookie',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript', 'security'],
+    prompt:
+      'The browser sends a `session` cookie with every request, but `document.cookie` does not include it. Why?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The cookie is set with `Secure`, so JavaScript is blocked from it',
+        explanation:
+          '`Secure` only limits the cookie to HTTPS. Scripts on HTTPS pages can still read it.',
+      },
+      {
+        id: 'b',
+        text: 'The cookie is set with `HttpOnly`',
+        explanation:
+          'HttpOnly cookies are sent with requests but hidden from scripts.',
+      },
+      {
+        id: 'c',
+        text: 'The cookie is set with `SameSite=Strict`',
+        explanation:
+          'SameSite limits cross-site requests. It does not hide the cookie from scripts.',
+      },
+      {
+        id: 'd',
+        text: 'The cookie has a `Max-Age` instead of an `Expires` date',
+        explanation:
+          'Both just set a lifetime. Neither affects `document.cookie`.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      '`HttpOnly` cookies go out with every matching request, but `document.cookie` never shows them. If an attacker gets a script onto the page through XSS, it cannot read the session token. Session cookies should normally be `HttpOnly`, `Secure` and `SameSite=Lax` or stricter.',
+    hint: 'One cookie attribute exists only to keep the value away from page scripts.',
+  },
+  {
+    id: 'fe-react-reconciliation',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['react'],
+    prompt:
+      'A parent component’s state changes. How does React update the page?',
+    choices: [
+      {
+        id: 'a',
+        text: 'It rebuilds the DOM for the parent and every child beneath it',
+        explanation:
+          'Rebuilding the DOM would lose focus and input state, and is slow.',
+      },
+      {
+        id: 'b',
+        text: 'It reads the real DOM and patches nodes that look out of date',
+        explanation:
+          'React compares its own element trees. It does not read the DOM back.',
+      },
+      {
+        id: 'c',
+        text: 'It re-renders the components, diffs the result and changes only what differs',
+        explanation:
+          'Rendering is cheap JavaScript. Only the differences reach the DOM.',
+      },
+      {
+        id: 'd',
+        text: 'It updates only the DOM nodes that read the changed state variable',
+        explanation:
+          'That is how signal-based libraries work. React re-renders whole components.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'React calls the parent and, by default, its children to get a new tree of elements, sometimes called the virtual DOM. It diffs that tree against the previous one, using element types and `key`s to match nodes. Then it applies only the changes to the real DOM.',
+    hint: 'React keeps its own description of the UI. What does it compare against?',
+  },
+  {
+    id: 'fe-spa-deep-link-404',
+    topic: 'frontend',
+    level: 'mid',
+    tags: ['javascript'],
+    prompt:
+      'In a single-page app, clicking a link to `/settings` works, but reloading `/settings` shows the host’s 404 page. Why?',
+    choices: [
+      {
+        id: 'a',
+        text: 'The router stores the current route in memory, which a reload clears',
+        explanation: 'The route is in the URL, which survives a reload.',
+      },
+      {
+        id: 'b',
+        text: 'The server has no `/settings` file and does not fall back to `index.html`',
+        explanation:
+          'A reload asks the server for `/settings`, and it has nothing at that path.',
+      },
+      {
+        id: 'c',
+        text: 'The browser cache is serving an old build without the new route',
+        explanation:
+          'A stale build would still load the app, not the host’s 404.',
+      },
+      {
+        id: 'd',
+        text: 'The `<a>` tag needs `target="_self"` for client-side routes',
+        explanation: '`_self` is already the default target for links.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'A client-side router changes the URL with the History API, so a click never asks the server for `/settings`. A reload does. A static host with no file at that path returns 404. The fix is a rewrite rule that serves `index.html` for unknown paths, so the router can render the route.',
+    hint: 'Which of the two actions actually sends a request for `/settings` to the server?',
+  },
+  {
+    id: 'fe-meta-viewport',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['html'],
+    prompt:
+      'A responsive page looks tiny and zoomed out on phones, and its media queries never apply. What is most likely missing from `<head>`?',
+    choices: [
+      {
+        id: 'a',
+        text: '`<meta charset="utf-8">`',
+        explanation: 'It fixes garbled characters, not page width.',
+      },
+      {
+        id: 'b',
+        text: '`<meta name="description" content="...">`',
+        explanation: 'It gives search engines a summary. Layout ignores it.',
+      },
+      {
+        id: 'c',
+        text: '`<meta name="viewport" content="width=device-width">`',
+        explanation: 'It makes the layout width match the phone’s screen.',
+      },
+      {
+        id: 'd',
+        text: '`<meta name="color-scheme" content="light dark">`',
+        explanation: 'It affects default colors, not page width.',
+      },
+    ],
+    correctChoiceIds: ['c'],
+    explanation:
+      'Without a viewport meta tag, mobile browsers lay the page out at about 980px wide and shrink it to fit. Media queries then see 980px and never match phone sizes. `width=device-width, initial-scale=1` makes the layout viewport the size of the screen.',
+    hint: 'Mobile browsers assume a wide desktop layout unless the page says otherwise.',
+  },
+  {
+    id: 'fe-inline-svg-icon',
+    topic: 'frontend',
+    level: 'beginner',
+    tags: ['html', 'css'],
+    prompt:
+      'An icon must stay sharp at any size and change color on hover with CSS. Which format fits best?',
+    choices: [
+      {
+        id: 'a',
+        text: 'A PNG exported at 3x, scaled down with CSS',
+        explanation: 'It blurs when scaled past 3x, and CSS cannot recolor it.',
+      },
+      {
+        id: 'b',
+        text: 'Inline SVG with `fill: currentColor`',
+        explanation:
+          'Vectors scale cleanly, and the fill follows the text color.',
+      },
+      {
+        id: 'c',
+        text: 'A WebP image with a transparent background',
+        explanation:
+          'WebP is still a bitmap, so it blurs and cannot be recolored.',
+      },
+      {
+        id: 'd',
+        text: 'A `<canvas>` that draws the icon on load',
+        explanation:
+          'Canvas output is pixels, and it needs script to redraw on hover.',
+      },
+    ],
+    correctChoiceIds: ['b'],
+    explanation:
+      'SVG describes shapes, not pixels, so it renders sharply at any size. When the SVG is inline in the HTML, CSS can style its parts. `fill: currentColor` makes the icon follow the surrounding text color, so a `:hover` color change applies to it too.',
+    hint: 'You need a format made of shapes rather than pixels, which CSS can reach into.',
+  },
 ]);

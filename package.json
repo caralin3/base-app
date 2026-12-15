@@ -5,7 +5,7 @@
     "starter": "pnpm --filter starter",
     "binge-buddy": "pnpm --filter binge-buddy",
     "travel-buddy": "pnpm --filter travel-buddy",
-    "nextround": "pnpm --filter nextround",
+    "next-round": "pnpm --filter next-round",
     "lint": "eslint .",
     "type-check": "pnpm -r --parallel type-check",
     "pretty": "prettier --write \"{apps,packages}/*/src/**/*.{js,ts,tsx}\""

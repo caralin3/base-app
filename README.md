@@ -7,7 +7,7 @@ apps/
   starter/         # starter app — copy this to begin a new app
   binge-buddy/     # Binge Buddy
   travel-buddy/    # Travel Buddy
-  nextround/       # NextRound — technical interview prep
+  next-round/      # NextRound — technical interview prep
 packages/
   tsconfig/        # shared TypeScript compiler options (@base-app/tsconfig)
   ui/              # shared components, theme provider, Tailwind preset (@base-app/ui)
@@ -79,7 +79,7 @@ Run from the repo root:
 
 `pnpm starter <script>` is shorthand for `pnpm --filter starter <script>`, so
 any script in `apps/starter/package.json` works. `pnpm binge-buddy <script>`,
-`pnpm travel-buddy <script>` and `pnpm nextround <script>` do the same for the other apps. You can also `cd` into the app
+`pnpm travel-buddy <script>` and `pnpm next-round <script>` do the same for the other apps. You can also `cd` into the app
 and run `pnpm <script>` directly.
 
 ## CI

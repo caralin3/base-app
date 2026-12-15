@@ -12,8 +12,8 @@ export default function Register() {
 
   const { colorScheme } = useColorScheme();
 
-  const status = useAuth.use.status();
-  const register = useAuth.use.register();
+  const status = useAuth((s) => s.status);
+  const register = useAuth((s) => s.register);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 

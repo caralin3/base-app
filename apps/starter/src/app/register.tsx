@@ -9,8 +9,8 @@ export default function Register() {
     NonNullable<RegisterFormProps['onSubmit']>
   >[0];
 
-  const status = useAuth.use.status();
-  const register = useAuth.use.register();
+  const status = useAuth((s) => s.status);
+  const register = useAuth((s) => s.register);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 

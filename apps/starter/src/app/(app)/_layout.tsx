@@ -5,7 +5,7 @@ import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
-  const status = useAuth.use.status();
+  const status = useAuth((s) => s.status);
   const colors = useAppColors();
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === 'ios';

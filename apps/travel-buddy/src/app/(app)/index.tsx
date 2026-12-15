@@ -11,7 +11,7 @@ import { getCountdownDays } from '@/lib/utils/dates';
 
 export default function Home() {
   const { colorScheme } = useColorScheme();
-  const userId = useAuth.use.user()?.id;
+  const userId = useAuth((s) => s.user?.id);
 
   const {
     refetch: refetchTrips,

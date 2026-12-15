@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { Env } from '@/lib';
 
 export default function Register() {
-  const register = useAuth.use.register();
+  const register = useAuth((s) => s.register);
   const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit: RegisterFormProps['onSubmit'] = async (data) => {

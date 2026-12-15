@@ -10,8 +10,8 @@ export default function Login() {
 
   const { colorScheme } = useColorScheme();
 
-  const status = useAuth.use.status();
-  const signIn = useAuth.use.signIn();
+  const status = useAuth((s) => s.status);
+  const signIn = useAuth((s) => s.signIn);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 

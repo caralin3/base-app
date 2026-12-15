@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTravelBuddyColors } from '@/theme/use-travel-buddy-colors';
 
 export default function TabLayout() {
-  const status = useAuth.use.status();
+  const status = useAuth((s) => s.status);
   const colors = useTravelBuddyColors();
   const insets = useSafeAreaInsets();
   const isIOS = Platform.OS === 'ios';

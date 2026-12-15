@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { Env } from '@/lib';
 
 export default function Login() {
-  const signIn = useAuth.use.signIn();
+  const signIn = useAuth((s) => s.signIn);
   const [isLoading, setIsLoading] = useState(false);
 
   const onSubmit: LoginFormProps['onSubmit'] = async (data) => {

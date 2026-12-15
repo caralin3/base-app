@@ -4,7 +4,7 @@ import { Redirect, Tabs } from 'expo-router';
 
 export default function TabLayout() {
   const appColors = useAppColors();
-  const status = useAuth.use.status();
+  const status = useAuth((s) => s.status);
   if (status === 'signOut') {
     return <Redirect href="/login" />;
   }

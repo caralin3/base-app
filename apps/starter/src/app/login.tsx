@@ -7,8 +7,8 @@ import { Env } from '@/lib';
 export default function Login() {
   type LoginFormData = Parameters<NonNullable<LoginFormProps['onSubmit']>>[0];
 
-  const status = useAuth.use.status();
-  const signIn = useAuth.use.signIn();
+  const status = useAuth((s) => s.status);
+  const signIn = useAuth((s) => s.signIn);
   const [formError, setFormError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 

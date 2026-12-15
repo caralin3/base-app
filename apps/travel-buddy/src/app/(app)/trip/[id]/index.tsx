@@ -50,7 +50,7 @@ export default function TripScreen() {
   const local = useLocalSearchParams<TripScreenParams>();
   const router = useRouter();
   const tripId = local.id;
-  const userId = useAuth.use.user()?.id;
+  const userId = useAuth((s) => s.user?.id);
   const modal = useModal();
   const travelersModal = useModal();
   const [travelersFormKey, setTravelersFormKey] = useState(0);

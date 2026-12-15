@@ -6,8 +6,8 @@ import { Env } from '@/lib';
 
 export default function Profile() {
   const router = useRouter();
-  const signOut = useAuth.use.signOut();
-  const user = useAuth.use.user();
+  const signOut = useAuth((s) => s.signOut);
+  const user = useAuth((s) => s.user);
 
   return (
     <Screen

@@ -42,6 +42,7 @@ export const finishActiveSession = (
   progress.addSession({
     mode: active.mode,
     title: active.title,
+    origin: active.origin,
     score: result.correct,
     total: result.total,
     durationMs,
@@ -70,6 +71,7 @@ export const recordFlashcardDeck = (
   useProgress.getState().addSession({
     mode: active.mode,
     title: active.title,
+    origin: active.origin,
     score: summary.firstTry,
     total: summary.cards,
     durationMs: now - active.startedAt,
@@ -99,6 +101,7 @@ export const recordDrillSession = (active: ActiveSession, now = Date.now()) => {
   useProgress.getState().addSession({
     mode: active.mode,
     title: active.title,
+    origin: active.origin,
     score: summary.perfect,
     total: summary.total,
     durationMs: now - active.startedAt,
@@ -116,6 +119,7 @@ export const recordMixedSession = (active: ActiveSession, now = Date.now()) => {
   useProgress.getState().addSession({
     mode: active.mode,
     title: active.title,
+    origin: active.origin,
     score: summary.perfect,
     total: summary.total,
     durationMs: now - active.startedAt,

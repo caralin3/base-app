@@ -51,7 +51,7 @@ export default function SettingsScreen() {
           text: 'Reset',
           style: 'destructive',
           onPress: () => {
-            useSession.getState().clear();
+            useSession.getState().clearAll();
             resetProgress();
           },
         },
@@ -193,7 +193,7 @@ export default function SettingsScreen() {
         </Section>
 
         <Section title="Account">
-          <View className="gap-1 rounded-2xl border border-border p-4 opacity-60 dark:border-border-dark">
+          <View className="border-border dark:border-border-dark gap-1 rounded-2xl border p-4 opacity-60">
             <Text weight="semibold">Create an account to back up progress</Text>
             <Text size="sm" variant="muted">
               Coming soon. For now, progress is saved on this device only.

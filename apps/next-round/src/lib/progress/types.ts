@@ -74,10 +74,15 @@ export type SessionMode =
   /** Practice started from a Library list or an item. */
   | 'library';
 
+/** The Practice screen cards that start sessions. */
+export type QuickStartKind = 'quiz' | 'flashcards' | 'pseudocode' | 'assessment';
+
 export type SessionRecord = {
   id: string;
   mode: SessionMode;
   title: string;
+  /** The Practice screen card that started it, if one did. */
+  origin?: QuickStartKind;
   score: number;
   total: number;
   durationMs: number;

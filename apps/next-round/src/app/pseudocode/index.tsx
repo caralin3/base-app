@@ -51,6 +51,7 @@ export default function PseudocodeSetupScreen() {
     startSession({
       mode: 'pseudocode',
       title: 'Pseudocode',
+      origin: 'pseudocode',
       itemIds,
       modes: assignModes(itemIds, choice),
     });

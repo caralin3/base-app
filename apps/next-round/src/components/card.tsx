@@ -1,33 +1,38 @@
 import { Pressable, View } from '@base-app/ui';
 import type { PropsWithChildren } from 'react';
 
-const BASE =
-  'gap-2 rounded-2xl border border-border bg-surface p-4 dark:border-border-dark dark:bg-surface-dark';
+const BASE = 'gap-2 rounded-2xl border bg-surface p-4 dark:bg-surface-dark';
+const BORDER = 'border-border dark:border-border-dark';
+const HIGHLIGHT = 'border-primary dark:border-primary-dark';
 
-/** A surface panel; pressable when given onPress. */
+/** A surface panel; pressable when given onPress. `highlighted` tints the border. */
 export const Card = ({
   children,
   className = '',
   onPress,
   disabled,
   accessibilityLabel,
+  highlighted,
 }: PropsWithChildren<{
   className?: string;
   onPress?: () => void;
   disabled?: boolean;
   accessibilityLabel?: string;
-}>) =>
-  onPress ? (
+  highlighted?: boolean;
+}>) => {
+  const base = `${BASE} ${highlighted ? HIGHLIGHT : BORDER}`;
+  return onPress ? (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`${BASE} ${disabled ? 'opacity-50' : ''} ${className}`}
+      className={`${base} ${disabled ? 'opacity-50' : ''} ${className}`}
     >
       {children}
     </Pressable>
   ) : (
-    <View className={`${BASE} ${className}`}>{children}</View>
+    <View className={`${base} ${className}`}>{children}</View>
   );
+};

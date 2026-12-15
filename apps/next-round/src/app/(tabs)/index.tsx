@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from '@base-app/ui';
-import { useRouter } from 'expo-router';
+import { type Href, useRouter } from 'expo-router';
 import { useColorScheme } from 'nativewind';
 import { useMemo, useState } from 'react';
 
@@ -35,16 +35,37 @@ import {
 } from '@/lib/progress/session-builder';
 import { currentStreak, todayCount } from '@/lib/progress/stats';
 import { buildStudyPlan } from '@/lib/progress/study-plan';
+import type { QuickStartKind, SessionRecord } from '@/lib/progress/types';
 import { useProgress } from '@/lib/progress/use-progress';
 import {
   builderInputFrom,
   currentBuilderInput,
 } from '@/lib/session/builder-input';
 import { QUIZ_LENGTH } from '@/lib/session/mcq';
+import {
+  type QuickStartState,
+  quickStartState,
+} from '@/lib/session/quick-start-state';
 import { useSession } from '@/lib/session/session-store';
 import { useNow } from '@/lib/session/use-now';
 import { LEVEL_LABELS } from '@/lib/types/content';
+import { dayKey } from '@/lib/utils/dates';
 import { useNextRoundColors } from '@/theme/use-next-round-colors';
+
+const MINUTE_MS = 60_000;
+
+type QuickStartBadge = { label: string; tone: 'accent' | 'success' };
+
+const BADGE_TONES = {
+  accent: {
+    box: 'bg-primary-soft dark:bg-primary-soft-dark',
+    text: 'text-primary dark:text-primary-dark',
+  },
+  success: {
+    box: 'bg-success-soft dark:bg-success-soft-dark',
+    text: 'text-success dark:text-success-dark',
+  },
+};
 
 const QuickStart = ({
   icon,
@@ -52,28 +73,122 @@ const QuickStart = ({
   description,
   disabled,
   onPress,
+  badge,
+  highlighted,
+  actionLabel,
+  secondary,
 }: {
   icon: IconSymbolName;
   title: string;
   description: string;
   disabled?: boolean;
   onPress: () => void;
+  /** A pill next to the title, e.g. "In progress". */
+  badge?: QuickStartBadge;
+  highlighted?: boolean;
+  /** Says what a tap does, in place of the chevron. */
+  actionLabel?: string;
+  /** A link under the card, e.g. to start over. */
+  secondary?: { label: string; onPress: () => void };
 }) => {
   const colors = useNextRoundColors();
+  const label = [title, badge?.label, actionLabel].filter(Boolean).join(', ');
   return (
-    <Card onPress={onPress} disabled={disabled} accessibilityLabel={title}>
-      <View className="flex-row items-center gap-3">
-        <IconSymbol name={icon} color={colors.primary} size={28} />
-        <View className="flex-1">
-          <Text weight="bold">{title}</Text>
-          <Text size="sm" variant="muted">
-            {description}
-          </Text>
+    <View className="gap-1">
+      <Card
+        onPress={onPress}
+        disabled={disabled}
+        highlighted={highlighted}
+        accessibilityLabel={label}
+      >
+        <View className="flex-row items-center gap-3">
+          <IconSymbol name={icon} color={colors.primary} size={28} />
+          <View className="flex-1">
+            <View className="flex-row items-center gap-2">
+              <Text weight="bold">{title}</Text>
+              {badge && (
+                <View
+                  className={`rounded-full px-2 py-0.5 ${BADGE_TONES[badge.tone].box}`}
+                >
+                  <Text
+                    size="xs"
+                    weight="semibold"
+                    className={BADGE_TONES[badge.tone].text}
+                  >
+                    {badge.label}
+                  </Text>
+                </View>
+              )}
+            </View>
+            <Text size="sm" variant="muted">
+              {description}
+            </Text>
+          </View>
+          {actionLabel ? (
+            <Text size="sm" variant="accent" weight="semibold">
+              {actionLabel}
+            </Text>
+          ) : (
+            <IconSymbol name="chevron.right" color={colors.muted} size={20} />
+          )}
         </View>
-        <IconSymbol name="chevron.right" color={colors.muted} size={20} />
-      </View>
-    </Card>
+      </Card>
+      {secondary && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={secondary.onPress}
+          className="self-end px-2 py-1"
+        >
+          <Text size="sm" variant="accent" weight="semibold">
+            {secondary.label}
+          </Text>
+        </Pressable>
+      )}
+    </View>
   );
+};
+
+const IN_PROGRESS: QuickStartBadge = { label: 'In progress', tone: 'accent' };
+const DONE_TODAY: QuickStartBadge = { label: 'Done today', tone: 'success' };
+
+/** Card props for a session left unfinished, or one finished today. */
+const sessionCard = (
+  state: QuickStartState,
+  {
+    unit,
+    last,
+    again,
+    resume,
+  }: {
+    /** The item word, e.g. "Question". */
+    unit: string;
+    /** The result line, e.g. "Last quiz: 7/10". */
+    last: (record: SessionRecord) => string;
+    again: string;
+    resume: () => void;
+  }
+) => {
+  if (state.status === 'active') {
+    const left =
+      state.timeLeftMs === undefined
+        ? ''
+        : ` · ${Math.max(1, Math.ceil(state.timeLeftMs / MINUTE_MS))} min left`;
+    return {
+      badge: IN_PROGRESS,
+      highlighted: true,
+      actionLabel: 'Resume',
+      description: `${unit} ${state.index + 1} of ${state.total}${left}`,
+      onPress: resume,
+    };
+  }
+  if (state.status === 'done') {
+    return {
+      badge: DONE_TODAY,
+      actionLabel: again,
+      description: last(state.record),
+    };
+  }
+  return {};
 };
 
 const DailyReview = ({
@@ -121,7 +236,7 @@ const DailyReview = ({
           ? `${parts.join(' · ')}, mixed with your focus areas.`
           : 'Cards, retries and focus areas in one short set.'}
       </Text>
-      <View className="h-2 overflow-hidden rounded-full bg-border dark:bg-border-dark">
+      <View className="bg-border dark:bg-border-dark h-2 overflow-hidden rounded-full">
         <View
           className="bg-success dark:bg-success-dark h-full rounded-full"
           style={{ width: `${Math.min(1, today / Math.max(1, goal)) * 100}%` }}
@@ -150,6 +265,8 @@ export default function PracticeScreen() {
   // Refreshes the due count as cards come due.
   const now = useNow(60_000);
   const activity = useProgress((s) => s.activity);
+  const sessions = useProgress((s) => s.sessions);
+  const slots = useSession((s) => s.slots);
   const updatePrefs = useProgress((s) => s.updatePrefs);
   const startSession = useSession((s) => s.start);
   const launch = useLaunchers();
@@ -190,6 +307,7 @@ export default function PracticeScreen() {
     startSession({
       mode: 'flashcards',
       title: 'Flashcards',
+      origin: 'flashcards',
       itemIds: items.map((i) => i.id),
     });
     router.push('/session/flashcards');
@@ -206,6 +324,7 @@ export default function PracticeScreen() {
     startSession({
       mode: 'practice',
       title: 'Quiz',
+      origin: 'quiz',
       itemIds: items.map((i) => i.id),
     });
     router.push('/session/quiz');
@@ -219,6 +338,44 @@ export default function PracticeScreen() {
     (i) => srs[i.id] && srs[i.id].due <= now
   ).length;
   const solvedProblems = problems.filter((p) => coding[p.id]?.solved).length;
+  const today = dayKey(now);
+  const solvedToday = problems.filter((p) => {
+    const at = coding[p.id]?.solvedAt;
+    return at !== undefined && dayKey(at) === today;
+  }).length;
+
+  const cardState = (kind: QuickStartKind) =>
+    quickStartState(kind, slots[kind], sessions, now);
+  const resume = (kind: QuickStartKind, path: Href) => () => {
+    if (useSession.getState().resume(kind)) router.push(path);
+  };
+  const quizCard = sessionCard(cardState('quiz'), {
+    unit: 'Question',
+    last: (r) => `Last quiz: ${r.score}/${r.total}`,
+    again: 'New quiz',
+    resume: resume('quiz', '/session/quiz'),
+  });
+  const deckState = cardState('flashcards');
+  const deckCard = sessionCard(deckState, {
+    unit: 'Card',
+    last: (r) =>
+      `Last deck: ${r.score}/${r.total} first try${deck.items.length ? '' : ' · new cards tomorrow'}`,
+    again: deck.items.length ? 'New deck' : '',
+    resume: resume('flashcards', '/session/flashcards'),
+  });
+  const pseudoState = cardState('pseudocode');
+  const pseudoCard = sessionCard(pseudoState, {
+    unit: 'Drill',
+    last: (r) => `Last drill: ${r.score}/${r.total} without a slip`,
+    again: 'Drill again',
+    resume: resume('pseudocode', '/session/pseudocode'),
+  });
+  const assessmentCard = sessionCard(cardState('assessment'), {
+    unit: 'Question',
+    last: (r) => `Last assessment: ${r.score}/${r.total}`,
+    again: 'Take another',
+    resume: resume('assessment', '/session/assessment'),
+  });
 
   const content = bundledContentRepository.index;
   const dueCount = dueItems(input).length;
@@ -356,8 +513,14 @@ export default function PracticeScreen() {
           icon="questionmark.circle"
           title="Quiz"
           description={`${QUIZ_LENGTH} questions with instant feedback and one hint each`}
-          disabled={available === 0}
+          disabled={available === 0 && quizCard.badge !== IN_PROGRESS}
           onPress={startQuiz}
+          {...quizCard}
+          secondary={
+            quizCard.badge === IN_PROGRESS && available > 0
+              ? { label: 'Start a new quiz', onPress: startQuiz }
+              : undefined
+          }
         />
         <QuickStart
           icon="rectangle.on.rectangle.angled"
@@ -367,8 +530,14 @@ export default function PracticeScreen() {
               ? `${deck.dueCount} due · ${deck.newCount} new`
               : 'All caught up. New cards unlock tomorrow.'
           }
-          disabled={deck.items.length === 0}
+          disabled={deck.items.length === 0 && deckState.status !== 'active'}
           onPress={startFlashcards}
+          {...deckCard}
+          secondary={
+            deckState.status === 'active' && deck.items.length > 0
+              ? { label: 'Start a new deck', onPress: startFlashcards }
+              : undefined
+          }
         />
         <QuickStart
           icon="chevron.left.forwardslash.chevron.right"
@@ -379,6 +548,13 @@ export default function PracticeScreen() {
               : 'No coding problems for these topics yet'
           }
           onPress={() => router.push('/coding')}
+          {...(solvedToday
+            ? {
+                badge: DONE_TODAY,
+                actionLabel: 'Next problem',
+                description: `Solved ${solvedToday} today · ${solvedProblems} of ${problems.length} in all`,
+              }
+            : {})}
         />
         <QuickStart
           icon="list.bullet"
@@ -390,13 +566,23 @@ export default function PracticeScreen() {
           }
           disabled={pseudocode.length === 0}
           onPress={() => router.push('/pseudocode')}
+          {...pseudoCard}
+          secondary={
+            pseudoState.status === 'active'
+              ? {
+                  label: 'Choose new drills',
+                  onPress: () => router.push('/pseudocode'),
+                }
+              : undefined
+          }
         />
         <QuickStart
           icon="timer"
           title="Timed assessment"
           description="10–30 questions against the clock, scored at the end"
-          disabled={available === 0}
+          disabled={available === 0 && assessmentCard.badge !== IN_PROGRESS}
           onPress={startAssessment}
+          {...assessmentCard}
         />
       </ScrollView>
     </Screen>

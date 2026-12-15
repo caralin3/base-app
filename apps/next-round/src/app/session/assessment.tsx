@@ -6,7 +6,8 @@ import {
   Text,
   View,
 } from '@base-app/ui';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router';
+import { usePreventRemove } from 'expo-router/react-navigation';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Alert, Platform } from 'react-native';
 
@@ -90,6 +91,7 @@ const AssessmentSetup = () => {
     }
     start({
       mode: 'assessment',
+      origin: 'assessment',
       title: `Assessment · ${items.length} questions`,
       itemIds: items.map((i) => i.id),
       timeLimitMs: minutes * MINUTE,
@@ -167,6 +169,20 @@ const confirm = (message: string, onYes: () => void) => {
   ]);
 };
 
+/** Asks before leaving a running assessment, which then starts over. */
+const confirmLeave = (onLeave: () => void) => {
+  const message =
+    'The clock keeps running, so leaving ends this attempt. Your answers won’t be saved, and you’ll start a new assessment next time.';
+  if (Platform.OS === 'web') {
+    if (window.confirm(message)) onLeave();
+    return;
+  }
+  Alert.alert('Leave the assessment?', message, [
+    { text: 'Keep going', style: 'cancel' },
+    { text: 'Leave', style: 'destructive', onPress: onLeave },
+  ]);
+};
+
 const RunningAssessment = ({ active }: { active: ActiveSession }) => {
   const router = useRouter();
   const askConfidence = useProgress((s) => s.prefs).confidenceInAssessments;
@@ -174,13 +190,30 @@ const RunningAssessment = ({ active }: { active: ActiveSession }) => {
   const goTo = useSession((s) => s.goTo);
   const now = useNow(500);
   const left = timeLeft(active, now);
+  const navigation = useNavigation();
   const submitted = useRef(false);
+  // Set when leaving is allowed; runs once the screen stops blocking it.
+  const [exit, setExit] = useState<(() => void) | undefined>();
+
+  usePreventRemove(!exit, ({ data }) =>
+    confirmLeave(() =>
+      setExit(() => () => {
+        useSession.getState().clear();
+        navigation.dispatch(data.action);
+      })
+    )
+  );
+  useEffect(() => {
+    exit?.();
+  }, [exit]);
 
   const submit = (timedOut: boolean) => {
     if (submitted.current) return;
     submitted.current = true;
-    finishActiveSession(active, { timedOut });
-    router.replace('/session/results');
+    setExit(() => () => {
+      finishActiveSession(active, { timedOut });
+      router.replace('/session/results');
+    });
   };
 
   // The clock runs from startedAt, so time spent in the background counts

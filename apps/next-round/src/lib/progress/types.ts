@@ -75,7 +75,11 @@ export type SessionMode =
   | 'library';
 
 /** The Practice screen cards that start sessions. */
-export type QuickStartKind = 'quiz' | 'flashcards' | 'pseudocode' | 'assessment';
+export type QuickStartKind =
+  | 'quiz'
+  | 'flashcards'
+  | 'pseudocode'
+  | 'assessment';
 
 export type SessionRecord = {
   id: string;

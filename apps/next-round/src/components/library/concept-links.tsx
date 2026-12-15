@@ -47,7 +47,7 @@ export const ConceptLinks = ({
           className="flex-row items-center gap-2 py-1"
         >
           <IconSymbol name="book" color={colors.primary} size={18} />
-          <Text size="sm" variant="muted">
+          <Text size="sm" variant="muted" className="flex-1">
             Learn the concept:{' '}
             <Text size="sm" weight="semibold" variant="accent">
               {note.title}
